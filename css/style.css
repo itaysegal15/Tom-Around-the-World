@@ -910,3 +910,20 @@ img.g-img.pixel, .fc-player img.pixel { image-rendering: pixelated; }
 #fc-hearts svg { width: 100%; height: 100%; }
 .fc-hud .pill .ico { width: 24px; display: grid; }
 .fc-player { height: 34%; }
+
+/* extra drawn friends on the map */
+.guest.extra svg { height: 100%; width: auto; display: block; overflow: visible; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 3px 4px rgba(0,0,0,.45)); }
+.guest.extra .wing { transform-box: fill-box; transform-origin: 50% 100%; animation: flap .12s ease-in-out infinite alternate; }
+@keyframes flap { to { transform: scaleY(.35); } }
+.guest.extra-bee svg { animation: guestHover .5s ease-in-out infinite alternate; }
+.guest.extra-witch svg { animation: guestHover 1s ease-in-out infinite alternate; }
+.guest.extra .cape { transform-box: fill-box; transform-origin: 100% 0; animation: capeFlap .4s ease-in-out infinite alternate; }
+@keyframes capeFlap { to { transform: skewY(8deg) scaleX(1.1); } }
+.guest.extra .leg { transform-box: fill-box; transform-origin: 50% 0; }
+.guest.extra.walking .leg.l { animation: swingA .25s ease-in-out infinite alternate; }
+.guest.extra.walking .leg.r { animation: swingB .25s ease-in-out infinite alternate; }
+.guest.extra.walking svg { animation: bob .125s ease-in-out infinite alternate; }
+.guest.extra .paper { animation: paper 1.2s ease-in-out infinite; }
+@keyframes paper { 0% { transform: translateY(-14px); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(8px); opacity: 0; } }
+.guest.extra .strum { transform-box: fill-box; transform-origin: 0 0; animation: strum .18s ease-in-out infinite alternate; }
+@keyframes strum { to { transform: rotate(18deg); } }

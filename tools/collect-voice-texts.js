@@ -6,7 +6,7 @@ R('js/ui/free.js');
 const C = KOBI_CONFIG, out = new Map();
 const add = (text, say, style) => { if (text && !out.has(text)) out.set(text, [text, say || text, style || 'cheer']); };
 Object.values(C.voice.lines).forEach((l) => add(l.text, l.say));
-C.messages.success.concat(C.messages.failure).forEach((m) => add(m.text, m.say));
+C.messages.success.concat(C.messages.failure).forEach((m) => { if (!m.audio) add(m.text, m.say); });
 const countries = KQ.COUNTRIES.filter((c) => !c.x || (C.extraCountries || []).includes(c.c));
 for (const c0 of countries) {
   const c = Object.assign({}, c0, { he: (C.nameOverrides || {})[c0.c] || c0.he });

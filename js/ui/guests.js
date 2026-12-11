@@ -19,8 +19,49 @@
     { id: 'lemming', name: 'הלמינגס', moon: 's-lemming', h: 38, pixel: true, stand: ['lemming-walk0'], walk: seq('lemming-walk', 4), fly: seq('lemming-walk', 4), cheer: seq('lemming-walk', 4), group: 3 },
   ];
   // seq('x-walk', 4) -> ['x-walk0', ... 'x-walk3']
+
+  /* Extra surprise friends (drawn here, animated with CSS): each says its own line from the cat
+     telenovela narrator when tapped (sound), gives a coin, but has no moon. fly / walk = where it moves. */
+  const O = 'stroke="#1b2466" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+  const EXTRAS = [
+    { id: 'bee', name: 'דבורה', h: 52, fly: true, sound: 'g-bee', svg: `<svg viewBox="0 0 110 80"><g ${O}>
+        <ellipse class="wing w1" cx="48" cy="18" rx="16" ry="11" fill="#dff4ff" opacity=".9"/><ellipse class="wing w2" cx="62" cy="16" rx="14" ry="10" fill="#eefaff" opacity=".9"/>
+        <path d="M14 44 4 48 14 52" fill="#1b2466"/><ellipse cx="50" cy="46" rx="36" ry="24" fill="#ffd23f"/>
+        <path d="M36 24q-4 22 0 44M52 22q-4 24 0 48M68 26q-3 20 0 40" stroke-width="7" fill="none"/>
+        <circle cx="84" cy="40" r="16" fill="#ffd23f"/><circle cx="89" cy="36" r="5" fill="#fff"/><circle cx="90" cy="36" r="2.6" fill="#1b2466"/>
+        <path d="M84 47q6 5 11 0" fill="none"/><path d="M86 25q2-12 10-14M80 25q-2-12-10-12" fill="none"/><circle cx="96" cy="11" r="3" fill="#1b2466"/><circle cx="70" cy="13" r="3" fill="#1b2466"/></g></svg>` },
+    { id: 'witch', name: 'מכשפה', h: 84, fly: true, sound: 'g-witch', svg: `<svg viewBox="0 0 150 120"><g ${O}>
+        <path d="M8 92 128 70" stroke="#8a5a2a" stroke-width="6"/><path d="M8 92 -2 82M8 92 -4 92M8 92 -2 102M8 92 2 78M8 92 4 106" stroke="#e8b64a" stroke-width="4"/>
+        <path class="cape" d="M58 52Q30 70 26 96L60 86Z" fill="#7a3fd0"/>
+        <path d="M54 50h30l8 34H48z" fill="#9b5de5"/><path d="M60 84l-6 18M78 84l4 18" stroke-width="5"/>
+        <circle cx="70" cy="38" r="14" fill="#ffd9b8"/><path d="M56 36q-6 16 2 26M84 36q6 16-2 26" stroke="#ff8c2a" stroke-width="6" fill="none"/>
+        <circle cx="75" cy="37" r="2.2" fill="#1b2466"/><path d="M72 45q4 3 8 0" fill="none"/>
+        <path d="M50 28h42M60 28 74 2 82 28Z" fill="#2a1f4a"/><path d="M50 28h42" stroke-width="5"/><circle cx="74" cy="4" r="3" fill="#ffd23f"/>
+        <path class="arm" d="M82 58 104 70" stroke="#9b5de5" stroke-width="7"/></g></svg>` },
+    { id: 'printer', name: 'מדפסת', h: 70, walk: true, sound: 'g-printer', svg: `<svg viewBox="0 0 110 110"><g ${O}>
+        <rect x="26" y="6" width="58" height="26" fill="#fff"/><path d="M34 14h40M34 22h30" stroke="#9aa4c8" stroke-width="2"/>
+        <rect x="10" y="26" width="90" height="48" rx="10" fill="#c9d0e4"/><rect x="18" y="60" width="74" height="8" rx="3" fill="#2f3a5a"/>
+        <circle cx="38" cy="44" r="6" fill="#fff"/><circle cx="72" cy="44" r="6" fill="#fff"/><circle cx="39" cy="45" r="3" fill="#1b2466"/><circle cx="73" cy="45" r="3" fill="#1b2466"/>
+        <path d="M48 54q7 6 14 0" fill="none"/><circle cx="90" cy="34" r="3" fill="#39d98a"/>
+        <path class="paper" d="M30 66h50v22H30z" fill="#fff"/>
+        <path class="leg l" d="M30 74v26h-8" stroke-width="5" fill="none"/><path class="leg r" d="M80 74v26h8" stroke-width="5" fill="none"/></g></svg>` },
+    { id: 'guitar', name: 'מוזיקאי', h: 90, walk: true, sound: 'g-guitar', svg: `<svg viewBox="0 0 100 150"><g ${O}>
+        <path class="leg l" d="M42 100 38 140h-8" stroke="#2f4ea8" stroke-width="9" fill="none"/><path class="leg r" d="M56 100 60 140h8" stroke="#2f4ea8" stroke-width="9" fill="none"/>
+        <rect x="32" y="50" width="34" height="54" rx="12" fill="#ff5f6b"/>
+        <circle cx="49" cy="32" r="17" fill="#f1c7a0"/><path d="M32 28q0-18 17-18t17 16q-8-6-17-4t-17 6z" fill="#5a3a1a"/>
+        <circle cx="55" cy="32" r="2.2" fill="#1b2466"/><path d="M50 40q5 4 10 0" fill="none"/>
+        <g class="guitar"><path d="M50 74 92 52" stroke="#8a5a2a" stroke-width="5"/><ellipse cx="44" cy="80" rx="15" ry="12" fill="#e89a3a" transform="rotate(-28 44 80)"/><circle cx="46" cy="78" r="4" fill="#5a3a1a"/></g>
+        <path class="arm strum" d="M60 58 50 80" stroke="#f1c7a0" stroke-width="7"/></g></svg>` },
+  ];
   function make(g, pose, parent) {
     const el = document.createElement('div');
+    if (g.svg) { // a drawn extra friend
+      el.className = 'guest extra extra-' + g.id + (pose === 'fly' ? ' flying' : ' walking');
+      el.style.setProperty('--h', g.h + 'px');
+      el.innerHTML = g.svg;
+      (parent || document.getElementById('pets')).appendChild(el);
+      return el;
+    }
     el.className = 'guest' + (g.pixel ? ' pixel' : '') + (g.hover ? ' hover' : '') + (g.hop ? ' hop' : '');
     el.style.setProperty('--h', g.h + 'px');
     const frames = g[pose] || g.stand;
@@ -38,6 +79,14 @@
 
   const Guests = {
     list: GUESTS,
+    extras: EXTRAS,
+    // a narrator clip (extra friends, the heart)
+    play(src) {
+      if (this.audio) { try { this.audio.pause(); } catch (e) {} }
+      const a = this.audio = new Audio(src);
+      KQ.Audio.duck(true); a.onended = a.onerror = () => KQ.Audio.duck(false);
+      a.play().catch(() => KQ.Audio.duck(false));
+    },
     init(g) {
       game = g; last = performance.now();
       setInterval(() => this.tick(), 1000);
@@ -75,7 +124,7 @@
         run.heartSeg = Math.floor(run.score / window.KOBI_CONFIG.milestoneEvery);
         run.hearts++; game.refreshHud();
         KQ.Audio.play('heart'); KQ.Audio.play('sparkle'); KQ.FX.burst(e.clientX, e.clientY, '#ff5f8a', 30);
-        KQ.Voice.say('לב נוסף!');
+        if (KQ.TALK && KQ.TALK.guests['g-heart']) this.play(KQ.TALK.guests['g-heart']); else KQ.Voice.say('לב נוסף!');
         el.animate([{ scale: 1, opacity: 1 }, { scale: 2, opacity: 0 }], { duration: 600, easing: 'ease-out', fill: 'forwards' }).onfinish = () => this.done(el);
       });
     },
@@ -94,15 +143,15 @@
         if (el.dataset.tapped) return; el.dataset.tapped = 1;
         stop && stop();
         const x = e.clientX, y = e.clientY;
-        clearInterval(el._iv); el._iv = animateFrames(el, g.cheer, 220); el.querySelector('img').src = P(g.cheer[0]);
+        if (!g.svg) { clearInterval(el._iv); el._iv = animateFrames(el, g.cheer, 220); el.querySelector('img').src = P(g.cheer[0]); }
         el.classList.add('cheer');
         KQ.Audio.play('boing'); KQ.FX.burst(x, y, '#ffd23f', 26);
         const label = document.createElement('div'); label.className = 'guest-name'; label.textContent = g.name + '!';
         label.style.left = x + 'px'; label.style.top = (y - g.h) + 'px';
         document.getElementById('app').appendChild(label); setTimeout(() => label.remove(), 1600);
-        KQ.Voice.say(g.name + '!');
+        if (g.sound && KQ.TALK && KQ.TALK.guests[g.sound]) Guests.play(KQ.TALK.guests[g.sound]); else KQ.Voice.say(g.name + '!');
         KQ.Coins.earn(KQ.SHOP.earn.surprise, x, y);
-        if (!game.store.hasMoon(g.moon)) setTimeout(() => game.awardSecretAt(g.moon, x, y), 500);
+        if (g.moon && !game.store.hasMoon(g.moon)) setTimeout(() => game.awardSecretAt(g.moon, x, y), 500);
         setTimeout(() => this.leave(el), 1300);
       });
     },
@@ -114,7 +163,7 @@
 
     // walks (or hops) across the bottom of the map; the lemmings come as a little line
     walkMap(g) {
-      g = g || pick(GUESTS);
+      g = g || pick([...GUESTS, ...EXTRAS.filter((x) => x.walk)]);
       const z = KQ.Pets.zone(), ltr = Math.random() < 0.5, n = g.group || 1;
       const speed = g.fast ? 260 : 90, dist = innerWidth + 160, dur = (dist / speed) * 1000;
       const lead = make(g, 'stand'); current = lead;
@@ -123,8 +172,8 @@
       all.forEach((el, i) => {
         el.style.top = (z.bottom - g.h - 4) + 'px';
         el.style.left = (ltr ? -80 - i * 46 : innerWidth + 20 + i * 46) + 'px';
-        el.querySelector('img').style.transform = (ltr !== !!g.faceLeft) ? '' : 'scaleX(-1)';
-        clearInterval(el._iv); const iv = animateFrames(el, g.walk, g.fast ? 90 : 150);
+        (el.querySelector('img') || el.querySelector('svg')).style.transform = (ltr !== !!g.faceLeft) ? '' : 'scaleX(-1)';
+        clearInterval(el._iv); const iv = g.svg ? null : animateFrames(el, g.walk, g.fast ? 90 : 150);
         const a = el.animate([{ translate: '0 0' }, { translate: `${ltr ? dist : -dist}px 0` }], { duration: dur, easing: 'linear', fill: 'forwards', delay: i * 120 });
         a.onfinish = () => this.done(el, iv);
         this.bindTap(el, g, () => { a.pause(); clearInterval(iv); });
@@ -134,13 +183,13 @@
 
     // flies through the sky above the map
     flySky(g) {
-      g = g || pick(GUESTS);
+      g = g || pick([...GUESTS, ...EXTRAS.filter((x) => x.fly)]);
       const z = KQ.Pets.zone(), ltr = Math.random() < 0.5;
       const el = make(g, 'fly'); current = el;
       el.classList.add('flying');
       el.style.top = (z.top + rand(8, Math.max(12, (z.bottom - z.top) * 0.3))) + 'px';
       el.style.left = (ltr ? -100 : innerWidth + 20) + 'px';
-      el.querySelector('img').style.transform = (ltr !== !!g.faceLeft) ? '' : 'scaleX(-1)';
+      (el.querySelector('img') || el.querySelector('svg')).style.transform = (ltr !== !!g.faceLeft) ? '' : 'scaleX(-1)';
       const dx = ltr ? innerWidth + 140 : -(innerWidth + 140);
       const a = el.animate([{ translate: '0 0', rotate: '0deg' }, { translate: `${dx * 0.5}px 30px`, rotate: ltr ? '8deg' : '-8deg', offset: 0.5 }, { translate: `${dx}px -10px`, rotate: '0deg' }],
         { duration: g.fast ? 2600 : 5200, easing: 'ease-in-out', fill: 'forwards' });

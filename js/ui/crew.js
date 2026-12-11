@@ -18,7 +18,7 @@
   const Crew = {
     open(game, keep) {
       stopAll();
-      if (!keep) { game.store.data.baskets = 0; game.store.save(); } // the basket count starts over on every visit
+      if (!keep) { game.store.data.baskets = 0; game.store.save(); this.named = new Set(); } // the basket count starts over on every visit
       const el = $('crew'), A = KQ.Art, P = KQ.Pets;
       const crew = P.list().filter((p) => game.store.data.crew[p.id]);
       const secrets = CFG().secretMoons.filter((m) => game.store.hasMoon(m.id));
@@ -270,23 +270,53 @@
           st.vx = a ? clamp(((b.x - a.x) / dt) * 1000, -900, 900) : 0;
           st.vy = a ? clamp((-(b.y - a.y) / dt) * 1000, -600, 1250) : 0;
           st.mode = 'fall'; st.scored = false;
-        } else if (st.mode !== 'react') {
-          this.react(st, e.clientX, e.clientY);
-          this.talk();
+        } else if (st.mode !== 'react' && st.mode !== 'wild') {
+          this.tap(st, e.clientX, e.clientY);
         }
       };
       st.el.addEventListener('pointerup', up);
       st.el.addEventListener('pointercancel', up);
     },
-    // a tapped pet "says" a random line of the cat telenovela narrator (never the same one twice in a row)
-    talk() {
-      const L = KQ.CREW_TALK || []; if (!L.length) return;
-      let i; do { i = Math.floor(Math.random() * L.length); } while (L.length > 1 && i === this.lastTalk);
-      this.lastTalk = i;
+    /* Tapping a pet in the room: the first tap (each visit) says its name; after that it "says" a
+       random narrator line. A sleeping pet only gets lines that suit sleeping, and keeps sleeping.
+       One line makes the pet jump wildly around the room (line.wild = seconds into the line). */
+    tap(st, x, y) {
+      this.named = this.named || new Set();
+      if (!this.named.has(st.pet.id)) {
+        this.named.add(st.pet.id);
+        this.react(st, x, y); KQ.Voice.say(st.pet.name + '!');
+        return;
+      }
+      const sleeping = st.el.classList.contains('napping');
+      const line = this.talk(sleeping);
+      if (sleeping && line) { // a little wriggle, still asleep
+        st.body.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-4deg)' }, { transform: 'rotate(3deg)' }, { transform: 'rotate(0)' }], { duration: 500 });
+        st.until = Math.max(st.until, performance.now() + 4000);
+        return;
+      }
+      this.react(st, x, y);
+      if (line && line.wild != null) {
+        const a = this.talkAudio;
+        const go = () => { if (this.talkAudio === a && st.el.isConnected) this.wild(st, Math.max(1500, ((a.duration || 6) - a.currentTime) * 1000)); };
+        setTimeout(go, line.wild * 1000);
+      }
+    },
+    // a random narrator line (never the same one twice in a row); returns the line
+    talk(sleeping) {
+      const L = (KQ.CREW_TALK || []).filter((l) => !sleeping || l.sleep);
+      if (!L.length) return null;
+      let line; do { line = L[Math.floor(Math.random() * L.length)]; } while (L.length > 1 && line === this.lastTalk);
+      this.lastTalk = line;
       if (this.talkAudio) { try { this.talkAudio.pause(); } catch (e) {} }
-      const a = this.talkAudio = new Audio(L[i]);
+      const a = this.talkAudio = new Audio(line.src);
       KQ.Audio.duck(true); a.onended = a.onerror = () => KQ.Audio.duck(false);
       a.play().catch(() => KQ.Audio.duck(false));
+      return line;
+    },
+    // jumping wildly all over the room
+    wild(st, ms) {
+      st.mode = 'wild'; st.until = performance.now() + ms; st.partner = null;
+      st.wildNext = 0; this.setPose(st, 'play');
     },
     react(st, x, y, pose) {
       st.mode = 'react'; st.until = performance.now() + 1700; st.partner = null;
@@ -327,6 +357,15 @@
             st.x += st.dir * 95 * dt;
             if (now > st.frameAt) { st.frameAt = now + 150; st.frame = (st.frame + 1) % 3; st.img.src = KQ.Pets.src(st.pet.poses.walk[st.frame]); st.img.style.transform = st.dir < 0 ? 'scaleX(-1)' : ''; }
           }
+        }
+        if (st.mode === 'wild') {
+          if (now > st.wildNext) { st.wildNext = now + rand(350, 600); st.target = rand(W * 0.08, W * 0.92); st.hop = rand(60, Math.min(220, innerHeight * 0.45)); st.hopT = now; KQ.Audio.play('boing'); }
+          const d = st.target - st.x; st.dir = d >= 0 ? 1 : -1;
+          st.x += clamp(d, -900 * dt, 900 * dt);
+          const ph = Math.min(1, (now - st.hopT) / 420);
+          st.y = Math.sin(ph * Math.PI) * st.hop;
+          st.img.style.transform = st.dir < 0 ? 'scaleX(-1)' : '';
+          if (now > st.until) { st.mode = 'idle'; st.y = 0; this.setPose(st, 'sit'); st.until = now + rand(1200, 2500); }
         }
         if (st.mode === 'together') {
           const ph = (now - st.playStart) / 1000;

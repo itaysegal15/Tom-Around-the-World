@@ -86,6 +86,10 @@ window.KOBI_CONFIG = {
       { text: "אמא'לה, איזה מוח!", say: "אִמָּא'לֶה, אֵיזֶה מוֹחַ!", audio: null },
       { text: 'אסטרונאוט מספר אחת!', say: 'אַסְטְרוֹנָאוּט מִסְפָּר אַחַת!', audio: null },
       { text: 'הופה טרללה, תום שיחק אותה!', say: 'הוֹפָּה טְרָלָלָה, תּוֹם שִׂחֵק אוֹתָהּ!', audio: null },
+      // from the cat telenovela narrator
+      { text: 'די! אתה שחצן!', audio: 'assets/audio/talk/s11-12.mp3' },
+      { text: 'הנה אחת שתיים קובי! אלוף!', audio: 'assets/audio/talk/s66.mp3' },
+      { text: 'רותח כפרה!', audio: 'assets/audio/talk/s71.mp3' },
     ],
     failure: [
       { text: 'שטויות במיץ ענבים!', say: 'שְׁטוּיוֹת בְּמִיץ עֲנָבִים!', audio: null },
@@ -93,6 +97,10 @@ window.KOBI_CONFIG = {
       { text: 'לא ולא, זה כן? זה לא!', say: 'לֹא וָלֹא, זֶה כֵּן? זֶה לֹא!', audio: null },
       { text: 'אופס בננה! נסה שוב!', say: 'אוּפְּס בָּנָנָה! נַסֵּה שׁוּב!', audio: null },
       { text: 'אבוי לי ולגרביים שלי!', say: 'אֲבוֹי לִי וְלַגַּרְבַּיִם שֶׁלִּי!', audio: null },
+      // from the cat telenovela narrator
+      { text: 'אמא! בחייך, אין לי כוח!', audio: 'assets/audio/talk/f19.mp3' },
+      { text: 'אמא אצלו! מה אני אמרתי לך?', audio: 'assets/audio/talk/f16.mp3' },
+      { text: 'אה, אוקיי, ביי!', audio: 'assets/audio/talk/f80.mp3' },
     ],
   },
 
