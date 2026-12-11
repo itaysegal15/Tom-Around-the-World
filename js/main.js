@@ -1,0 +1,36 @@
+/* Boot: wire everything together, show the title screen. */
+(function () {
+  const $ = (id) => document.getElementById(id);
+
+  // stop browser gestures: pinch-zoom, double-tap zoom, long-press menus, pull-to-refresh
+  ['gesturestart', 'gesturechange', 'dblclick', 'contextmenu'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
+  document.addEventListener('touchmove', (e) => { if (!e.target.closest('.panel-body, .modal-card')) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchstart', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+
+  // first touch unlocks audio (browser rule) and starts menu music
+  const unlock = () => { KQ.Audio.unlock(); KQ.Audio.music(game.run ? 'game' : 'menu'); document.removeEventListener('pointerdown', unlock); };
+  document.addEventListener('pointerdown', unlock);
+  // generic click sound for any button without its own
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { KQ.Audio.pauseAll(); KQ.Voice.stop(); if (game.state === 'asking' || game.state === 'flying') game.pause(); }
+    else KQ.Audio.resumeAll();
+  });
+
+  KQ.FX.init($('fx'));
+  KQ.Space.init($('space'));
+  const game = new KQ.Game();
+  KQ.Celebrations.init($('chars'), (id) => game.awardSecret(id, false));
+  KQ.Pets.init(game);
+  KQ.Free.init(game);
+  KQ.Eggs.init(game);
+  KQ.Screens.renderMenu(game);
+  KQ.Screens.hide('loading');
+  KQ.Screens.show('menu');
+  window.addEventListener('resize', () => { if (game.run && game.run.target && game.state === 'asking') { game.map.jump(game.map.viewFor(game.run.target)); game.map.parkShip(game.run.target); } });
+  window.KQ.game = game;
+
+  // offline install support (only where service workers are allowed)
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* sandboxed */ }
+  }
+})();

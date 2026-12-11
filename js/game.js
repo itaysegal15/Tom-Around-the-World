@@ -1,0 +1,498 @@
+/* The game run: flying between countries, answering, scoring, hearts, milestones and secret moons. */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const CFG = () => window.KOBI_CONFIG;
+  const rand = (a) => a[Math.floor(Math.random() * a.length)];
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function Game() {
+    const cfg = CFG();
+    this.store = new KQ.Store();
+    this.countries = KQ.COUNTRIES
+      .filter((c) => !c.x || (cfg.extraCountries || []).includes(c.c))
+      .map((c) => Object.assign({}, c, { he: (cfg.nameOverrides || {})[c.c] || c.he }));
+    this.byCode = {};
+    this.countries.forEach((c) => (this.byCode[c.c] = c));
+    this.engine = new KQ.QuestionEngine(this.countries);
+    this.map = new KQ.GameMap($('map-host'), $('overlay'));
+    this.state = 'idle';
+    this.run = null;
+    this.bindHud();
+    this.applySettings();
+    this.refreshHud();
+  }
+  const G = Game.prototype;
+
+  // ------------------------------------------------------------------ setup
+  G.bindHud = function () {
+    const I = KQ.Art.ICON;
+    $('score-ico').innerHTML = I.star;
+    $('moon-ico').innerHTML = KQ.Art.moon({ color: '#ffd23f', emblem: 'star' });
+    $('btn-speak').innerHTML = I.speaker;
+    $('btn-center').innerHTML = I.target;
+    $('btn-pause').innerHTML = I.pause;
+    $('btn-speak').hidden = !CFG().voice.speakButton;
+    $('btn-center').addEventListener('click', () => this.recenter());
+    $('moons-pill').addEventListener('click', () => this.openMoons());
+    $('dev-star').innerHTML = I.star; $('dev-heart').innerHTML = I.heart;
+    $('dev').querySelectorAll('button[data-d]').forEach((b) => b.addEventListener('click', () => this.devScore(+b.dataset.d)));
+    $('dev-win').addEventListener('click', () => { // dev: answer the current country correctly
+      const r = this.run; if (!r || this.state !== 'asking') return;
+      this.answer(r.target.c, $('cards').querySelector(`[data-c="${r.target.c}"]`));
+    });
+    $('dev-egg').addEventListener('click', () => { // dev: trigger a random surprise right now
+      KQ.Audio.play('click');
+      const r = Math.random();
+      if (r < 0.6) KQ.Pets.encounter(); else if (r < 0.8) KQ.Eggs.shootingStar(); else KQ.Eggs.ufo();
+    });
+    $('dev').querySelectorAll('button[data-h]').forEach((b) => b.addEventListener('click', () => this.devHearts(+b.dataset.h)));
+    $('btn-sfx').innerHTML = I.sfx;
+    $('btn-music').innerHTML = I.note;
+    $('btn-speak').addEventListener('click', () => this.readNames());
+    $('btn-pause').addEventListener('click', () => this.pause());
+    $('btn-sfx').addEventListener('click', () => this.toggle('sfx'));
+    $('btn-music').addEventListener('click', () => this.toggle('music'));
+  };
+  G.toggle = function (k) {
+    const s = this.store.data.settings;
+    s[k] = !s[k]; this.store.save(); this.applySettings();
+    KQ.Audio.play('click');
+  };
+  G.applySettings = function () {
+    const s = this.store.data.settings;
+    KQ.Audio.setSfx(s.sfx); KQ.Audio.setMusic(s.music); KQ.Voice.setEnabled(s.voice);
+    $('btn-sfx').classList.toggle('muted', !s.sfx);
+    $('dev').hidden = !s.dev || this.mode === 'free';
+    $('btn-music').classList.toggle('muted', !s.music);
+  };
+  G.moonCount = function () {
+    const cfg = CFG();
+    const ids = [...cfg.milestones.map((m) => m.moon.id), ...cfg.secretMoons.map((m) => m.id)];
+    return ids.filter((id) => this.store.hasMoon(id)).length;
+  };
+  G.refreshHud = function () {
+    const r = this.run, lives = CFG().lives;
+    const hearts = r ? r.hearts : lives;
+    $('hearts').innerHTML = Array.from({ length: Math.max(lives, hearts) }, (_, i) => `<span class="${i === hearts && r && r.justLost ? 'lost' : ''}">${i < hearts ? KQ.Art.ICON.heart : KQ.Art.ICON.heartEmpty}</span>`).join('');
+    $('score').textContent = r ? r.score : 0;
+    $('moons').textContent = this.moonCount();
+    const every = CFG().milestoneEvery, score = r ? r.score : 0;
+    $('progress-fill').style.width = ((score % every) / every) * 100 + '%';
+    const ms = this.milestoneFor(Math.floor(score / every) + 1);
+    $('next-planet').innerHTML = ms.secret && !this.store.hasMoon(ms.moon.id) ? KQ.Art.moon(ms.moon, { locked: true }) : KQ.Art.planet(ms.planet);
+  };
+  G.milestoneFor = function (n) { // n = 1-based milestone number; loops after the last one
+    const list = CFG().milestones;
+    return list[(n - 1) % list.length];
+  };
+
+  // ------------------------------------------------------------------ flow
+  G.startFromMenu = function () {
+    if (this._starting) return;               // ignore accidental double taps
+    this._starting = true; setTimeout(() => (this._starting = false), 1200);
+    KQ.Audio.unlock(); KQ.Audio.play('click');
+    const s = this.store.data.settings;
+    if (s.fullscreen) {
+      const d = document.documentElement;
+      const req = d.requestFullscreen || d.webkitRequestFullscreen;
+      if (req && !document.fullscreenElement) {
+        try {
+          const p = req.call(d, { navigationUI: 'hide' });
+          if (p && p.then) p.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {});
+        } catch (e) { /* not allowed here */ }
+      }
+    }
+    KQ.Screens.hide('menu');
+    setTimeout(() => { this.map.resize(); this.start(); }, 120);
+  };
+
+  G.start = function () {
+    const home = this.byCode.il || this.countries[0];
+    this.run = {
+      score: 0, hearts: CFG().lives, streak: 0, maxStreak: 0, heartsLost: 0,
+      africa: 0, tiny: 0, used: new Set(), moons: [], prevBest: this.store.data.best,
+      recordShown: false, answers: 0, last: home, justLost: false,
+    };
+    this.unseen = this.store.unseenSet(this.countries.map((c) => c.c));
+    KQ.Celebrations.resetRun();
+    $('hud').hidden = false; $('bar').hidden = false;
+    $('cards').classList.remove('in'); $('cards').innerHTML = '';
+    if (this.mode === 'free') KQ.Free.exit();
+    this.mode = 'quiz';
+    this.map.active = true;
+    this.map.setMode(this.store.data.settings.mapMode || 'globe');
+    this.map.onTap = null;
+    this.map.highlight = 'fill';
+    this.map.setFlagMode(false);
+    this.map.setVisited([]);
+    this.map.setInsets({ top: $('hud').getBoundingClientRect().bottom || 50, bottom: innerHeight - ($('bar').getBoundingClientRect().top || innerHeight - 130), left: 0, right: 0 });
+    this.map.clearTarget();
+    this.map.clearPaint();
+    this.map.jump(this.map.worldView());
+    this.map.parkShip(home);
+    this.refreshHud();
+    KQ.Audio.music('game');
+    if (this.store.data.games === 0) KQ.Voice.line('welcome');
+    this.nextQuestion();
+  };
+
+  G.nextQuestion = async function () {
+    const r = this.run;
+    this.state = 'flying';
+    this.map.interactive = false;
+    $('cards').classList.remove('in');
+    this.map.clearTarget();
+    const target = this.engine.pickTarget(r.score, r.used, this.unseen);
+    r.used.add(target.c);
+    this.unseen.delete(target.c);
+    if (!this.unseen.size) this.unseen = new Set(this.countries.map((c) => c.c));
+    this.store.data.asked[target.c] = (this.store.data.asked[target.c] || 0) + 1;
+    this.store.save();
+    r.target = target;
+    r.options = this.engine.pickOptions(target, r.score);
+    this.renderCards();
+    KQ.Audio.play('whoosh');
+    let frame = 0;
+    await this.map.flyTo(this.map.viewFor(target), {
+      fromCountry: r.last, toCountry: target,
+      onFrame: (x, y, a, t) => { if (t > 0.05 && t < 0.92 && frame++ % 2 === 0) KQ.FX.trail(x, y, a); },
+    });
+    if (this.run !== r) return;
+    if (this.state === 'paused') { r.pendingArrive = true; return; }
+    this.arrive();
+  };
+
+  G.arrive = function () {
+    const r = this.run, target = r.target;
+    this.map.showTarget(target);
+    this.map.parkShip(target);
+    this.map.interactive = true;
+    r.last = target;
+    $('cards').classList.add('in');
+    this.state = 'asking';
+    const sp = $('btn-speak'); sp.classList.remove('hint'); void sp.offsetWidth; sp.classList.add('hint');
+    if (CFG().voice.autoReadNames) setTimeout(() => this.state === 'asking' && this.readNames(), 500);
+  };
+
+  G.renderCards = function () {
+    const r = this.run;
+    $('cards').innerHTML = r.options.map((code) => {
+      const c = this.byCode[code];
+      return `<button class="card" data-c="${code}"><span class="flag"><img src="flags/${code}.svg" alt="" draggable="false"></span><span class="name">${c.he}</span></button>`;
+    }).join('');
+    $('cards').querySelectorAll('.card').forEach((b) => b.addEventListener('click', () => this.answer(b.dataset.c, b)));
+  };
+
+  G.readNames = function () {
+    if (this.state !== 'asking') return;
+    KQ.Audio.play('click');
+    const r = this.run, cards = [...$('cards').children], sp = $('btn-speak');
+    const recs = CFG().voice.countryRecordings || {};
+    sp.classList.add('talking'); KQ.Audio.duck(true);
+    KQ.Voice.sequence(r.options.map((code) => ({ text: this.byCode[code].he, audio: recs[code] || null })), (i) => {
+      cards.forEach((c, j) => c.classList.toggle('reading', j === i));
+      if (i === -1) { sp.classList.remove('talking'); KQ.Audio.duck(false); }
+    }).then(() => { sp.classList.remove('talking'); KQ.Audio.duck(false); cards.forEach((c) => c.classList.remove('reading')); });
+  };
+
+  G.showMsg = function (text, kind) {
+    const m = $('msg');
+    m.textContent = text; m.className = kind; void m.offsetWidth; m.className = kind + ' show';
+  };
+  G.banner = function (text) {
+    const b = document.createElement('div'); b.className = 'banner'; b.textContent = text;
+    $('app').appendChild(b); setTimeout(() => b.remove(), 2300);
+  };
+
+  G.answer = function (code, el) {
+    if (this.state !== 'asking') return;
+    const r = this.run;
+    if (r.lockUntil && performance.now() < r.lockUntil) return;
+    KQ.Voice.stop(); KQ.Audio.duck(false);
+    $('btn-speak').classList.remove('talking');
+    [...$('cards').children].forEach((c) => c.classList.remove('reading'));
+    if (code === r.target.c) this.onCorrect(el);
+    else this.onWrong(el);
+  };
+
+  G.onCorrect = async function (el) {
+    const r = this.run, t = r.target, d = this.store.data, cfg = CFG();
+    this.state = 'busy';
+    el.classList.add('right');
+    KQ.Audio.play('correct');
+    const rc = el.getBoundingClientRect();
+    KQ.FX.confetti(rc.left + rc.width / 2, rc.top + 10, 46);
+    r.score++; r.streak++; r.answers++; r.maxStreak = Math.max(r.maxStreak, r.streak); r.justLost = false;
+    if (t.r === 'africa') r.africa++;
+    if (t.t === 3) r.tiny++;
+    d.totalCorrect++; d.found[t.c] = (d.found[t.c] || 0) + 1;
+    d.bestStreak = Math.max(d.bestStreak, r.streak);
+    this.store.save();
+    this.refreshHud();
+    const sn = $('score'); sn.classList.remove('bump'); void sn.offsetWidth; sn.classList.add('bump');
+    this.map.showLabel(t.he);
+    this.successFx(el, t);
+    const m = rand(cfg.messages.success);
+    this.showMsg(m.text, 'good');
+    const recs = cfg.voice.countryRecordings || {};
+    KQ.Voice.sequence([{ text: t.he + '!', audio: recs[t.c] || null }, m], null, { pause: 120 });
+
+    // ----- secrets & records (conditions for config.secretMoons)
+    const secrets = [];
+    if (t.c === 'il') secrets.push('s-home');
+    if (r.africa === 10) secrets.push('s-africa');
+    if (r.tiny === 5) secrets.push('s-tiny');
+    if (r.streak === 30) secrets.push('s-streak');
+    if (this.countries.every((c) => d.found[c.c])) secrets.push('s-world');
+    const every = cfg.milestoneEvery;
+    const isMilestone = r.score % every === 0;
+    if (isMilestone && r.heartsLost === 0) secrets.push('s-flawless');
+    let record = false;
+    if (!r.recordShown && r.prevBest >= 5 && r.score > r.prevBest) { r.recordShown = true; record = true; secrets.push('s-record'); }
+    if (r.streak > 0 && r.streak % 10 === 0 && !isMilestone) setTimeout(() => { this.banner(`רצף ${r.streak}!`); KQ.Audio.play('sparkle'); }, 700);
+
+    await sleep(1700);
+    if (this.run !== r) return;
+    if (record) {
+      this.banner('שיא חדש!'); KQ.Audio.play('record'); KQ.Voice.line('newRecord');
+      KQ.FX.confetti(innerWidth / 2, innerHeight * 0.4, 80, 1.3);
+      await sleep(1900);
+    }
+    if (this.run !== r) return;
+    if (isMilestone) await this.milestone(r.score / every);
+    for (const id of secrets) {
+      if (this.run !== r) return;
+      if (this.store.hasMoon(id)) continue;
+      const moon = cfg.secretMoons.find((s) => s.id === id);
+      if (!moon) continue;
+      this.store.addMoon(id); r.moons.push(moon);
+      await KQ.Screens.reveal(moon);
+      this.refreshHud();
+    }
+    if (this.run !== r) return;
+    if (!isMilestone && !secrets.length) KQ.Celebrations.maybe(r.answers);
+    if (this.run === r && this.state !== 'paused') this.nextQuestion();
+    else if (this.run === r) r.resumeNext = true;
+  };
+
+  /* Celebration on every correct answer: the flag flies from the card onto the country and paints it,
+     shockwave rings pop, the ship does a happy loop and stars zoom into the score. */
+  G.successFx = function (cardEl, c) {
+    const map = this.map, FX = KQ.FX;
+    KQ.Audio.play('yay');
+    const img = cardEl.querySelector('.flag img'), from = img.getBoundingClientRect();
+    const [tx, ty] = map.countryScreen(c);
+    const fly = img.cloneNode(); fly.className = 'flying-flag';
+    Object.assign(fly.style, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px' });
+    $('app').appendChild(fly);
+    const dx = tx - (from.left + from.width / 2), dy = ty - (from.top + from.height / 2);
+    fly.animate([
+      { transform: 'translate(0,0) scale(1) rotate(0)', opacity: 1 },
+      { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 70}px) scale(1.25) rotate(-12deg)`, opacity: 1, offset: 0.45 },
+      { transform: `translate(${dx}px, ${dy}px) scale(.15) rotate(20deg)`, opacity: 0.2 },
+    ], { duration: 650, easing: 'cubic-bezier(.5,0,.6,1)' }).onfinish = () => {
+      fly.remove();
+      map.paintFlag(c);
+      map.solved();
+      const [x, y] = map.countryScreen(c);
+      for (let i = 0; i < 3; i++) {
+        const ring = document.createElement('div'); ring.className = 'shock';
+        ring.style.left = x + 'px'; ring.style.top = y + 'px'; ring.style.animationDelay = i * 0.12 + 's';
+        $('overlay').appendChild(ring); setTimeout(() => ring.remove(), 1200);
+      }
+      FX.burst(x, y, '#ffd23f', 26); FX.burst(x, y, '#ffffff', 14);
+      KQ.Audio.play('pop');
+      // stars zoom from the country into the score counter
+      const sr = $('score').getBoundingClientRect();
+      for (let i = 0; i < 5; i++) {
+        const st = document.createElement('div'); st.className = 'star-fly'; st.innerHTML = KQ.Art.ICON.star;
+        st.style.left = x + 'px'; st.style.top = y + 'px';
+        $('app').appendChild(st);
+        const ox = (Math.random() - 0.5) * 120, oy = -40 - Math.random() * 60;
+        st.animate([
+          { transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 },
+          { transform: `translate(calc(-50% + ${ox}px), calc(-50% + ${oy}px)) scale(1.2)`, opacity: 1, offset: 0.35 },
+          { transform: `translate(calc(-50% + ${sr.left + sr.width / 2 - x}px), calc(-50% + ${sr.top + sr.height / 2 - y}px)) scale(.5)`, opacity: 0.6 },
+        ], { duration: 800 + i * 70, easing: 'ease-in', delay: i * 50 }).onfinish = () => st.remove();
+      }
+    };
+    const ship = map.ship.querySelector('.ship-svg');
+    ship.classList.remove('happy'); void ship.offsetWidth; ship.classList.add('happy');
+  };
+
+  // Center button: fly back to the current country after free panning / zooming
+  G.recenter = function () {
+    const r = this.run;
+    if (!r || !r.target || this.state === 'flying' || this.state === 'paused') return;
+    KQ.Audio.play('click');
+    this.map.userMoved = false;
+    this.map.flyTo(this.map.viewFor(r.target), { duration: 650, ship: false });
+  };
+
+  // Dev mode: change the score directly (Settings → מצב מפתח)
+  G.devScore = function (delta) {
+    const r = this.run;
+    if (!r) return;
+    r.score = Math.max(0, r.score + delta);
+    KQ.Audio.play('click');
+    this.refreshHud();
+  };
+
+  G.devHearts = function (delta) {
+    const r = this.run;
+    if (!r) return;
+    r.hearts = Math.max(1, Math.min(9, r.hearts + delta));
+    KQ.Audio.play('click');
+    this.refreshHud();
+  };
+
+  G.onWrong = function (el) {
+    const r = this.run, cfg = CFG();
+    el.classList.add('wrong');
+    KQ.Audio.play('wrong'); setTimeout(() => KQ.Audio.play('heart'), 180);
+    r.hearts--; r.heartsLost++; r.streak = 0; r.justLost = true;
+    this.refreshHud(); r.justLost = false;
+    const m = rand(cfg.messages.failure);
+    if (r.hearts <= 0) {
+      this.state = 'over';
+      this.showMsg('אוי! נגמרו הלבבות', 'bad');
+      setTimeout(() => {
+        const right = $('cards').querySelector(`[data-c="${r.target.c}"]`);
+        right && right.classList.add('reveal');
+        this.map.showLabel(r.target.he);
+        KQ.Voice.say('זה היה הדגל של ' + r.target.he);
+      }, 700);
+      setTimeout(() => this.gameOver(), 3000);
+      return;
+    }
+    this.showMsg(m.text, 'bad');
+    KQ.Voice.say(m);
+    r.lockUntil = performance.now() + 450;
+  };
+
+  G.milestone = async function (n) {
+    const r = this.run, ms = this.milestoneFor(n);
+    this.state = 'busy';
+    this.map.interactive = false;
+    $('cards').classList.remove('in');
+    this.map.clearTarget();
+    // take off: zoom out to the whole Earth, then blast into space
+    KQ.Audio.play('zoom');
+    await this.map.flyTo(this.map.worldView(), { duration: 1100, fromCountry: r.last, onFrame: (x, y, a) => KQ.FX.trail(x, y, a) });
+    const had = this.store.hasMoon(ms.moon.id);
+    this.store.addMoon(ms.moon.id);
+    if (!had) r.moons.push(ms.moon);
+    await KQ.Space.journey(ms, had, $('moons-pill'));
+    this.refreshHud();
+    const p = $('moons-pill'); p.classList.remove('bump'); void p.offsetWidth;
+    KQ.FX.burst(p.getBoundingClientRect().left + 20, 26, ms.moon.color, 24);
+    this.map.parkShip(r.last);
+    await sleep(300);
+  };
+
+  G.gameOver = function () {
+    const r = this.run, d = this.store.data;
+    this.state = 'over';
+    d.games++;
+    const newRecord = r.score > d.best && r.score > 0;
+    if (newRecord) d.best = r.score;
+    this.store.save();
+    $('cards').classList.remove('in');
+    KQ.Audio.music('menu');
+    if (newRecord) { KQ.Audio.play('record'); KQ.FX.confetti(innerWidth / 2, innerHeight * 0.3, 100, 1.3); KQ.Voice.line('newRecord'); }
+    else KQ.Voice.line('gameOver');
+    KQ.Screens.openGameOver(this, { score: r.score, best: d.best, newRecord, maxStreak: r.maxStreak, moons: r.moons });
+  };
+
+  // tapping the moon counter during a run opens the moon collection (the run waits meanwhile)
+  G.openMoons = function () {
+    if (!this.run || this.state === 'over' || this.state === 'paused') return;
+    KQ.Audio.play('click'); KQ.Voice.stop();
+    this.prevState = this.state; this.state = 'paused';
+    KQ.Screens.openCollection(this, () => this.resume());
+  };
+
+  G.pause = function () {
+    if (!this.run || this.state === 'over' || this.state === 'paused') return;
+    KQ.Audio.play('click');
+    KQ.Voice.stop();
+    this.prevState = this.state;
+    this.state = 'paused';
+    KQ.Screens.openPause(this);
+  };
+  G.resume = function () {
+    const r = this.run;
+    this.state = this.prevState === 'flying' ? 'flying' : this.prevState === 'busy' ? 'busy' : 'asking';
+    if (r && r.pendingArrive) { r.pendingArrive = false; this.state = 'flying'; this.arrive(); }
+    else if (r && r.resumeNext) { r.resumeNext = false; this.nextQuestion(); }
+  };
+  // globe <-> flat atlas, keeps the current question / country
+  G.setMapMode = function (mode) {
+    this.store.data.settings.mapMode = mode; this.store.save();
+    const focus = this.mode === 'free' ? KQ.Free.current() : this.run && this.run.target;
+    this.map.setMode(mode);
+    if (focus) { this.map.jump(this.map.viewFor(focus)); this.map.parkShip(focus); }
+  };
+
+  // real fullscreen (Fullscreen API) + landscape lock where the browser allows it
+  G.setFullscreen = function (on) {
+    const d = document.documentElement;
+    try {
+      if (on && !document.fullscreenElement) {
+        const req = d.requestFullscreen || d.webkitRequestFullscreen;
+        const p = req && req.call(d, { navigationUI: 'hide' });
+        if (p && p.then) p.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {});
+      } else if (!on && document.fullscreenElement) {
+        (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      }
+    } catch (e) { /* not allowed here (e.g. inside an embedded preview) */ }
+  };
+
+  G.startFree = function () {
+    if (this.store.data.settings.fullscreen) this.setFullscreen(true);
+    if (this._starting) return;
+    this._starting = true; setTimeout(() => (this._starting = false), 1200);
+    KQ.Audio.unlock(); KQ.Audio.play('click');
+    KQ.Screens.hide('menu');
+    setTimeout(() => KQ.Free.enter(), 80);
+  };
+
+  G.toMenu = function () {
+    if (this.mode === 'free') KQ.Free.exit();
+    this.mode = 'menu';
+    this.run = null; this.state = 'idle';
+    KQ.Voice.stop();
+    cancelAnimationFrame(this.map.raf);
+    $('hud').hidden = true; $('bar').hidden = true;
+    this.map.clearTarget();
+    this.map.interactive = false;
+    this.applySettings();
+    KQ.Screens.renderMenu(this);
+    KQ.Screens.show('menu');
+    KQ.Audio.music('menu');
+  };
+
+  // secret moon found by tapping something hidden (pets, eggs): non-blocking discovery animation
+  G.awardSecretAt = function (id, x, y) {
+    const moon = CFG().secretMoons.find((s) => s.id === id);
+    if (!moon || this.store.hasMoon(id)) return false;
+    this.store.addMoon(id);
+    if (this.run) this.run.moons.push(moon);
+    KQ.Screens.discover(moon, x, y, () => this.refreshHud());
+    return true;
+  };
+
+  // secret moons outside a run (Saturn taps on the title screen, catching the cats)
+  G.awardSecret = function (id, withReveal) {
+    const moon = CFG().secretMoons.find((s) => s.id === id);
+    if (!moon || this.store.hasMoon(id)) return;
+    this.store.addMoon(id);
+    if (this.run) this.run.moons.push(moon);
+    this.refreshHud();
+    if (withReveal) KQ.Screens.reveal(moon);
+    else { this.banner(moon.name + '!'); KQ.Audio.play('moon'); KQ.Voice.line('secret'); }
+  };
+
+  window.KQ = window.KQ || {};
+  window.KQ.Game = Game;
+})();

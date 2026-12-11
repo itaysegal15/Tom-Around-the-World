@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>תום מסביב לעולם</title>
+<meta name="claude:search" content="A Hebrew children's flag-adventure game: a little spaceship flies across a real world map, a country lights up and the player taps its flag from three choices. Every 20 answers it blasts off to a planet and wins a collectible glowing moon. Colourful space-adventure look with confetti, surprise characters and voice help, made for a phone held sideways.">
+<meta name="theme-color" content="#0b1240">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <!-- game world -->
+  <div id="map-host"></div>
+  <div id="overlay"></div>
+  <div id="sky"></div>
+  <div id="pets"></div>
+  <div id="chars"></div>
+  <div id="msg"></div>
+
+  <header id="hud" hidden>
+    <div class="pill hearts" id="hearts"></div>
+    <div class="pill score"><span class="ico" id="score-ico"></span><span class="score-num" id="score">0</span></div>
+    <div class="pill progress" id="progress"><span class="from"></span><div class="track"><div class="fillbar" id="progress-fill"></div></div><span class="mini-planet" id="next-planet"></span></div>
+    <div class="pill moons-pill" id="moons-pill"><span class="ico" id="moon-ico"></span><span id="moons">0</span></div>
+    <button class="hud-btn" id="btn-sfx" aria-label="צלילים"></button>
+    <button class="hud-btn" id="btn-music" aria-label="מוזיקה"></button>
+    <button class="hud-btn" id="btn-pause" aria-label="הפסקה"></button>
+  </header>
+  <div id="dev" hidden>
+    <span class="dev-ico" id="dev-star"></span><button data-d="-10">−10</button><button data-d="-1">−1</button><button data-d="1">+1</button><button data-d="10">+10</button>
+    <span class="dev-ico" id="dev-heart"></span><button data-h="-1">−1</button><button data-h="1">+1</button>
+    <button class="dev-win" id="dev-win" aria-label="תשובה נכונה">✓</button>
+    <button class="dev-egg" id="dev-egg" aria-label="הפתעה">★?</button>
+  </div>
+
+  <div id="free" hidden></div>
+  <footer id="bar" hidden>
+    <button class="speak center-btn" id="btn-center" aria-label="חזרה למדינה"></button>
+    <button class="speak" id="btn-speak" aria-label="הקרא את השמות"></button>
+    <div class="cards" id="cards"></div>
+  </footer>
+
+  <canvas id="fx"></canvas>
+
+  <!-- screens -->
+  <section class="screen" id="menu"></section>
+  <section class="screen panel-screen" id="collection"></section>
+  <section class="screen panel-screen" id="records"></section>
+  <section class="screen space" id="space"></section>
+  <section class="screen modal" id="pause"></section>
+  <section class="screen modal" id="gameover"></section>
+  <section class="screen modal" id="settings"></section>
+  <section class="screen crew" id="crew"></section>
+  <section class="screen modal" id="confirm"></section>
+  <section class="screen modal reveal" id="reveal"></section>
+  <section class="screen on" id="loading"><div>טוען את העולם...</div><div class="bar"><i></i></div></section>
+  <section class="screen" id="rotate"><div class="phone"></div><p>סובב את הטלפון לרוחב!</p></section>
+</div>
+
+<!-- parent settings -->
+<script src="config.js"></script>
+<!-- optional generated voice pack (tools/make-voice.py); safe to be missing -->
+<script src="assets/audio/voice-pack.js" onerror="this.remove()"></script>
+<!-- libraries (bundled locally, work offline) -->
+<script src="js/vendor/d3-array.min.js"></script>
+<script src="js/vendor/d3-geo.min.js"></script>
+<script src="js/vendor/topojson-client.min.js"></script>
+<!-- data -->
+<script src="js/data/world.js"></script>
+<script src="js/data/geo.js"></script>
+<script src="js/data/meta.js"></script>
+<script src="js/data/landmarks.js"></script>
+<script src="js/data/flag-uv.js"></script>
+<script src="js/core/geodata.js"></script>
+<!-- engine -->
+<script src="js/core/storage.js"></script>
+<script src="js/core/questions.js"></script>
+<script src="js/core/audio.js"></script>
+<script src="js/core/voice.js"></script>
+<script src="js/art/art.js"></script>
+<script src="js/art/landmarks-art.js"></script>
+<script src="js/ui/fx.js"></script>
+<script src="js/ui/map.js"></script>
+<script src="js/ui/celebrations.js"></script>
+<script src="js/ui/space.js"></script>
+<script src="js/ui/screens.js"></script>
+<script src="js/ui/pets.js"></script>
+<script src="js/ui/crew.js"></script>
+<script src="js/ui/eggs.js"></script>
+<script src="js/ui/free.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
