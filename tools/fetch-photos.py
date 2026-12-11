@@ -1,6 +1,6 @@
 """Downloads a real photo of every shop statue from Wikipedia (lead image of its article) into
 assets/photos/<art>.jpg and writes assets/photos/credits.json (source pages)."""
-import json, os, urllib.request, urllib.parse, io
+import json, os, urllib.request, urllib.parse, urllib.error, io, time
 from PIL import Image
 T = {'eiffel': 'Eiffel Tower', 'pyramids': 'Giza pyramid complex', 'liberty': 'Statue of Liberty', 'bigben': 'Big Ben',
      'fuji': 'Mount Fuji', 'windmill': 'Kinderdijk', 'pisa': 'Leaning Tower of Pisa', 'opera': 'Sydney Opera House',
@@ -11,18 +11,30 @@ T = {'eiffel': 'Eiffel Tower', 'pyramids': 'Giza pyramid complex', 'liberty': 'S
      'machupicchu': 'Machu Picchu', 'tajmahal': 'Taj Mahal', 'christ': 'Christ the Redeemer (statue)'}
 UA = {'User-Agent': 'TomAroundTheWorld/1.0 (kids game; github.com/itaysegal15)'}
 os.makedirs('assets/photos', exist_ok=True)
-credits = {}
+def get(url):
+    for k in range(6):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read()
+        except urllib.error.HTTPError as e:
+            if e.code != 429: raise
+            time.sleep(10 * (k + 1))
+    raise SystemExit('too many requests: ' + url)
+cp = 'assets/photos/credits.json'
+credits = json.load(open(cp)) if os.path.exists(cp) else {}
 for art, title in T.items():
+    if os.path.exists(f'assets/photos/{art}.jpg'): continue
+    time.sleep(3)
     q = urllib.parse.urlencode({'action': 'query', 'titles': title, 'prop': 'pageimages|info', 'piprop': 'thumbnail|name',
-                                'pithumbsize': 700, 'inprop': 'url', 'redirects': 1, 'format': 'json'})
-    d = json.load(urllib.request.urlopen(urllib.request.Request('https://en.wikipedia.org/w/api.php?' + q, headers=UA)))
+                                'pithumbsize': 500, 'inprop': 'url', 'redirects': 1, 'format': 'json'})
+    d = json.loads(get('https://en.wikipedia.org/w/api.php?' + q))
     page = next(iter(d['query']['pages'].values()))
     src = page.get('thumbnail', {}).get('source')
     if not src:
         print('no image', art); continue
-    raw = urllib.request.urlopen(urllib.request.Request(src, headers=UA)).read()
+    raw = get(src)
     im = Image.open(io.BytesIO(raw)).convert('RGB'); im.thumbnail((700, 700))
     im.save(f'assets/photos/{art}.jpg', quality=82)
     credits[art] = {'page': page.get('fullurl'), 'file': 'https://commons.wikimedia.org/wiki/File:' + page.get('pageimage', '')}
     print(art, im.size, flush=True)
+    json.dump(credits, open(cp, 'w'), indent=1)
 json.dump(credits, open('assets/photos/credits.json', 'w'), indent=1)
