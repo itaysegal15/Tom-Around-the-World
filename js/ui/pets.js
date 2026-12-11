@@ -119,18 +119,19 @@
       this.run(st, [{ transform: `translateX(${x0}px)` }, { transform: `translateX(${x1}px)` }], { duration: 3200, easing: 'linear' });
     },
     // 2. peeks in from the left or right screen edge
-    peekEdge(pet) {
-      const z = this.zone(), h = 78, left = Math.random() < 0.5;
-      const st = current = this.make(pet, 'peek', layer, 'edge');
+    peekEdge(pet) { // looks round the left or right edge of the screen
+      const z = this.zone(), h = 96, left = Math.random() < 0.5;
+      const st = current = this.make(pet, 'side', layer, 'edge');
       st.el.style.height = h + 'px';
       st.el.style.top = (z.top + (z.bottom - z.top) * rand(0.3, 0.6)) + 'px';
       st.el.style.left = left ? '0px' : 'auto'; st.el.style.right = left ? 'auto' : '0px';
-      const rot = left ? 90 : -90, out = left ? -h * 1.3 : h * 1.3, inn = left ? -h * 0.25 : h * 0.25;
+      if (left) st.img.style.transform = 'scaleX(-1)'; // the picture peeks round a wall on its right
+      const out = left ? -h * 1.2 : h * 1.2;
       this.run(st, [
-        { transform: `translateX(${out}px) rotate(${rot}deg)` },
-        { transform: `translateX(${inn}px) rotate(${rot}deg)`, offset: 0.22 },
-        { transform: `translateX(${inn}px) rotate(${rot}deg)`, offset: 0.78 },
-        { transform: `translateX(${out}px) rotate(${rot}deg)` },
+        { transform: `translateX(${out}px)` },
+        { transform: 'translateX(0)', offset: 0.22 },
+        { transform: 'translateX(0)', offset: 0.78 },
+        { transform: `translateX(${out}px)` },
       ], { duration: 2800, easing: 'ease-in-out' });
     },
     // 3. peeks out from behind the parked spaceship

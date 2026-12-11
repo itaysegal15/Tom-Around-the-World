@@ -34,16 +34,16 @@ window.KOBI_CONFIG = {
   // Every pose is a separate transparent image in assets/pets. Walk frames face RIGHT.
   pets: [
     { id: 'gefen', name: 'גפן', kind: 'dog', sound: 'bark', particle: 'paw', color: '#b388ff',
-      poses: { walk: ['gefen-walk1', 'gefen-walk2', 'gefen-walk3'], sit: 'gefen-sit', happy: 'gefen-happy', play: 'gefen-play', peek: 'gefen-peek', nap: 'gefen-play' },
+      poses: { walk: ['gefen-walk1', 'gefen-walk2', 'gefen-walk3'], sit: 'gefen-sit', happy: 'gefen-happy', shy: 'gefen-shy', play: 'gefen-play', nap: 'gefen-nap', peek: 'gefen-peek', side: 'gefen-side' },
       moon: 's-gefen' },
     { id: 'kirby', name: 'קירבי', kind: 'cat', sound: 'meow', particle: 'heart', color: '#ffb02e',
-      poses: { walk: ['kirby-walk1', 'kirby-walk2', 'kirby-walk3'], sit: 'kirby-sit', happy: 'kirby-happy', play: 'kirby-happy', peek: 'kirby-peek', nap: 'kirby-play' },
+      poses: { walk: ['kirby-walk1', 'kirby-walk2', 'kirby-walk3'], sit: 'kirby-sit', happy: 'kirby-happy', shy: 'kirby-shy', play: 'kirby-play', nap: 'kirby-nap', peek: 'kirby-peek', side: 'kirby-side' },
       moon: 's-kirby' },
     { id: 'dixie', name: 'דיקסי', kind: 'cat', sound: 'meow', particle: 'heart', color: '#7fb8ff',
-      poses: { walk: ['dixie-walk1', 'dixie-walk2', 'dixie-walk3'], sit: 'dixie-sit', happy: 'dixie-happy', play: 'dixie-play', peek: 'dixie-peek', nap: 'dixie-play' },
+      poses: { walk: ['dixie-walk1', 'dixie-walk2', 'dixie-walk3'], sit: 'dixie-sit', happy: 'dixie-happy', shy: 'dixie-shy', play: 'dixie-play', nap: 'dixie-nap', peek: 'dixie-peek', side: 'dixie-side' },
       moon: 's-dixie' },
     { id: 'roko', name: 'רוקו', kind: 'dog', sound: 'bark', particle: 'paw', color: '#ffd23f',
-      poses: { walk: ['roko-walk1', 'roko-walk2', 'roko-walk3'], sit: 'roko-sit', happy: 'roko-happy', play: 'roko-play', peek: 'roko-peek', nap: 'roko-nap' },
+      poses: { walk: ['roko-walk1', 'roko-walk2', 'roko-walk3'], sit: 'roko-sit', happy: 'roko-happy', shy: 'roko-shy', play: 'roko-play', nap: 'roko-nap', peek: 'roko-peek', side: 'roko-side' },
       moon: 's-roko' },
   ],
   // Seconds of active play between surprise pet visits (random in this range).
