@@ -265,7 +265,21 @@ def gemini_batch(items, name_for):
                                       'X-Goog-Upload-Command': 'upload, finalize'}, raw=True)[0])
     fname = info['file']['name']
     print('batch: uploaded', fname, flush=True)
-    job = call(f'{API}/v1beta/models/{GM_MODEL}:batchGenerateContent',
+    # which speech models can run as a batch here?
+    models, tok = [], ''
+    while True:
+        lm = call(f'{API}/v1beta/models?pageSize=200' + (f'&pageToken={tok}' if tok else ''))
+        models += lm.get('models', []); tok = lm.get('nextPageToken')
+        if not tok: break
+    tts = [(m['name'], m.get('supportedGenerationMethods', [])) for m in models if 'tts' in m['name']]
+    print('batch: speech models', tts, flush=True)
+    ok_b = [n for n, meth in tts if 'batchGenerateContent' in meth]
+    use = next((n for n in ok_b if n.endswith(GM_MODEL)), None) or next((n for n in ok_b if 'flash' in n and 'lite' not in n), None) or (ok_b[0] if ok_b else None)
+    if not use:
+        print('batch: no speech model supports batch for this key', flush=True); return
+    use = use.split('/')[-1]
+    print('batch: using', use, flush=True)
+    job = call(f'{API}/v1beta/models/{use}:batchGenerateContent',
                json.dumps({'batch': {'display_name': 'kobi-voice', 'input_config': {'file_name': fname}}}).encode(),
                {'Content-Type': 'application/json'})
     jname = job.get('name') or job.get('metadata', {}).get('name')
