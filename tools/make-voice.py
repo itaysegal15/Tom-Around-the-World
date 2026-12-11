@@ -18,8 +18,16 @@ import asyncio, hashlib, json, os, sys, zipfile
 EL_KEY = os.environ.get('ELEVENLABS_API_KEY', '').strip()
 EL_VOICE = os.environ.get('ELEVENLABS_VOICE_ID', '').strip()
 EL_MODEL = os.environ.get('ELEVENLABS_MODEL', 'eleven_v3')
-ENGINE = 'elevenlabs' if EL_KEY and EL_VOICE else 'edge'
-VOICE = EL_VOICE if ENGINE == 'elevenlabs' else os.environ.get('VOICE', 'he-IL-HilaNeural')  # or he-IL-AvriNeural
+GM_KEY = os.environ.get('GEMINI_API_KEY', '').strip()
+GM_MODEL = os.environ.get('GEMINI_MODEL', '').strip() or 'gemini-2.5-flash-preview-tts'
+GM_VOICE = os.environ.get('GEMINI_VOICE', '').strip() or 'Leda'
+EDGE_VOICE = os.environ.get('VOICE', 'he-IL-HilaNeural')  # free Microsoft voice (or he-IL-AvriNeural)
+ENGINE = 'elevenlabs' if EL_KEY and EL_VOICE else 'gemini' if GM_KEY else 'edge'
+VOICE = {'elevenlabs': EL_VOICE, 'gemini': GM_VOICE}.get(ENGINE, EDGE_VOICE)
+GM_PROMPT = {'cheer': 'Read this aloud in Hebrew, in a warm, excited and playful voice, like a kids TV host cheering for a 5-year-old boy: ',
+             'info': 'Read this aloud in Hebrew, warmly, clearly and a little slowly, like telling a fun fact to a 5-year-old: '}
+class OutOfQuota(Exception):
+    pass
 SAMPLE = os.environ.get('SAMPLE', '') not in ('', '0', 'false')   # only a short sample to listen to first
 EL_TAG = {'cheer': '[excited] ', 'info': '[warmly] '} if os.environ.get('ELEVENLABS_TAGS', '1') != '0' else {}
 STYLE = {'cheer': ('+6%', '+10Hz'), 'info': ('-6%', '+2Hz')}  # (rate, pitch): lively praise, calm facts
@@ -54,14 +62,56 @@ def make_elevenlabs(text, style, path):
     return False
 
 
-async def make(text, say, style, path):
-    if ENGINE == 'elevenlabs':   # this model reads plain Hebrew (with its context) best
+def make_gemini(text, style, path, voice=None):
+    """Gemini speech (free API key from Google AI Studio). Raises OutOfQuota when today's free use is over."""
+    import urllib.request, urllib.error, time, base64, subprocess, re
+    body = {'contents': [{'parts': [{'text': GM_PROMPT.get(style, GM_PROMPT['cheer']) + text}]}],
+            'generationConfig': {'responseModalities': ['AUDIO'],
+                                 'speechConfig': {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': voice or GM_VOICE}}}}}
+    url = f'https://generativelanguage.googleapis.com/v1beta/models/{GM_MODEL}:generateContent'
+    for attempt in range(6):
+        req = urllib.request.Request(url, data=json.dumps(body).encode(), method='POST',
+                                     headers={'x-goog-api-key': GM_KEY, 'Content-Type': 'application/json'})
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                data = json.loads(r.read())
+            part = data['candidates'][0]['content']['parts'][0]['inlineData']
+            pcm = path + '.pcm'
+            open(pcm, 'wb').write(base64.b64decode(part['data']))
+            rate = re.search(r'rate=(\d+)', part.get('mimeType', '')) 
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', rate.group(1) if rate else '24000', '-ac', '1',
+                            '-i', pcm, '-c:a', 'libmp3lame', '-b:a', '48k', path], check=True)
+            os.remove(pcm)
+            if os.path.getsize(path) > 500:
+                return True
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode('utf-8', 'replace')
+            print('  gemini error', e.code, msg[:300], file=sys.stderr)
+            if e.code in (401, 403):
+                raise SystemExit('Gemini: ' + msg[:300])
+            if e.code == 429:
+                if re.search(r'per ?day|PerDay|daily', msg, re.I):
+                    raise OutOfQuota()
+                m = re.search(r'"retryDelay":\s*"(\d+)', msg)
+                time.sleep(min(90, int(m.group(1)) + 1 if m else 30))
+                continue
+        except Exception as e:
+            print('  retry:', e, file=sys.stderr)
+        time.sleep(3 + attempt * 3)
+    return False
+
+
+async def make(text, say, style, path, engine=None):
+    engine = engine or ENGINE
+    if engine == 'elevenlabs':   # this model reads plain Hebrew (with its context) best
         return make_elevenlabs(text, style, path)
+    if engine == 'gemini':
+        return make_gemini(text, style, path)
     import edge_tts
     rate, pitch = STYLE.get(style, STYLE['cheer'])
     for attempt in range(4):
         try:
-            await edge_tts.Communicate(say, VOICE, rate=rate, pitch=pitch).save(path)
+            await edge_tts.Communicate(say, EDGE_VOICE, rate=rate, pitch=pitch).save(path)
             if os.path.getsize(path) > 500:
                 return True
         except Exception as e:  # network hiccup: wait and retry
@@ -95,16 +145,37 @@ async def main():
     pack, failed = {}, []
     tlist = os.path.join(OUT, 'trimmed.json')   # clips whose silences were already cut
     trimmed = set(json.load(open(tlist))) if os.path.exists(tlist) else set()
+    def name_for(say, style, engine):
+        if engine == 'edge':
+            return hashlib.md5((say + style + EDGE_VOICE).encode()).hexdigest()[:12] + '.mp3'
+        model = EL_MODEL if engine == 'elevenlabs' else GM_MODEL
+        return hashlib.md5((say + style + VOICE + model).encode()).hexdigest()[:12] + '.mp3'
+    exhausted = False   # the paid/free-quota voice ran out for today: keep the free voice for the rest
     for i, (text, say, style) in enumerate(items):
-        name = hashlib.md5((say + style + VOICE + (EL_MODEL if ENGINE == 'elevenlabs' else '')).encode()).hexdigest()[:12] + '.mp3'
-        path = os.path.join(OUT, name)
-        ok = os.path.exists(path) and os.path.getsize(path) > 500
-        if not ok:
-            ok = await make(text, say, style, path)
-        if ok and name not in trimmed and trim(path):
-            trimmed.add(name)
-        if ok:
-            pack[text] = 'assets/audio/voice/' + name
+        got = None
+        if ENGINE != 'edge':
+            name = name_for(say, style, ENGINE); path = os.path.join(OUT, name)
+            ok = os.path.exists(path) and os.path.getsize(path) > 500
+            if not ok and not exhausted:
+                try:
+                    ok = await make(text, say, style, path)
+                except OutOfQuota:
+                    exhausted = True; ok = False
+                    print('  free quota used up for today - the rest keeps the old voice for now', file=sys.stderr)
+            if ok:
+                got = name
+            elif os.path.exists(path):
+                os.remove(path)
+        if not got:   # free Microsoft voice
+            name = name_for(say, style, 'edge'); path = os.path.join(OUT, name)
+            ok = os.path.exists(path) and os.path.getsize(path) > 500
+            if not ok:
+                ok = await make(text, say, style, path, 'edge')
+            got = name if ok else None
+        if got and got not in trimmed and trim(os.path.join(OUT, got)):
+            trimmed.add(got)
+        if got:
+            pack[text] = 'assets/audio/voice/' + got
         else:
             failed.append(text)
         print(f'{i + 1}/{len(items)}  {text}')
@@ -139,6 +210,22 @@ def make_sample(items):
             'מגדל אייפל בפריז גבוה יותר מ־300 מטר – בערך כמו 80 קומות אחת על השנייה!', 'ירח חדש באוסף!']
     by = {t: (t, sy, st) for t, sy, st in items}
     rows = []
+    if ENGINE == 'gemini':   # try a few voices on a few sentences, so a voice can be chosen
+        voices = [v.strip() for v in os.environ.get('GEMINI_SAMPLE_VOICES', 'Leda,Aoede,Achird,Puck').split(',') if v.strip()]
+        few = [w for w in want if w in by][:7]
+        for v in voices:
+            rows.append(f'<h3>{v}</h3>')
+            for j, t in enumerate(few):
+                text, say, style = by[t]; fn = f'{v}-{j:02d}.mp3'
+                try:
+                    ok = make_gemini(text, style, os.path.join(out, fn), v)
+                except OutOfQuota:
+                    ok = False
+                if ok:
+                    trim(os.path.join(out, fn))
+                    rows.append(f'<li><span>{text}</span><audio controls preload="none" src="assets/audio/sample/{fn}"></audio></li>')
+                print('sample', v, j, text, ok)
+        want = []
     for i, t in enumerate(w for w in want if w in by):
         text, say, style = by[t]
         fn = f'{i:02d}.mp3'

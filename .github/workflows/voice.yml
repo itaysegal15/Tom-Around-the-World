@@ -1,12 +1,13 @@
 # Makes the Hebrew voice clips on GitHub's servers and adds them to the game.
-# With the ElevenLabs secrets set (ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID) it uses ElevenLabs,
+# With the GEMINI_API_KEY secret (free key from aistudio.google.com) it uses Gemini;
+# with the ElevenLabs secrets set (ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID) it uses ElevenLabs,
 # otherwise the free Microsoft voice. Run by hand: Actions tab -> "Make Hebrew voice" -> Run workflow
 # (tick "sample" to make only ~18 sentences to listen to first at /sample.html).
 name: Make Hebrew voice
 on:
   push:
     branches: [gh-pages]
-    paths: ['tools/voice-texts.json', 'tools/make-voice.py', '.github/workflows/voice.yml']
+    paths: ['tools/voice-texts.json']
   workflow_dispatch:
     inputs:
       sample:
@@ -33,6 +34,8 @@ jobs:
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_VOICE: ${{ vars.GEMINI_VOICE }}
           SAMPLE: ${{ inputs.sample && '1' || '' }}
       - name: Add the clips to the game
         run: |
