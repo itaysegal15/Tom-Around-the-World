@@ -27,6 +27,21 @@
   // a flag sticker: the flag with a white sticker border and a little curl
   const sticker = (code) => `<div class="sticker"><img src="flags/${code}.svg" alt="" draggable="false"></div>`;
 
+  // the spaceship in the colour Tom chose (ready-made pictures: assets/images/ship-<colour>.webp)
+  const ShipPaint = {
+    color() { return (KQ.game && KQ.game.store.data.shipColor) || 'red'; },
+    src(kind, c) {
+      const P = window.KOBI_CONFIG.player, base = kind === 'home' ? P.homeImage : P.shipImage;
+      c = c || this.color();
+      return !base || c === 'red' ? base : base.replace(/\.webp$/, '-' + c + '.webp');
+    },
+    refresh() {
+      document.querySelectorAll('img.ship-img').forEach((i) => (i.src = this.src('ship')));
+      const h = document.querySelector('#m-hero img'); if (h) h.src = this.src('home');
+    },
+  };
+
   window.KQ = window.KQ || {};
+  window.KQ.ShipPaint = ShipPaint;
   window.KQ.ShopArt = { coin, statue, decor: (a) => DECOR[a] || '', sticker };
 })();

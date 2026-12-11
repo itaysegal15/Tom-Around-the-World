@@ -1,6 +1,6 @@
 /* The shop (from the home screen) and the item window shared with the spaceship room.
-   Tabs: statues, flag stickers, ship colours, decorations. Tap an item to see it big,
-   hear about it, and buy it with coins. */
+   Tabs: statues (+ the 7 wonders), flag stickers, colours (room / spaceship). Tap an item to
+   see it big, hear about it, and buy it with coins. Completing a set brings a secret moon. */
 (function () {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -11,7 +11,6 @@
     { id: 'statues', name: 'פסלים', ico: () => KQ.LandmarkArt.eiffel },
     { id: 'stickers', name: 'מדבקות', ico: () => KQ.Art.ICON.flag },
     { id: 'colors', name: 'צבעים', ico: () => KQ.Art.ICON.palette },
-    { id: 'decor', name: 'קישוטים', ico: () => KQ.ShopArt.decor('disco') },
   ];
 
   const Shop = {
@@ -20,17 +19,37 @@
     // every item, as one shape: { id, kind, name, price, art(), country?, fact? }
     items(kind) {
       const P = S().prices, A = KQ.ShopArt;
-      if (kind === 'statues') return S().statues.map((s) => Object.assign({}, s, { kind, price: P.statue, art: () => A.statue(s) }));
-      if (kind === 'decor') return S().decor.map((d) => Object.assign({}, d, { kind, price: P.decor, art: () => `<div class="decor-art">${A.decor(d.art)}</div>` }));
-      if (kind === 'colors') return S().colors.map((c) => Object.assign({ kind, price: c.free ? 0 : P.color, art: () => this.swatch(c) }, c, { id: 'cl-' + c.id, color: c.id }));
+      const statue = (k, price) => (x) => Object.assign({}, x, { kind: k, price, art: () => A.statue(x) });
+      if (kind === 'statues') return S().statues.map(statue('statues', P.statue));
+      if (kind === 'wonders') return S().wonders.map(statue('wonders', P.wonder));
+      if (kind === 'colors') return S().colors.map((c) => Object.assign({}, c, { kind, price: c.free ? 0 : P.color, art: () => this.swatch(c), id: 'cl-' + c.id, color: c.id, name: c.name }));
+      if (kind === 'shipcolors') return S().shipColors.map((c) => Object.assign({}, c, { kind, price: c.free ? 0 : P.color, id: 'sc-' + c.id, color: c.id,
+        art: () => `<div class="ship-swatch"><img src="${KQ.ShipPaint.src('ship', c.id)}" alt="" draggable="false"></div>` }));
       // stickers: Israel plus every country Tom has found in the adventure
       const found = Object.keys(game.store.data.found || {});
       const codes = ['il', ...found.filter((c) => c !== 'il' && game.byCode[c]).sort((a, b) => game.byCode[a].he.localeCompare(game.byCode[b].he, 'he'))];
-      return codes.map((c) => ({ id: 'sk-' + c, kind, code: c, name: 'מדבקה של ' + game.byCode[c].he, price: P.sticker, art: () => A.sticker(c) }));
+      return codes.map((c) => ({ id: 'sk-' + c, kind: 'stickers', code: c, name: 'מדבקה של ' + game.byCode[c].he, price: P.sticker, art: () => A.sticker(c) }));
     },
-    find(id) { for (const t of TABS) { const it = this.items(t.id).find((x) => x.id === id); if (it) return it; } return null; },
+    // the sections shown in each tab
+    sections(t) {
+      if (t === 'statues') return [{ title: 'פסלים מהעולם', kind: 'statues' }, { title: '7 פלאי תבל', kind: 'wonders', note: 'אוספים את כל 7 – ומקבלים ירח סודי!' }];
+      if (t === 'colors') return [{ title: 'צבע לחדר בחללית', kind: 'colors' }, { title: 'צבע לחללית', kind: 'shipcolors' }];
+      return [{ title: '', kind: 'stickers', note: 'כל דגל שתזהה נכון במסע נכנס לחנות המדבקות!' }];
+    },
+    find(id) { for (const k of ['statues', 'wonders', 'stickers', 'colors', 'shipcolors']) { const it = this.items(k).find((x) => x.id === id); if (it) return it; } return null; },
     owned(it) { return it.price === 0 || game.store.owns(it.id); },
+    current(it) { const d = game.store.data; return it.kind === 'colors' ? (d.wall || 'blue') === it.color : it.kind === 'shipcolors' ? (d.shipColor || 'red') === it.color : false; },
     swatch(c) { return `<div class="swatch" style="--w1:${c.wall[0]};--w2:${c.wall[1]};--f1:${c.floor[0]};--f2:${c.floor[1]};--ln:${c.line}"><i></i></div>`; },
+    // how many of a kind Tom owns
+    count(kind) { return this.items(kind).filter((x) => game.store.owns(x.id)).length; },
+    // completed a collection? -> its secret moon
+    checkSets(x, y) {
+      for (const set of S().sets) {
+        const need = set.count === 'all' ? this.items(set.kind).length : set.count;
+        const have = set.kind === 'stickers' ? Object.keys(game.store.data.owned).filter((k) => k.startsWith('sk-')).length : this.count(set.kind);
+        if (have >= need && !game.store.hasMoon(set.moon)) { setTimeout(() => game.awardSecretAt(set.moon, x, y), 900); return; }
+      }
+    },
 
     open(g, onClose) {
       game = g || game; this.onClose = onClose || null;
@@ -44,21 +63,20 @@
 
     render() {
       const el = $('shop'), A = KQ.Art;
-      const list = this.items(tab);
       el.innerHTML = `<div class="starfield"></div>
         <div class="panel-head"><button class="back-btn" id="sh-back" aria-label="חזרה">${A.ICON.back}</button><h2>החנות</h2>${KQ.Coins.pill('big')}</div>
         <div class="shop-tabs">${TABS.map((t) => `<button class="shop-tab ${t.id === tab ? 'on' : ''}" data-t="${t.id}"><span class="ico">${t.ico()}</span><span>${t.name}</span></button>`).join('')}</div>
-        <div class="panel-body shop-body">
-          ${tab === 'stickers' ? `<p class="shop-note">כל דגל שתזהה נכון במסע נכנס לחנות המדבקות!</p>` : ''}
-          <div class="shop-grid">${list.map((it) => this.tile(it)).join('')}</div>
+        <div class="panel-body shop-body">${this.sections(tab).map((sec) => `
+          ${sec.title ? `<h3 class="shop-sec">${sec.title}</h3>` : ''}${sec.note ? `<p class="shop-note">${sec.note}</p>` : ''}
+          <div class="shop-grid">${this.items(sec.kind).map((it) => this.tile(it)).join('')}</div>`).join('')}
         </div>`;
       $('sh-back').onclick = () => this.close();
       el.querySelectorAll('.shop-tab').forEach((b) => b.onclick = () => { KQ.Audio.play('pop'); tab = b.dataset.t; this.render(); });
       el.querySelectorAll('.shop-item').forEach((b) => b.onclick = () => { KQ.Audio.play('pop'); this.openItem(this.find(b.dataset.id), { from: 'shop' }); });
     },
     tile(it) {
-      const own = this.owned(it), sel = it.kind === 'colors' && game.store.data.wall === it.color;
-      const tag = own ? `<span class="own">${sel ? 'בחללית' : 'יש לי'} ✓</span>` : `<span class="price ${game.store.data.coins >= it.price ? '' : 'poor'}">${KQ.ShopArt.coin()}<b>${it.price}</b></span>`;
+      const own = this.owned(it), sel = this.current(it);
+      const tag = own ? `<span class="own">${sel ? 'בשימוש' : 'יש לי'} ✓</span>` : `<span class="price ${game.store.data.coins >= it.price ? '' : 'poor'}">${KQ.ShopArt.coin()}<b>${it.price}</b></span>`;
       return `<button class="shop-item k-${it.kind} ${own ? 'owned' : ''} ${sel ? 'sel' : ''}" data-id="${it.id}"><div class="si-art">${it.art()}</div><div class="si-name">${esc(it.name)}</div>${tag}</button>`;
     },
 
@@ -69,8 +87,9 @@
       const c = it.country && game.byCode[it.country];
       const missing = Math.max(0, it.price - coins);
       let action;
-      if (it.kind === 'colors' && own) action = game.store.data.wall === it.color ? '<div class="it-own">החללית בצבע הזה ✓</div>' : `<button class="btn green" id="it-use">${A.ICON.palette}<span>לצבוע את החללית</span></button>`;
-      else if (own) action = `<div class="it-own">${it.kind === 'statues' ? 'הפסל בחללית שלך ✓' : it.kind === 'stickers' ? 'המדבקה על הקיר בחללית ✓' : 'בחללית שלך ✓'}</div>`;
+      const paint = it.kind === 'colors' || it.kind === 'shipcolors';
+      if (paint && own) action = this.current(it) ? `<div class="it-own">${it.kind === 'colors' ? 'החדר' : 'החללית'} בצבע הזה ✓</div>` : `<button class="btn green" id="it-use">${A.ICON.palette}<span>${it.kind === 'colors' ? 'לצבוע את החדר' : 'לצבוע את החללית'}</span></button>`;
+      else if (own) action = `<div class="it-own">${it.kind === 'stickers' ? 'המדבקה על הקיר בחללית ✓' : 'על המדף בחללית שלך ✓'}</div>`;
       else if (missing) action = `<div class="it-need">${KQ.ShopArt.coin()}<span>חסרים עוד <b>${missing}</b> מטבעות</span></div>`;
       else action = `<button class="btn green buy" id="it-buy">${KQ.ShopArt.coin()}<span>לקנות ב־${it.price}</span></button>`;
       el.innerHTML = `<div class="modal-card item-card k-${it.kind}">
@@ -92,20 +111,27 @@
       };
       $('it-say').onclick = () => { KQ.Audio.play('click'); KQ.Voice.stop(); say(); };
       $('it-close').onclick = () => { KQ.Audio.play('click'); KQ.Voice.stop(); KQ.Screens.hide('item'); };
-      if ($('it-use')) $('it-use').onclick = () => { game.store.data.wall = it.color; game.store.save(); KQ.Audio.play('magic'); this.afterChange(it, opts); };
+      if ($('it-use')) $('it-use').onclick = () => { this.apply(it); KQ.Audio.play('magic'); this.afterChange(it, opts); };
       if ($('it-buy')) $('it-buy').onclick = (e) => this.buy(it, opts, e);
       if (!opts.quiet && (opts.from === 'room' || it.kind === 'statues')) say();
     },
     buy(it, opts, e) {
       if (!game.store.buy(it.id, it.price)) { KQ.Audio.play('wrong'); return; }
-      if (it.kind === 'colors') game.store.data.wall = it.color;
+      this.apply(it);
       if (it.kind === 'stickers') game.store.data.stickers[it.code] = null; // placed in the room automatically
       game.store.save();
+      const ar = $('item').querySelector('.it-art').getBoundingClientRect();
+      this.checkSets(ar.left + ar.width / 2, ar.top + ar.height / 2);
       KQ.Audio.play('cash');
       const r = $('item').querySelector('.it-art').getBoundingClientRect();
       KQ.FX.confetti(r.left + r.width / 2, r.top + r.height / 3, 60);
       KQ.Voice.say('קנית ' + it.name + '!');
       this.afterChange(it, opts);
+    },
+    apply(it) {
+      if (it.kind === 'colors') game.store.data.wall = it.color;
+      if (it.kind === 'shipcolors') { game.store.data.shipColor = it.color; KQ.ShipPaint.refresh(); }
+      game.store.save();
     },
     afterChange(it, opts) {
       if (opts.from === 'shop') this.render();

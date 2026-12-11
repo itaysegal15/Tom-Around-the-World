@@ -1,0 +1,220 @@
+/* "תפוס את הדגל" – a separate minigame from the home screen.
+   Pick a character (Tom, or a surprise guest whose secret moon Tom has found), then: the narrator
+   says a country, and only when she finishes, 3 flags start moving from the right towards the
+   player – slowly at first, faster and faster (about 5 seconds). Slide your finger up and down to
+   stand in front of the right flag. Right flag = a point and 2 coins; wrong = a heart. 3 hearts. */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const CFG = () => window.KOBI_CONFIG;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const rand = (a) => a[Math.floor(Math.random() * a.length)];
+  const P = (n) => 'assets/chars/' + n + '.webp';
+  const TRAVEL = 5000;   // ms from the start of the flags' move until they reach the player
+  let game, el, run = null;
+
+  // Tom: his own face on a little astronaut suit; legs swing while he moves
+  const TOM = `<div class="tom-char"><svg class="tom-body" viewBox="0 0 100 120">
+      <g stroke="#1b2466" stroke-width="3" stroke-linejoin="round">
+        <rect class="leg l" x="30" y="78" width="16" height="34" rx="7" fill="#eef2fb"/><rect class="leg r" x="54" y="78" width="16" height="34" rx="7" fill="#eef2fb"/>
+        <path class="boot l" d="M27 106h22v10H25z" fill="#2f6de8"/><path class="boot r" d="M51 106h22v10H51z" fill="#2f6de8"/>
+        <rect x="22" y="30" width="56" height="56" rx="20" fill="#f4f6fd"/>
+        <path d="M34 32v52M66 32v52" stroke="#ff8c2a" stroke-width="6"/>
+        <rect x="40" y="48" width="20" height="14" rx="4" fill="#2f6de8"/><circle cx="50" cy="55" r="4" fill="#ffd23f" stroke="none"/>
+        <rect class="arm l" x="8" y="36" width="16" height="36" rx="8" fill="#eef2fb"/><rect class="arm r" x="76" y="36" width="16" height="36" rx="8" fill="#eef2fb"/>
+      </g></svg><img class="tom-head" src="assets/chars/tom-head.webp" alt="" draggable="false"></div>`;
+
+  const Catch = {
+    init(g) {
+      game = g; el = $('catch');
+      // slide a finger up and down anywhere on the screen to move the player
+      let drag = false;
+      el.addEventListener('pointerdown', (e) => { if (!run || !$('fc-field') || e.target.closest('button, .fc-over')) return; drag = true; this.setY(e.clientY); });
+      addEventListener('pointermove', (e) => { if (drag && run) this.setY(e.clientY); });
+      addEventListener('pointerup', () => (drag = false));
+      addEventListener('pointercancel', () => (drag = false));
+    },
+    setY(cy) {
+      const field = $('fc-field'), p = $('fc-player'); if (!field || !p) return;
+      const f = field.getBoundingClientRect();
+      const ny = Math.max(0.08, Math.min(0.92, (cy - f.top) / f.height));
+      if (Math.abs(ny - run.y) > 0.002) run.moving = performance.now();
+      run.y = ny; p.style.top = ny * 100 + '%';
+    },
+    chars() {
+      return [{ id: 'tom', name: CFG().player.nickname || 'תום' }, ...KQ.Guests.list.filter((g) => !g.group || true).map((g) => ({ id: g.id, name: g.name, moon: g.moon, g }))];
+    },
+    unlocked(c) { return !c.moon || game.store.hasMoon(c.moon); },
+    look(c, pose) {
+      if (c.id === 'tom') return TOM;
+      const frames = c.g[pose] || c.g.stand;
+      return `<img class="g-img ${c.g.pixel ? 'pixel' : ''}" src="${P(frames[0])}" alt="" draggable="false" style="${c.g.faceLeft ? 'transform:scaleX(-1)' : ''}">`;
+    },
+
+    // ---------------------------------------------------------------- choose a character
+    open() {
+      KQ.Audio.play('click'); KQ.Voice.stop();
+      const A = KQ.Art, list = this.chars();
+      el.innerHTML = `<div class="starfield"></div>
+        <div class="panel-head"><button class="back-btn" id="fc-back" aria-label="חזרה">${A.ICON.back}</button><h2>תפוס את הדגל</h2>${KQ.Coins.pill('big')}</div>
+        <p class="fc-pick">בחר דמות:</p>
+        <div class="fc-chars">${list.map((c) => {
+          const ok = this.unlocked(c), moon = c.moon && CFG().secretMoons.find((m) => m.id === c.moon);
+          return `<button class="fc-char ${ok ? '' : 'locked'}" data-id="${c.id}"><div class="fc-look">${this.look(c, 'stand')}</div>
+            ${ok ? `<div class="fc-name">${esc(c.name)}</div>${moon ? `<div class="fc-moon">${A.moon(moon)}</div>` : ''}` : `<div class="fc-lock">🔒</div><div class="fc-name">???</div>`}</button>`;
+        }).join('')}</div>
+        <p class="fc-tip">תפוס עוד דמויות במסע כדי לפתוח אותן!</p>`;
+      $('fc-back').onclick = () => this.close();
+      el.querySelectorAll('.fc-char').forEach((b) => b.onclick = () => {
+        const c = list.find((x) => x.id === b.dataset.id);
+        if (!this.unlocked(c)) { KQ.Audio.play('wrong'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return; }
+        KQ.Audio.play('pop'); this.start(c);
+      });
+      KQ.Screens.show('catch');
+      KQ.Audio.music('menu');
+      KQ.Voice.say('תפוס את הדגל!');
+    },
+    close() { this.stop(); KQ.Audio.play('click'); KQ.Voice.stop(); KQ.Screens.hide('catch'); KQ.Screens.renderMenu(game); KQ.Audio.music('menu'); },
+    stop() { if (run) { run.dead = true; cancelAnimationFrame(run.raf); clearInterval(run.walkIv); } run = null; },
+
+    // ---------------------------------------------------------------- the game
+    start(c) {
+      this.stop();
+      const A = KQ.Art, lives = CFG().lives;
+      el.innerHTML = `<div class="fc-sky"><div class="starfield"></div></div>
+        <div class="fc-hud"><button class="back-btn" id="fc-quit" aria-label="יציאה">${A.ICON.back}</button>
+          <div class="pill" id="fc-hearts"></div><div class="pill"><span class="ico">${A.ICON.star}</span><b id="fc-score">0</b></div>${KQ.Coins.pill()}</div>
+        <div class="fc-ask" id="fc-ask"></div>
+        <div class="fc-field" id="fc-field"><div class="fc-lanes"><i></i><i></i><i></i></div>
+          <div class="fc-player" id="fc-player"><div class="fc-look">${this.look(c, 'stand')}</div></div></div>
+        <div class="fc-msg" id="fc-msg"></div>`;
+      run = { c, score: 0, hearts: lives, used: new Set(), y: 0.5, moving: 0, raf: 0, dead: false };
+      $('fc-quit').onclick = () => { this.stop(); this.open(); };
+      this.hearts();
+      $('fc-player').style.top = '50%';
+      KQ.Audio.music('game');
+      this.walkLoop();
+      setTimeout(() => this.round(), 600);
+    },
+    hearts() {
+      const lives = CFG().lives, I = KQ.Art.ICON;
+      $('fc-hearts').innerHTML = Array.from({ length: Math.max(lives, run.hearts) }, (_, i) => `<span>${i < run.hearts ? I.heart : I.heartEmpty}</span>`).join('');
+    },
+    lanes() { // y (px, centre) of the 3 lanes inside the field
+      const f = $('fc-field').getBoundingClientRect();
+      return [1 / 6, 3 / 6, 5 / 6].map((k) => f.top + f.height * k);
+    },
+    // walking frames while the player moves, standing still otherwise
+    walkLoop() {
+      const c = run.c, p = $('fc-player');
+      let i = 0;
+      run.walkIv = setInterval(() => {
+        if (!run || run.cheer) return;
+        const walking = performance.now() - run.moving < 160;
+        p.classList.toggle('walking', walking);
+        if (c.id === 'tom') return;
+        const img = p.querySelector('img'); if (!img) return;
+        const frames = walking ? c.g.walk : c.g.stand;
+        i = (i + 1) % frames.length;
+        img.src = P(frames[i % frames.length]);
+      }, 120);
+    },
+    async round() {
+      if (!run || run.dead) return;
+      const r = run, eng = game.engine;
+      const target = eng.pickTarget(r.score, r.used, new Set(game.countries.map((c) => c.c)));
+      r.used.add(target.c);
+      const opts = eng.pickOptions(target, r.score).slice().sort(() => Math.random() - 0.5);
+      r.target = target; r.opts = opts;
+      const field = $('fc-field');
+      field.querySelectorAll('.fc-flag').forEach((f) => f.remove());
+      const flags = opts.map((code, i) => {
+        const d = document.createElement('div');
+        d.className = 'fc-flag'; d.dataset.c = code;
+        d.innerHTML = `<img src="flags/${code}.svg" alt="" draggable="false">`;
+        d.style.top = ((i * 2 + 1) / 6) * 100 + '%';
+        field.appendChild(d);
+        return d;
+      });
+      $('fc-ask').innerHTML = `תפוס את הדגל של <b>${esc(target.he)}</b>`;
+      $('fc-ask').classList.remove('in'); void $('fc-ask').offsetWidth; $('fc-ask').classList.add('in');
+      KQ.Audio.play('whoosh');
+      flags.forEach((d, i) => d.animate([{ opacity: 0, translate: '60px 0' }, { opacity: 1, translate: '0 0' }], { duration: 400, delay: i * 80, fill: 'backwards' }));
+      // the flags only start moving after the narrator has finished saying the country
+      const t0 = performance.now();
+      await KQ.Voice.say({ text: target.he + '!' });
+      const spent = performance.now() - t0;
+      if (spent < 700) await sleep(700 - spent);
+      if (r.dead || run !== r) return;
+      this.fly(flags);
+    },
+    fly(flags) {
+      const r = run, field = $('fc-field'), p = $('fc-player');
+      const fr = field.getBoundingClientRect(), pr = p.getBoundingClientRect();
+      const x0 = 0, x1 = -(fr.right - (pr.left + pr.width * 0.75)) + flags[0].getBoundingClientRect().width * 0.3; // distance to the player
+      const t0 = performance.now();
+      const step = (now) => {
+        if (r.dead || run !== r) return;
+        const t = Math.min(1, (now - t0) / TRAVEL), k = t * t * t;   // slow start, faster and faster
+        flags.forEach((d) => (d.style.transform = `translate(${x0 + (x1 - x0) * k}px, -50%)`));
+        if (t < 1) r.raf = requestAnimationFrame(step);
+        else this.hit(flags);
+      };
+      r.raf = requestAnimationFrame(step);
+    },
+    // which flag reached the player: the lane nearest to where he stands
+    async hit(flags) {
+      const r = run, lanes = [1, 3, 5].map((k) => k / 6);
+      const lane = lanes.reduce((best, y, i) => (Math.abs(y - r.y) < Math.abs(lanes[best] - r.y) ? i : best), 0);
+      const got = flags[lane], ok = got.dataset.c === r.target.c;
+      const pr = $('fc-player').getBoundingClientRect(), cx = pr.left + pr.width / 2, cy = pr.top + pr.height / 2;
+      const msgs = CFG().messages;
+      if (ok) {
+        r.score++; $('fc-score').textContent = r.score;
+        got.classList.add('caught');
+        flags.forEach((f) => f !== got && f.classList.add('gone'));
+        KQ.Audio.play('correct'); KQ.Audio.play('yay');
+        KQ.FX.fireworks(innerWidth * 0.5, innerHeight * 0.35); KQ.FX.confetti(cx, cy, 60);
+        KQ.Coins.earn(KQ.SHOP.earn.correct, cx, cy);
+        this.cheer();
+        const m = rand(msgs.success); this.msg(m.text, 'good');
+        await KQ.Voice.say(m);
+        await sleep(400);
+      } else {
+        r.hearts--; this.hearts();
+        got.classList.add('wrong');
+        flags.forEach((f) => f.dataset.c === r.target.c ? f.classList.add('right') : f !== got && f.classList.add('gone'));
+        KQ.Audio.play('wrong'); setTimeout(() => KQ.Audio.play('heart'), 180);
+        $('fc-player').animate([{ translate: '0 0' }, { translate: '-12px 0' }, { translate: '10px 0' }, { translate: '0 0' }], { duration: 400 });
+        const m = rand(msgs.failure); this.msg(m.text, 'bad');
+        await KQ.Voice.say(m);
+        await sleep(500);
+        if (r.hearts <= 0) return this.over();
+      }
+      if (run === r && !r.dead) this.round();
+    },
+    cheer() {
+      const r = run, p = $('fc-player'); r.cheer = true;
+      p.classList.add('cheer');
+      if (r.c.id !== 'tom') { const img = p.querySelector('img'); let i = 0; const fr = r.c.g.cheer; const iv = setInterval(() => { img.src = P(fr[i++ % fr.length]); }, 200); setTimeout(() => clearInterval(iv), 1400); }
+      setTimeout(() => { if (run === r) { r.cheer = false; p.classList.remove('cheer'); } }, 1500);
+    },
+    msg(text, kind) { const m = $('fc-msg'); m.textContent = text; m.className = 'fc-msg ' + kind; void m.offsetWidth; m.classList.add('show'); },
+    over() {
+      const r = run, d = game.store.data, best = d.catchBest || 0, rec = r.score > best;
+      if (rec) { d.catchBest = r.score; game.store.save(); }
+      this.stop();
+      const box = document.createElement('div'); box.className = 'fc-over';
+      box.innerHTML = `<div class="modal-card"><h2>${rec && r.score ? 'שיא חדש!' : 'כל הכבוד!'}</h2>
+        <div class="fc-final"><span class="ico">${KQ.Art.ICON.star}</span><b>${r.score}</b></div><div class="go-line">השיא שלי: ${Math.max(best, r.score)}</div>
+        <div class="modal-actions"><button class="btn small" id="fc-again">${KQ.Art.ICON.play}<span>שוב!</span></button><button class="btn small blue" id="fc-chars">דמויות</button><button class="btn small purple" id="fc-home">${KQ.Art.ICON.home}<span>בית</span></button></div></div>`;
+      el.appendChild(box);
+      if (rec && r.score) { KQ.Audio.play('record'); KQ.FX.confetti(innerWidth / 2, innerHeight * 0.4, 90, 1.3); KQ.Voice.line('newRecord'); } else KQ.Voice.line('gameOver');
+      $('fc-again').onclick = () => { KQ.Audio.play('click'); this.start(r.c); };
+      $('fc-chars').onclick = () => this.open();
+      $('fc-home').onclick = () => this.close();
+    },
+  };
+  window.KQ = window.KQ || {};
+  window.KQ.Catch = Catch;
+})();

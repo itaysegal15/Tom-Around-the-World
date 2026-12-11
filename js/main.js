@@ -27,11 +27,13 @@
   KQ.Solar.init(game);
   KQ.Eggs.init(game);
   KQ.Guests.init(game);
+  KQ.Catch.init(game);
   KQ.Screens.renderMenu(game);
   KQ.Screens.hide('loading');
   KQ.Screens.show('menu');
   window.addEventListener('resize', () => { if (game.run && game.run.target && game.state === 'asking') { game.map.jump(game.map.viewFor(game.run.target)); game.map.parkShip(game.run.target); } });
   window.KQ.game = game;
+  KQ.ShipPaint.refresh(); // the spaceship in Tom's colour
 
   // offline install support (only where service workers are allowed)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {

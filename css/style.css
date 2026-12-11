@@ -835,3 +835,78 @@ img, svg { display: block; }
 @keyframes rays { to { rotate: 360deg; } }
 @keyframes fadeIn { from { opacity: 0; } }
 @keyframes fadeOut { to { opacity: 0; } }
+.shop-sec { margin: 10px 4px 2px; font: 400 clamp(17px, 5.4dvh, 23px) var(--display); color: var(--gold); }
+.ship-swatch { width: 92%; height: 100%; display: grid; place-items: center; }
+.ship-swatch img { max-width: 100%; max-height: 100%; }
+.shop-item.k-wonders { background: linear-gradient(#5a3a9a, #2a1a6a); border-color: rgba(255,210,63,.5); }
+
+/* statues on a turning shelf (like the moons) */
+.crew .statues-row { display: block; touch-action: none; pointer-events: auto; }
+.crew .statues-row .statue-btn { position: absolute; left: 50%; bottom: 0; height: 100%; width: clamp(44px, 15dvh, 74px); margin-left: calc(clamp(44px, 15dvh, 74px) / -2); transform-origin: 50% 100%; flex: none; }
+.crew .statues-row .statue-btn.wonder .st-base { background: linear-gradient(#e9d6ff, #a77bff 60%, #5a2aa8); box-shadow: 0 3px 0 #2a1060, 0 0 8px #ffd23f; }
+.crew .room-stickers { touch-action: none; }
+
+/* home: three game modes */
+.modes .mode-btn { height: clamp(46px, 15dvh, 80px); }
+.modes .mode-btn .mb-ico { width: clamp(36px, 11dvh, 58px); height: clamp(36px, 11dvh, 58px); }
+.mode-btn.catchgame { background: linear-gradient(#ffb36b, #ff6b2a); box-shadow: 0 6px 0 #a33a10, 0 10px 20px rgba(0,0,0,.35), inset 0 3px 0 rgba(255,255,255,.4); }
+
+/* ---------------- תפוס את הדגל ---------------- */
+.catch { z-index: 66; flex-direction: column; padding: calc(var(--sat) + 8px) calc(var(--sar) + 14px) calc(var(--sab) + 8px) calc(var(--sal) + 14px); background: #0b1036; overflow: hidden; }
+.catch > .starfield, .fc-sky { position: absolute; inset: 0; }
+.catch .panel-head { position: relative; z-index: 2; }
+.catch .panel-head .coin-pill { margin-inline-start: auto; background: rgba(8,14,58,.72); border: 2px solid rgba(255,210,63,.5); border-radius: 999px; padding: 4px 14px 4px 6px; }
+.fc-pick { position: relative; z-index: 2; margin: 6px 4px; font: 400 clamp(18px, 6dvh, 26px) var(--display); color: #bfe9ff; }
+.fc-tip { position: relative; z-index: 2; margin: 4px; font: 400 clamp(13px, 4dvh, 17px) var(--display); color: #9fb0e8; }
+.fc-chars { position: relative; z-index: 2; flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(clamp(90px, 30dvh, 140px), 1fr); gap: 10px; align-items: stretch; overflow-x: auto; padding: 4px; }
+.fc-char { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; padding: 8px 6px 10px; border-radius: 20px; background: linear-gradient(#2b3a96, #1a2370); border: 3px solid rgba(255,255,255,.2); box-shadow: 0 5px 0 #0a0f3a; }
+.fc-char:active { transform: translateY(3px); }
+.fc-char .fc-look { flex: 1; min-height: 0; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.fc-char .fc-look img.g-img, .fc-char .tom-char { max-height: 100%; height: 100%; max-width: 100%; }
+.fc-char.locked .fc-look { filter: brightness(0) drop-shadow(0 0 2px rgba(255,255,255,.5)); opacity: .8; }
+.fc-char .fc-lock { position: absolute; top: 36%; left: 50%; translate: -50% -50%; font-size: clamp(26px, 9dvh, 40px); }
+.fc-char .fc-name { font: 400 clamp(15px, 5dvh, 21px) var(--display); color: #fff; }
+.fc-char .fc-moon { position: absolute; top: 6px; right: 6px; width: clamp(30px, 10dvh, 44px); }
+.fc-char.shake { animation: shake .4s; }
+img.g-img.pixel, .fc-player img.pixel { image-rendering: pixelated; }
+.tom-char { position: relative; aspect-ratio: 100 / 175; display: inline-block; }
+.tom-char .tom-body { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; overflow: visible; }
+.tom-char .tom-head { position: absolute; left: 50%; top: 0; width: 92%; translate: -50% 0; filter: drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
+.tom-body .leg, .tom-body .boot, .tom-body .arm { transform-box: fill-box; transform-origin: 50% 0; }
+.walking .tom-body .leg.l, .walking .tom-body .boot.l, .walking .tom-body .arm.r { animation: swingA .3s ease-in-out infinite alternate; }
+.walking .tom-body .leg.r, .walking .tom-body .boot.r, .walking .tom-body .arm.l { animation: swingB .3s ease-in-out infinite alternate; }
+@keyframes swingA { from { rotate: -22deg; } to { rotate: 22deg; } }
+@keyframes swingB { from { rotate: 22deg; } to { rotate: -22deg; } }
+.walking .tom-char { animation: bob .15s ease-in-out infinite alternate; }
+@keyframes bob { to { translate: 0 -4px; } }
+.fc-hud { position: relative; z-index: 3; display: flex; align-items: center; gap: 8px; }
+.fc-hud .pill { height: 40px; }
+.fc-hud .coin-pill { margin-inline-start: auto; height: 40px; padding: 0 12px 0 6px; border-radius: 999px; background: rgba(8,14,58,.72); border: 2px solid rgba(255,210,63,.5); }
+.fc-ask { position: absolute; left: 0; right: 0; top: calc(var(--sat) + 12px); text-align: center; z-index: 2; pointer-events: none; font: 400 clamp(18px, 6.5dvh, 30px) var(--display); color: #fff; -webkit-text-stroke: 1px #1b2466; paint-order: stroke fill; text-shadow: 0 3px 0 #1b2466; }
+.fc-ask b { color: var(--gold); font-weight: 400; }
+.fc-ask.in { animation: msgPop .5s ease-out; }
+.fc-field { position: relative; z-index: 2; flex: 1; margin-top: 6px; }
+.fc-lanes { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(3, 1fr); pointer-events: none; }
+.fc-lanes i { border-top: 2px dashed rgba(255,255,255,.08); }
+.fc-lanes i:first-child { border-top: 0; }
+.fc-player { position: absolute; left: 3%; top: 50%; height: 30%; translate: 0 -50%; transition: top .05s linear; }
+.fc-player .fc-look { height: 100%; display: flex; align-items: flex-end; }
+.fc-player .fc-look img.g-img, .fc-player .tom-char { height: 100%; width: auto; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
+.fc-player.cheer { animation: guestCheer .35s ease-in-out 4 alternate; }
+.fc-flag { position: absolute; right: 2%; width: clamp(70px, 24dvh, 120px); transform: translate(0, -50%); }
+.fc-flag img { width: 100%; display: block; border-radius: 8px; border: 4px solid #fff; box-shadow: 0 6px 14px rgba(0,0,0,.5); background: #fff; }
+.fc-flag.caught img { border-color: #39d98a; box-shadow: 0 0 0 4px #39d98a, 0 0 30px #39d98a; }
+.fc-flag.wrong img { border-color: #ff5f6b; opacity: .8; }
+.fc-flag.right img { border-color: #39d98a; box-shadow: 0 0 0 4px #39d98a, 0 0 24px #39d98a; }
+.fc-flag.gone { opacity: 0; transition: opacity .4s; }
+.fc-msg { position: absolute; left: 50%; top: 42%; translate: -50% -50%; z-index: 4; pointer-events: none; opacity: 0; white-space: nowrap; font: 400 clamp(24px, 9dvh, 46px)/1.1 var(--display); color: #fff; -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 0 4px 0 var(--ink); }
+.fc-msg.show { animation: msgPop 1.8s ease-out forwards; }
+.fc-msg.bad { color: #ffd0d6; }
+.fc-over { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(3,5,25,.72); }
+.fc-final { display: flex; align-items: center; justify-content: center; gap: 10px; font: 400 clamp(34px, 13dvh, 64px) var(--display); color: var(--gold); }
+.fc-final .ico { width: clamp(34px, 11dvh, 54px); }
+#fc-hearts { gap: 2px; padding: 0 10px; }
+#fc-hearts span { display: grid; width: 26px; height: 26px; }
+#fc-hearts svg { width: 100%; height: 100%; }
+.fc-hud .pill .ico { width: 24px; display: grid; }
+.fc-player { height: 34%; }

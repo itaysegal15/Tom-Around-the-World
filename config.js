@@ -142,6 +142,13 @@ window.KOBI_CONFIG = {
     { id: 's-rizzy',   name: 'הירח של גריזי',          color: '#e0a060', picture: { sprite: 'assets/chars/bear.webp' }, hint: 'תפסת את גריזי' },
     { id: 's-lemming', name: 'ירח הלמינגס',          color: '#38a8ff', picture: { sprite: 'assets/chars/lemming.webp' }, hint: 'תפסת למינג' },
     { id: 's-basket',  name: 'ירח הסלים',            color: '#ff9a3c', picture: { art: 'hoop' }, hint: '10 סלים בחללית' },
+    // shop collections
+    { id: 's-stickers5',   name: 'ירח המדבקות',        color: '#ff8fc8', picture: { flag: 'il' }, hint: '5 מדבקות דגלים בחללית' },
+    { id: 's-stickers50',  name: 'ירח אלבום הדגלים',    color: '#7fd8ff', picture: { flag: 'br' }, hint: '50 מדבקות דגלים בחללית' },
+    { id: 's-stickers100', name: 'ירח מאה הדגלים',      color: '#4dffea', picture: { flag: 'jp' }, hint: '100 מדבקות דגלים בחללית' },
+    { id: 's-statues5',    name: 'ירח האספן',          color: '#ffb02e', picture: { landmark: 'eiffel' }, hint: '5 פסלים בחללית' },
+    { id: 's-statues',     name: 'ירח המוזיאון',        color: '#c9a6ff', picture: { landmark: 'pisa' }, hint: 'כל הפסלים בחללית' },
+    { id: 's-wonders',     name: 'ירח שבעת הפלאות',     color: '#ffd23f', picture: { landmark: 'tajmahal' }, hint: 'כל 7 פלאי תבל בחללית' },
     { id: 's-world',   name: 'ירח כל העולם',        color: '#4dffea', picture: { map: 'world' }, emblem: 'globe',   hint: 'זיהית את כל המדינות בעולם', mega: true },
   ],
 

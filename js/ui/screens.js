@@ -46,6 +46,7 @@
           <div class="modes">
             <button class="mode-btn adventure" id="m-play"><span class="mb-ico">${A().ICON.rocket}</span><span class="mb-txt">מסביב לעולם</span></button>
             <button class="mode-btn travel" id="m-free"><span class="mb-ico">${A().ICON.globe}</span><span class="mb-txt">טיול חופשי</span></button>
+            <button class="mode-btn catchgame" id="m-catch"><span class="mb-ico">${A().ICON.flag}</span><span class="mb-txt">תפוס את הדגל</span></button>
           </div>
           <div class="btn-row">
             <button class="btn small purple" id="m-moons"><span>אוסף הירחים שלי</span></button>
@@ -55,7 +56,7 @@
         <div class="menu-art">
           <div class="globe menu-earth"><div class="tex"></div></div>
           <div class="menu-saturn" id="m-saturn">${A().planet('saturn')}</div>
-          <div class="hero" id="m-hero" role="button" aria-label="החללית שלי">${cfg.player.homeImage ? `<img src="${esc(cfg.player.homeImage)}" alt="" draggable="false">` : A().ship()}<i class="hero-glow"></i></div>
+          <div class="hero" id="m-hero" role="button" aria-label="החללית שלי">${cfg.player.homeImage ? `<img src="${esc(KQ.ShipPaint.src('home'))}" alt="" draggable="false">` : A().ship()}<i class="hero-glow"></i></div>
         </div>
         <button class="hud-btn corner-btn" id="m-settings" aria-label="הגדרות">${A().ICON.gear}</button>
         <button class="shop-btn" id="m-shop" aria-label="חנות"><span class="sb-label">חנות</span>${KQ.Coins.pill()}</button>`;
@@ -73,6 +74,7 @@
       KQ.Eggs.menuVisit();
       $('m-moons').onclick = () => { KQ.Audio.play('click'); this.openCollection(game); };
       $('m-shop').onclick = () => KQ.Shop.open(game);
+      $('m-catch').onclick = () => { KQ.Audio.unlock(); KQ.Catch.open(); };
       $('m-records').onclick = () => { KQ.Audio.play('click'); this.openRecords(game); };
       $('m-settings').onclick = () => { KQ.Audio.play('click'); this.openSettings(game); };
       let taps = 0, tapTimer;

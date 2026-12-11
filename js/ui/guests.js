@@ -11,7 +11,7 @@
   const seq = (n, k) => Array.from({ length: k }, (_, i) => n + i);
   // frames cut from the sprite sheets Tom's dad chose; every pose is an animation
   const GUESTS = [
-    { id: 'mario', name: 'מריו', moon: 's-mario', h: 62, pixel: true, stand: ['mario-walk1'], walk: seq('mario-walk', 4), fly: seq('mario-fly', 4), cheer: ['mario-cheer0', 'mario-walk1'] },
+    { id: 'mario', name: 'מריו', moon: 's-mario', h: 62, pixel: true, faceLeft: true, stand: ['mario-walk1'], walk: seq('mario-walk', 4), fly: seq('mario-fly', 4), cheer: ['mario-cheer0', 'mario-walk1'] },
     { id: 'astro', name: 'אסטרו', moon: 's-astro', h: 56, pixel: true, stand: ['astro-stand0'], walk: seq('astro-walk', 6), fly: seq('astro-fly', 2), cheer: ['astro-cheer0', 'astro-stand0'] },
     { id: 'sonic', name: 'סוניק', moon: 's-sonic', h: 54, pixel: true, stand: ['sonic-stand0'], walk: seq('sonic-walk', 4), fly: seq('sonic-fly', 4), cheer: ['sonic-cheer0'], fast: true },
     { id: 'chase', name: 'צ׳ייס', moon: 's-chase', h: 54, pixel: true, stand: ['chase-stand0'], walk: seq('chase-walk', 4), fly: seq('chase-fly', 2), cheer: ['chase-cheer0', 'chase-stand0'] },
@@ -123,7 +123,7 @@
       all.forEach((el, i) => {
         el.style.top = (z.bottom - g.h - 4) + 'px';
         el.style.left = (ltr ? -80 - i * 46 : innerWidth + 20 + i * 46) + 'px';
-        el.querySelector('img').style.transform = ltr ? '' : 'scaleX(-1)';
+        el.querySelector('img').style.transform = (ltr !== !!g.faceLeft) ? '' : 'scaleX(-1)';
         clearInterval(el._iv); const iv = animateFrames(el, g.walk, g.fast ? 90 : 150);
         const a = el.animate([{ translate: '0 0' }, { translate: `${ltr ? dist : -dist}px 0` }], { duration: dur, easing: 'linear', fill: 'forwards', delay: i * 120 });
         a.onfinish = () => this.done(el, iv);
@@ -140,7 +140,7 @@
       el.classList.add('flying');
       el.style.top = (z.top + rand(8, Math.max(12, (z.bottom - z.top) * 0.3))) + 'px';
       el.style.left = (ltr ? -100 : innerWidth + 20) + 'px';
-      el.querySelector('img').style.transform = ltr ? '' : 'scaleX(-1)';
+      el.querySelector('img').style.transform = (ltr !== !!g.faceLeft) ? '' : 'scaleX(-1)';
       const dx = ltr ? innerWidth + 140 : -(innerWidth + 140);
       const a = el.animate([{ translate: '0 0', rotate: '0deg' }, { translate: `${dx * 0.5}px 30px`, rotate: ltr ? '8deg' : '-8deg', offset: 0.5 }, { translate: `${dx}px -10px`, rotate: '0deg' }],
         { duration: g.fast ? 2600 : 5200, easing: 'ease-in-out', fill: 'forwards' });

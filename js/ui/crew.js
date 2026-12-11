@@ -23,8 +23,7 @@
       const crew = P.list().filter((p) => game.store.data.crew[p.id]);
       const secrets = CFG().secretMoons.filter((m) => game.store.hasMoon(m.id));
       const d = game.store.data, SH = KQ.SHOP, SA = KQ.ShopArt;
-      const statues = SH.statues.filter((x) => game.store.owns(x.id));
-      const decor = SH.decor.filter((x) => game.store.owns(x.id));
+      const statues = [...SH.statues, ...SH.wonders].filter((x) => game.store.owns(x.id));
       el.innerHTML = `
         <div class="room">
           <div class="hull"></div>
@@ -34,8 +33,7 @@
           <div class="hoop" id="hoop"><div class="hoop-board"><span>סלים</span><b id="hoop-score">${d.baskets || 0}</b></div><div class="hoop-net"></div><div class="hoop-rim"></div></div>
           <button class="passport-book" id="crew-pass" aria-label="הדרכון שלי">${A.ICON.passport}<b>${this.discovered(game).length}</b></button>
           <div class="floor"><div class="rug"></div>${crew.length ? '' : '<div class="paws"></div>'}</div>
-          <div class="statues-row">${statues.map((x) => `<button class="statue-btn" data-id="${x.id}" aria-label="${x.name}">${SA.statue(x)}</button>`).join('')}</div>
-          ${decor.map((x) => `<button class="decor decor-${x.art}" data-id="${x.id}" aria-label="${x.name}">${SA.decor(x.art)}</button>`).join('')}
+          <div class="statues-row">${statues.map((x) => `<button class="statue-btn ${x.id.startsWith('wd-') ? 'wonder' : ''}" data-id="${x.id}" aria-label="${x.name}">${SA.statue(x)}</button>`).join('')}</div>
           <div class="beds">${P.list().map((p, i) => `<div class="bed bed-${i}"></div>`).join('')}</div>
           <div class="crew-pets"></div>
         </div>
@@ -45,16 +43,9 @@
         <aside class="fcard crew-card" id="crew-card" hidden></aside>`;
       this.paint(el, d.wall);
       this.stickers(el, game);
-      el.querySelectorAll('.statue-btn').forEach((b) => b.onclick = () => {
+      this.wheel(el.querySelector('.statues-row'), '.statue-btn', 8, (b) => {
         KQ.Audio.play('pop'); b.classList.remove('wob'); void b.offsetWidth; b.classList.add('wob');
         KQ.Shop.openItem(KQ.Shop.find(b.dataset.id), { from: 'room' });
-      });
-      el.querySelectorAll('.decor').forEach((b) => b.onclick = () => {
-        const it = SH.decor.find((x) => x.id === b.dataset.id);
-        b.classList.remove('go'); void b.offsetWidth; b.classList.add('go');
-        KQ.Audio.play(it.art === 'rocket' ? 'launch' : it.art === 'disco' ? 'magic' : 'boing');
-        const r = b.getBoundingClientRect(); KQ.FX.burst(r.left + r.width / 2, r.top + r.height / 2, '#ffd23f', 14);
-        KQ.Voice.say(it.name);
       });
       $('crew-shop').onclick = () => KQ.Shop.open(game, () => this.open(game, true));
       $('crew-pass').onclick = () => this.openPassport(game);
@@ -64,7 +55,12 @@
         requestAnimationFrame(() => t.style.setProperty('--tex-w', Math.round((t.getBoundingClientRect().height || 200) * tex.ratio) + 'px'));
       }
       $('crew-back').onclick = () => { KQ.Audio.play('click'); this.close(); };
-      this.moonWheel(el.querySelector('.shelf-moons'), secrets);
+      this.wheel(el.querySelector('.shelf-moons'), '.shelf-moon', 10, (b) => {
+        const m = secrets.find((x) => x.id === b.dataset.id);
+        b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');
+        const r = b.getBoundingClientRect();
+        KQ.FX.burst(r.left + r.width / 2, r.top + r.height / 2, m.color, 18); KQ.Audio.play('sparkle'); KQ.Voice.say(m.name);
+      });
       KQ.Screens.show('crew');
       KQ.Audio.music('menu');
       const host = el.querySelector('.crew-pets');
@@ -75,52 +71,57 @@
       const g = game || KQ.game; g.store.data.baskets = 0; g.store.save(); // the basket count starts over on every visit
     },
 
-    /* The moon shelf is a wheel seen from the side: about 10 moons face Tom, and sliding a finger
-       left or right turns the wheel so the others come round (with a little spin to stop). */
-    moonWheel(host, moons) {
-      const items = [...host.querySelectorAll('.shelf-moon')], n = items.length;
-      const STEP = 18, EDGE = 81;              // degrees between moons; 10 moons fit between -81° and +81°
-      const fixed = n <= 10;
-      const hi = fixed ? -((n - 1) * STEP) / 2 : -EDGE, lo = fixed ? hi : -(n - 1) * STEP + EDGE;
-      let off = hi, vel = 0, drag = null, raf = 0, moved = false;
+    /* A shelf that is a wheel seen from the side (moons, statues): about `front` items face Tom
+       and sliding a finger left or right turns the wheel round and round (it never ends),
+       with a little spin that settles on an item. Tapping an item calls onTap(button). */
+    wheel(host, sel, front, onTap) {
+      const items = [...host.querySelectorAll(sel)], n = items.length;
+      if (!n) return;
+      const STEP = Math.max(180 / front, 360 / n);      // degrees between items
+      const span = STEP * n;                             // one full turn of the wheel's items
+      let off = n <= front ? -((n - 1) * STEP) / 2 : -90 + STEP / 2, vel = 0, drag = null, raf = 0;
+      const wrap = (d) => ((((d + 180) % 360) + 360) % 360) - 180;
       const place = () => {
-        const R = host.clientWidth / 2 - 18;
+        const R = host.clientWidth / 2 - 14;
         items.forEach((b, i) => {
-          const r = ((i * STEP + off) * Math.PI) / 180, c = Math.cos(r);
-          b.style.visibility = c > 0.02 ? 'visible' : 'hidden';
-          b.style.transform = `translateX(${R * Math.sin(r)}px) scale(${0.45 + 0.55 * c})`;
+          let deg = i * STEP + off;
+          if (span >= 360) deg = wrap(deg);
+          const r = (deg * Math.PI) / 180, c = Math.cos(r);
+          b.style.visibility = c > 0.03 ? 'visible' : 'hidden';
+          b.style.transform = `translateX(${R * Math.sin(r)}px) scale(${0.45 + 0.55 * Math.max(0, c)})`;
           b.style.opacity = Math.max(0, Math.min(1, c * 1.5));
-          b.style.zIndex = Math.round(c * 100);
+          b.style.zIndex = Math.round(Math.max(0, c) * 100);
         });
       };
+      const base = off;
       const spin = () => {
-        off += vel; vel *= 0.9;
-        const target = Math.max(lo, Math.min(hi, off));
-        off += (target - off) * 0.18;
-        if (Math.abs(vel) < 0.3) { const snap = Math.round((off - hi) / STEP) * STEP + hi; off += (snap - off) * 0.2; }
+        off += vel; vel *= 0.93;
+        const snap = Math.round((off - base) / STEP) * STEP + base;
+        if (Math.abs(vel) < 0.25) off += (snap - off) * 0.2;
         place();
-        if (Math.abs(vel) > 0.05 || Math.abs(Math.round((off - hi) / STEP) * STEP + hi - off) > 0.05 || off > hi || off < lo) raf = requestAnimationFrame(spin);
+        if (Math.abs(vel) > 0.03 || Math.abs(snap - off) > 0.05) raf = requestAnimationFrame(spin);
       };
-      host.onpointerdown = (e) => { cancelAnimationFrame(raf); drag = { x: e.clientX, off, last: e.clientX }; moved = false; vel = 0; host.setPointerCapture && host.setPointerCapture(e.pointerId); };
-      host.onpointermove = (e) => {
-        if (!drag || fixed) return;
-        const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) moved = true;
-        const k = 57 / (host.clientWidth / 2);
-        vel = (e.clientX - drag.last) * k; drag.last = e.clientX;
-        off = Math.max(lo - 30, Math.min(hi + 30, drag.off + dx * k));
-        place();
+      const k = () => 70 / (host.clientWidth / 2);   // degrees per pixel
+      const move = (e) => {
+        if (!drag) return;
+        const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) drag.moved = true;
+        vel = (e.clientX - drag.last) * k(); drag.last = e.clientX;
+        off = drag.off + dx * k(); place();
       };
-      host.onpointerup = host.onpointercancel = (e) => {
-        if (!drag) return; drag = null;
-        if (moved) { KQ.Audio.play('whoosh'); raf = requestAnimationFrame(spin); return; }
-        const b = document.elementsFromPoint(e.clientX, e.clientY).find((x) => x.classList && x.classList.contains('shelf-moon'));
-        if (!b) return;
-        const m = moons.find((x) => x.id === b.dataset.id);
-        b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');
-        const r = b.getBoundingClientRect();
-        KQ.FX.burst(r.left + r.width / 2, r.top + r.height / 2, m.color, 18); KQ.Audio.play('sparkle'); KQ.Voice.say(m.name);
+      const up = (e) => {
+        removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+        if (!drag) return; const d = drag; drag = null;
+        if (d.moved) { KQ.Audio.play('whoosh'); raf = requestAnimationFrame(spin); return; }
+        const b = document.elementsFromPoint(e.clientX, e.clientY).map((x) => x.closest && x.closest(sel)).find((x) => x && host.contains(x));
+        if (b) onTap(b);
       };
+      host.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); cancelAnimationFrame(raf); vel = 0;
+        drag = { x: e.clientX, last: e.clientX, off, moved: false };
+        addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+      });
       requestAnimationFrame(place);
+      addEventListener('resize', place);
     },
 
     // the colour Tom chose in the shop for the inside of his spaceship
@@ -143,24 +144,28 @@
         s.style.setProperty('--r', (((code.charCodeAt(0) * 7 + code.charCodeAt(1) * 3) % 21) - 10) + 'deg');
         host.appendChild(s);
         let down = null;
-        s.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); s.setPointerCapture && s.setPointerCapture(e.pointerId); down = { x: e.clientX, y: e.clientY, moved: false }; });
-        s.addEventListener('pointermove', (e) => {
+        const move = (e) => {
           if (!down) return;
           if (!down.moved && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) { down.moved = true; s.classList.add('lift'); KQ.Audio.play('pop'); }
           if (down.moved) {
             const r = host.getBoundingClientRect();
-            const nx = clamp((e.clientX - r.left) / r.width, 0.02, 0.95), ny = clamp((e.clientY - r.top) / r.height, 0.06, 0.9);
+            const nx = clamp((e.clientX - r.left) / r.width, 0.02, 0.95), ny = clamp((e.clientY - r.top) / r.height, 0.06, 0.94);
             s.style.left = nx * 100 + '%'; s.style.top = ny * 100 + '%'; d.stickers[code] = [nx, ny];
           }
-        });
+        };
         const up = () => {
+          removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
           if (!down) return;
           const moved = down.moved; down = null; s.classList.remove('lift');
           if (moved) { game.store.save(); KQ.Audio.play('click'); return; }
           KQ.Audio.play('pop');
           KQ.Free.renderCard($('crew-card'), game.byCode[code], { onClose: () => { $('crew-card').hidden = true; } });
         };
-        s.addEventListener('pointerup', up); s.addEventListener('pointercancel', up);
+        s.addEventListener('pointerdown', (e) => {
+          e.preventDefault(); e.stopPropagation();
+          down = { x: e.clientX, y: e.clientY, moved: false };
+          addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+        });
       });
       game.store.save();
     },
@@ -267,10 +272,21 @@
           st.mode = 'fall'; st.scored = false;
         } else if (st.mode !== 'react') {
           this.react(st, e.clientX, e.clientY);
+          this.talk();
         }
       };
       st.el.addEventListener('pointerup', up);
       st.el.addEventListener('pointercancel', up);
+    },
+    // a tapped pet "says" a random line of the cat telenovela narrator (never the same one twice in a row)
+    talk() {
+      const L = KQ.CREW_TALK || []; if (!L.length) return;
+      let i; do { i = Math.floor(Math.random() * L.length); } while (L.length > 1 && i === this.lastTalk);
+      this.lastTalk = i;
+      if (this.talkAudio) { try { this.talkAudio.pause(); } catch (e) {} }
+      const a = this.talkAudio = new Audio(L[i]);
+      KQ.Audio.duck(true); a.onended = a.onerror = () => KQ.Audio.duck(false);
+      a.play().catch(() => KQ.Audio.duck(false));
     },
     react(st, x, y, pose) {
       st.mode = 'react'; st.until = performance.now() + 1700; st.partner = null;

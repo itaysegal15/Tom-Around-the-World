@@ -40,7 +40,7 @@
   // In-game spaceship: the parent's own picture when config.player.shipImage is set, otherwise the built-in art.
   function ship(opts = {}) {
     const img = window.KOBI_CONFIG && KOBI_CONFIG.player.shipImage;
-    if (img && !opts.builtin) return `<img class="ship-svg ship-img" src="${img}" alt="" draggable="false">`;
+    if (img && !opts.builtin) return `<img class="ship-svg ship-img" src="${KQ.ShipPaint ? KQ.ShipPaint.src('ship') : img}" alt="" draggable="false">`;
     return shipSvg(opts);
   }
   function shipSvg(opts = {}) {
@@ -249,6 +249,9 @@ ${ringBack ? ringEl('front') : ''}
       inner = `<svg x="${50 - 34 * wide}" y="16" width="${68 * wide}" height="68" viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid meet">${body}</svg>`;
     } else if (p.flag) {
       inner = `<image href="flags/${p.flag}.svg" x="10" y="20" width="80" height="60" preserveAspectRatio="xMidYMid slice"/>`;
+    } else if (p.landmark && KQ.LandmarkArt && KQ.LandmarkArt[p.landmark]) { // a landmark drawing (shop collections)
+      const svg = KQ.LandmarkArt[p.landmark], vb = /viewBox="([^"]+)"/.exec(svg)[1];
+      inner = `<rect x="20" y="20" width="60" height="60" fill="${shade(c, 50)}" opacity=".6"/><svg x="25" y="26" width="50" height="50" viewBox="${vb}" preserveAspectRatio="xMidYMax meet">${svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')}</svg>`;
     } else if (p.sprite) { // a character picture (e.g. the surprise guests) inside the window
       inner = `<rect x="20" y="20" width="60" height="60" fill="${shade(c, 40)}" opacity=".55"/><image href="${p.sprite}" x="23" y="24" width="54" height="54" preserveAspectRatio="xMidYMid meet" style="image-rendering:pixelated"/>`;
     } else if (p.map) {
