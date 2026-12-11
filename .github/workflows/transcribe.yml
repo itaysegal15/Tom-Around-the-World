@@ -1,6 +1,10 @@
 # Transcribes the narrator clips (run by hand). Writes tools/talk-words.json.
 name: Transcribe narrator clips
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+    paths: ['tools/transcribe-talk.py']
 permissions:
   contents: write
 jobs:

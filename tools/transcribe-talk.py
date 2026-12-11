@@ -9,3 +9,4 @@ for f in sorted(os.listdir('assets/audio/talk')):
     out[f] = {'text': ' '.join(w[2] for w in words), 'words': words}
     print(f, out[f]['text'], flush=True)
 json.dump(out, open('tools/talk-words.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+# run
