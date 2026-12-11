@@ -397,13 +397,16 @@
     if (r.hearts <= 0) {
       this.state = 'over';
       this.showMsg('אוי! נגמרו הלבבות', 'bad');
-      setTimeout(() => {
+      // say which flag it was, and only then end the journey (never cut her off)
+      setTimeout(async () => {
         const right = $('cards').querySelector(`[data-c="${r.target.c}"]`);
         right && right.classList.add('reveal');
         this.map.showLabel(r.target.he);
-        KQ.Voice.say('זה היה הדגל של ' + r.target.he);
+        const t0 = performance.now();
+        await Promise.race([KQ.Voice.say('זה היה הדגל של ' + r.target.he), sleep(6000)]);
+        await sleep(Math.max(600, 2300 - (performance.now() - t0)));
+        if (this.run === r) this.gameOver();
       }, 700);
-      setTimeout(() => this.gameOver(), 3000);
       return;
     }
     this.showMsg(m.text, 'bad');

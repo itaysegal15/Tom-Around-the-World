@@ -49,13 +49,16 @@
       });
       $('crew-shop').onclick = () => KQ.Shop.open(game, () => this.open(game, true));
       $('crew-pass').onclick = () => this.openPassport(game);
+      const besideShop = () => { const r = $('crew-shop').getBoundingClientRect(), pb = $('crew-pass'); if (r.width && pb) { pb.style.left = (r.right + 10) + 'px'; pb.style.top = r.top + 'px'; } };
+      requestAnimationFrame(besideShop); clearTimeout(this.passT); this.passT = setTimeout(besideShop, 400);
+      if (!this.passResize) { this.passResize = true; addEventListener('resize', () => { if ($('crew-pass')) { const r = $('crew-shop').getBoundingClientRect(), pb = $('crew-pass'); pb.style.left = (r.right + 10) + 'px'; pb.style.top = r.top + 'px'; } }); }
       const tex = KQ.Screens._tex;
       if (tex) {
         const t = el.querySelector('.ph-earth .tex'); t.style.backgroundImage = `url(${tex.url})`;
         requestAnimationFrame(() => t.style.setProperty('--tex-w', Math.round((t.getBoundingClientRect().height || 200) * tex.ratio) + 'px'));
       }
       $('crew-back').onclick = () => { KQ.Audio.play('click'); this.close(); };
-      this.wheel(el.querySelector('.shelf-moons'), '.shelf-moon', 10, (b) => {
+      this.wheel(el.querySelector('.shelf-moons'), '.shelf-moon', (h) => Math.max(3, Math.floor(h.clientWidth / Math.max(30, h.clientHeight * 0.92))), (b) => {
         const m = secrets.find((x) => x.id === b.dataset.id);
         b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');
         const r = b.getBoundingClientRect();
@@ -77,11 +80,14 @@
     wheel(host, sel, visible, onTap) {
       const items = [...host.querySelectorAll(sel)], n = items.length;
       if (!n) return;
-      const loop = n > visible;
+      const count = typeof visible === 'function' ? visible : () => visible; // a number, or worked out from the size
+      let loop = n > count(host);
       let off = 0, vel = 0, drag = null, raf = 0;
-      const slot = () => host.clientWidth / visible;
+      const slot = () => host.clientWidth / count(host);
       const place = () => {
+        loop = n > count(host);
         const W = host.clientWidth, sl = slot(), total = n * sl;
+        if (typeof visible === 'function') items.forEach((b) => { b.style.width = (sl - 2) + 'px'; b.style.marginLeft = (-(sl - 2) / 2) + 'px'; });
         items.forEach((b, i) => {
           let x;
           if (!loop) x = W / 2 + (i - (n - 1) / 2) * sl;              // a short row: centred, still
@@ -154,7 +160,7 @@
         const up = () => {
           removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
           if (!down) return;
-          const dn = down; down = null; clearTimeout(dn.timer); s.classList.remove('lift');
+          const dn = down; down = null; clearTimeout(dn.timer); s.classList.remove('lift'); host.classList.remove('lifting');
           if (dn.lifted) { game.store.save(); KQ.Audio.play('click'); return; }
           if (dn.cancel) return;
           KQ.Audio.play('pop');
@@ -163,7 +169,7 @@
         s.addEventListener('pointerdown', (e) => {
           e.preventDefault(); e.stopPropagation();
           down = { x: e.clientX, y: e.clientY, lifted: false };
-          down.timer = setTimeout(() => { if (down && !down.cancel) { down.lifted = true; s.classList.add('lift'); KQ.Audio.play('pop'); if (navigator.vibrate) navigator.vibrate(20); } }, 380);
+          down.timer = setTimeout(() => { if (down && !down.cancel) { down.lifted = true; s.classList.add('lift'); host.classList.add('lifting'); KQ.Audio.play('pop'); if (navigator.vibrate) navigator.vibrate(20); } }, 380);
           addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
         });
       });
@@ -288,40 +294,61 @@
         st.body.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-14px)' }, { transform: 'translateY(0)' }], { duration: 300 });
         return;
       }
-      if (!this.named.has(st.pet.id)) {
+      const sleeping = st.el.classList.contains('napping');
+      if (!this.named.has(st.pet.id) && !sleeping) {
         this.named.add(st.pet.id);
-        this.react(st, x, y); KQ.Voice.say(st.pet.name + '!');
+        this.react(st, x, y);
+        this.holdUntil(st, KQ.Voice.say(st.pet.name + '!'), 400);
         return;
       }
-      const sleeping = st.el.classList.contains('napping');
       const line = this.talk(sleeping);
-      if (sleeping && line) { // a little wriggle, still asleep
+      if (!line) return;
+      if (sleeping) { // a little wriggle; it keeps sleeping and wakes 3 seconds after the line
         st.body.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-4deg)' }, { transform: 'rotate(3deg)' }, { transform: 'rotate(0)' }], { duration: 500 });
-        st.until = Math.max(st.until, performance.now() + 4000);
+        this.holdUntil(st, line.done, 3000);
         return;
       }
       this.react(st, x, y);
-      if (line && line.wild != null) {
-        const a = this.talkAudio;
-        const go = () => { if (this.talkAudio === a && st.el.isConnected) this.wild(st, Math.max(1500, ((a.duration || 6) - a.currentTime) * 1000)); };
-        setTimeout(go, line.wild * 1000);
+      this.holdUntil(st, line.done, 400); // keeps its happy face while "talking"
+      const a = this.talkAudio;
+      if (line.wild != null) {
+        setTimeout(() => { if (this.talkAudio === a && st.el.isConnected) this.wild(st, Math.max(1500, ((a.duration || 6) - a.currentTime) * 1000)); }, line.wild * 1000);
       }
+      (line.hops || []).forEach((t) => setTimeout(() => { if (this.talkAudio === a && st.el.isConnected) this.bigHop(st); }, t * 1000));
     },
-    // a random narrator line (never the same one twice in a row); returns the line
+    // stay in the current state (face/sleep) until the talking is done, then a little longer
+    holdUntil(st, done, after) {
+      st.until = performance.now() + 60000;
+      const mark = st.holdMark = {};
+      Promise.race([Promise.resolve(done), new Promise((r) => setTimeout(r, 20000))]).then(() => {
+        if (st.holdMark === mark) st.until = performance.now() + after;
+      });
+    },
+    // one wild jump (the counting line jumps on every number)
+    bigHop(st) {
+      this.setPose(st, 'play');
+      KQ.Audio.play('boing');
+      const h = Math.min(200, innerHeight * 0.35), r = (Math.random() < 0.5 ? -1 : 1) * 25;
+      st.body.animate([{ transform: 'translateY(0) rotate(0)' }, { transform: `translateY(-${h}px) rotate(${r}deg) scale(1.1)` }, { transform: 'translateY(0) rotate(0)' }], { duration: 420, easing: 'ease-out' });
+    },
+    // a random narrator line (never the same one twice in a row); returns the line with .done (a promise)
     talk(sleeping) {
-      const L = (KQ.CREW_TALK || []).filter((l) => !sleeping || l.sleep);
+      const L = (KQ.CREW_TALK || []).filter((l) => !!l.sleep === !!sleeping);
       if (!L.length) return null;
       let line; do { line = L[Math.floor(Math.random() * L.length)]; } while (L.length > 1 && line === this.lastTalk);
       this.lastTalk = line;
       if (this.talkAudio) { try { this.talkAudio.pause(); } catch (e) {} }
       const a = this.talkAudio = new Audio(line.src);
-      KQ.Audio.duck(true); a.onended = a.onerror = () => KQ.Audio.duck(false);
-      a.play().catch(() => KQ.Audio.duck(false));
-      return line;
+      const done = new Promise((res) => {
+        const end = () => { KQ.Audio.duck(false); res(); };
+        KQ.Audio.duck(true); a.onended = a.onerror = end;
+        a.play().catch(end);
+      });
+      return Object.assign({}, line, { done });
     },
     // jumping wildly all over the room
     wild(st, ms) {
-      st.mode = 'wild'; st.until = performance.now() + ms; st.partner = null;
+      st.mode = 'wild'; st.until = performance.now() + ms; st.partner = null; st.holdMark = null;
       st.wildNext = 0; this.setPose(st, 'play');
     },
     react(st, x, y, pose) {

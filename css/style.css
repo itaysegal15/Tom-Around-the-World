@@ -957,3 +957,38 @@ img.g-img.pixel, .fc-player img.pixel { image-rendering: pixelated; }
 .item-card .it-photo .it-draw { display: none; width: 100%; height: 100%; }
 .item-card .it-photo.missing img, .item-card .it-photo.missing figcaption { display: none; }
 .item-card .it-photo.missing .it-draw { display: block; }
+
+/* celebration characters: slower, so Tom can see who passes by */
+.anim-run { animation-duration: 4.4s; }
+.anim-dance, .anim-bounce, .anim-fly, .anim-peek { animation-duration: 4.6s; }
+.anim-ride { animation-duration: 6.4s; }
+
+/* room: stickers sit on the wall behind the shelf, statues and pets (a lifted one comes to the front) */
+.crew .room-stickers { z-index: 0; }
+.crew .room-stickers.lifting { z-index: 8; }
+/* moon shelf: big moons from the ceiling band down to the board */
+.crew .shelf { top: 14.5%; }
+.crew .shelf-moons { height: clamp(60px, 25dvh, 120px); }
+.crew .shelf-moons .shelf-moon { height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.crew .shelf-moons .shelf-moon .moon-svg, .crew .shelf-moons .shelf-moon > svg { width: auto; height: 96%; max-width: 100%; }
+/* passport: a top-bar button beside the shop */
+.crew .passport-book { position: fixed; top: calc(var(--sat) + 10px); left: calc(var(--sal) + 230px); width: 46px; height: 46px; border-radius: 14px; z-index: 6; animation: none; }
+.crew .passport-book svg { width: 70%; }
+
+.pw-keys { direction: ltr; } /* 1 2 3 left to right, like a real keypad */
+.moon-tile.peek { outline: 4px solid #ff3b4e; outline-offset: -4px; background: rgba(255,59,78,.14); }
+.moon-tile.peek .mt-sub { white-space: normal; }
+
+/* catch: all the characters on one screen, small square face close-ups */
+.fc-chars { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; overflow: hidden; gap: clamp(6px, 2dvh, 12px); }
+.fc-char { width: clamp(70px, 27dvh, 120px); aspect-ratio: 1 / 1.18; flex: none; padding: 5px 5px 6px; border-radius: 16px; justify-content: space-between; }
+.fc-char .fc-look { flex: none; width: 100%; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: radial-gradient(circle at 50% 40%, #4a5cc8, #1c2670); align-items: flex-start; }
+.fc-char .fc-look img.fc-face { width: 100%; height: 175%; max-height: none; object-fit: cover; object-position: 50% 0; }
+.fc-char .fc-look img.fc-face.tom { height: 100%; object-fit: contain; object-position: 50% 50%; }
+.fc-char .fc-name { font-size: clamp(12px, 4dvh, 17px); line-height: 1.1; white-space: nowrap; }
+.fc-char .fc-lock { top: 42%; }
+.fc-continue { position: relative; z-index: 2; align-self: center; margin: 2px auto 6px; }
+/* coins sit right next to the stars */
+.fc-hud .coin-pill { margin-inline-start: 0; }
+.fc-char .fc-look { position: relative; }
+.fc-char .fc-look img.fc-face.g-img { position: absolute; max-width: none; max-height: none; object-fit: fill; }

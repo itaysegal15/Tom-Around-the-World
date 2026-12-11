@@ -27,7 +27,7 @@
       if (!KQ.Pets.isActive() || busy || !KQ.Pets.canSpawn()) return;
       t.star += dt; t.ufo += dt;
       if (t.ufo >= next.ufo) { t.ufo = 0; next.ufo = rand(150, 300); this.ufo(); return; }
-      if (t.star >= next.star) { t.star = 0; next.star = rand(15, 40); this.shootingStar(); }
+      if (t.star >= next.star) { t.star = 0; next.star = rand(40, 90); this.shootingStar(); }
     },
     zone() { return KQ.Pets.zone(); },
 
@@ -41,7 +41,7 @@
       el.style.left = x0 + 'px'; el.style.top = y0 + 'px';
       el.style.setProperty('--ang', (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI + 'deg');
       sky.appendChild(el);
-      const a = el.animate([{ transform: 'translate(0,0)', opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: `translate(${x1 - x0}px, ${y1 - y0}px)`, opacity: 0 }], { duration: 1500, easing: 'ease-in', fill: 'forwards' });
+      const a = el.animate([{ transform: 'translate(0,0)', opacity: 0 }, { opacity: 1, offset: 0.15 }, { transform: `translate(${x1 - x0}px, ${y1 - y0}px)`, opacity: 0 }], { duration: 2600, easing: 'ease-in', fill: 'forwards' });
       a.onfinish = () => el.remove();
       tappable(el, (x, y) => {
         a.pause(); KQ.Audio.play('sparkle'); KQ.FX.burst(x, y, '#fff3a0', 24);

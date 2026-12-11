@@ -19,7 +19,7 @@
     // every item, as one shape: { id, kind, name, price, art(), country?, fact? }
     items(kind) {
       const P = S().prices, A = KQ.ShopArt;
-      const statue = (k, price) => (x) => Object.assign({}, x, { kind: k, price, art: () => A.statue(x) });
+      const statue = (k, price) => (x) => Object.assign({}, x, { kind: k, price, photo: x.art, art: () => A.statue(x) });
       if (kind === 'statues') return S().statues.map(statue('statues', P.statue));
       if (kind === 'wonders') return S().wonders.map(statue('wonders', P.wonder));
       if (kind === 'colors') return S().colors.map((c) => Object.assign({}, c, { kind, price: c.free ? 0 : P.color, art: () => this.swatch(c), id: 'cl-' + c.id, color: c.id, name: c.name }));
@@ -95,7 +95,7 @@
       el.innerHTML = `<div class="modal-card item-card k-${it.kind}">
           <button class="fc-close" id="it-close" aria-label="סגירה">${A.ICON.close}</button>
           <div class="it-art">${(it.kind === 'statues' || it.kind === 'wonders')
-            ? `<figure class="it-photo"><img src="assets/photos/${it.art}.jpg" alt="${esc(it.name)}" onerror="this.parentNode.classList.add('missing')"><figcaption>תמונה: ויקיפדיה</figcaption><div class="it-draw">${it.art()}</div></figure>`
+            ? `<figure class="it-photo"><img src="assets/photos/${it.photo}.jpg" alt="${esc(it.name)}" onerror="this.parentNode.classList.add('missing')"><figcaption>תמונה: ויקיפדיה</figcaption><div class="it-draw">${it.art()}</div></figure>`
             : it.art()}</div>
           <div class="it-info">
             <h2>${esc(it.name)}</h2>

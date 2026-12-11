@@ -90,7 +90,8 @@
     },
     finish(st, delay = 0) {
       st.timers.push(setTimeout(() => {
-        const a = st.el.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.6)' }], { duration: 350, fill: 'forwards' });
+        // fade only (keep wherever the pet's own animation left it, so it never jumps back into view)
+        const a = st.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' });
         a.onfinish = () => { st.el.remove(); if (current === st) current = null; st.timers.forEach(clearTimeout); clearInterval(st.walkTimer); };
       }, delay));
     },

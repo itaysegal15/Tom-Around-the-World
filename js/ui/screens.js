@@ -118,7 +118,18 @@
         const r = b.getBoundingClientRect(); KQ.FX.burst(r.left + r.width / 2, r.top + r.height / 2, m.color, 20);
         KQ.Voice.say(m.name);
       }));
-      el.querySelectorAll('.moon-tile:not(.have)').forEach((b) => b.addEventListener('click', () => KQ.Audio.play('pop')));
+      // developer mode: tapping a hidden moon peeks at it (red frame = not ours yet); tap again hides it
+      el.querySelectorAll('.moon-tile:not(.have)').forEach((b) => {
+        const closed = b.innerHTML;
+        b.addEventListener('click', () => {
+          KQ.Audio.play('pop');
+          if (!st.data.settings.dev) return;
+          const m = [...planets, ...secrets].find((x) => x.id === b.dataset.id);
+          const open = !b.classList.contains('peek');
+          b.classList.toggle('peek', open);
+          b.innerHTML = open ? `${A().moon(m)}<div class="mt-name">${esc(m.name)}</div><div class="mt-sub">${esc(m.hint || m.planetName || '')}</div>` : closed;
+        });
+      });
       $('c-back').onclick = () => { KQ.Audio.play('click'); this.hide('collection'); onClose && onClose(); };
       this.show('collection');
     },

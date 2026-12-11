@@ -1,7 +1,7 @@
 /* Lines cut from the cat telenovela narrator (assets/audio/talk).
    CREW_TALK: what the pets "say" when tapped in the spaceship room (after the first tap, which says
    their name). sleep: also fits a sleeping pet (it keeps sleeping). wild: seconds into the line when
-   the pet starts jumping wildly around the room.
+   the pet starts jumping wildly around the room. hops: seconds at which the pet does one big jump.
    TALK.guests: the lines of the extra friends on the map (and the flying heart). */
 window.KQ = window.KQ || {};
 (function () {
@@ -20,7 +20,7 @@ KQ.CREW_TALK = [
   { src: T('r56-57'), sleep: true },
   { src: T('r58') },
   { src: T('r60') },
-  { src: T('r61-66') },
+  { src: T('r62-66'), hops: [2.14, 2.33, 2.73, 3.05, 3.33, 3.69, 4.03] },
   { src: T('r74') },
 ];
 KQ.TALK = {

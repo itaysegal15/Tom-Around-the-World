@@ -11,12 +11,12 @@
   const seq = (n, k) => Array.from({ length: k }, (_, i) => n + i);
   // frames cut from the sprite sheets Tom's dad chose; every pose is an animation
   const GUESTS = [
-    { id: 'mario', name: 'מריו', moon: 's-mario', h: 62, pixel: true, faceLeft: true, stand: ['mario-walk1'], walk: seq('mario-walk', 4), fly: seq('mario-fly', 4), cheer: ['mario-cheer0', 'mario-walk1'] },
-    { id: 'astro', name: 'אסטרו', moon: 's-astro', h: 56, pixel: true, stand: ['astro-stand0'], walk: seq('astro-walk', 6), fly: seq('astro-fly', 2), cheer: ['astro-cheer0', 'astro-stand0'] },
-    { id: 'sonic', name: 'סוניק', moon: 's-sonic', h: 54, pixel: true, stand: ['sonic-stand0'], walk: seq('sonic-walk', 4), fly: seq('sonic-fly', 4), cheer: ['sonic-cheer0'], fast: true },
-    { id: 'chase', name: 'צ׳ייס', moon: 's-chase', h: 54, pixel: true, stand: ['chase-stand0'], walk: seq('chase-walk', 4), fly: seq('chase-fly', 2), cheer: ['chase-cheer0', 'chase-stand0'] },
-    { id: 'rizzy', name: 'גריזי', moon: 's-rizzy', h: 76, pixel: true, stand: ['bear-walk0'], walk: seq('bear-walk', 4), fly: seq('bear-walk', 4), cheer: seq('bear-walk', 4) },
-    { id: 'lemming', name: 'הלמינגס', moon: 's-lemming', h: 38, pixel: true, stand: ['lemming-walk0'], walk: seq('lemming-walk', 4), fly: seq('lemming-walk', 4), cheer: seq('lemming-walk', 4), group: 3 },
+    { id: 'mario', face: [0.5, 0.24, 0.52, 0.533], name: 'מריו', moon: 's-mario', h: 62, pixel: true, faceLeft: true, stand: ['mario-walk1'], walk: seq('mario-walk', 4), fly: seq('mario-fly', 4), cheer: ['mario-cheer0', 'mario-walk1'] },
+    { id: 'astro', face: [0.55, 0.25, 0.5, 0.571], name: 'אסטרו בוט', moon: 's-astro', h: 56, pixel: true, stand: ['astro-stand0'], walk: seq('astro-walk', 6), fly: seq('astro-fly', 2), cheer: ['astro-cheer0', 'astro-stand0'] },
+    { id: 'sonic', face: [0.55, 0.3, 0.6, 0.703], name: 'סוניק', moon: 's-sonic', h: 54, pixel: true, stand: ['sonic-stand0'], walk: seq('sonic-walk', 4), fly: seq('sonic-fly', 4), cheer: ['sonic-cheer0'], fast: true },
+    { id: 'chase', face: [0.62, 0.27, 0.6, 0.925], name: 'צ׳ייס', moon: 's-chase', h: 54, pixel: true, stand: ['chase-stand0'], walk: seq('chase-walk', 4), fly: seq('chase-fly', 2), cheer: ['chase-cheer0', 'chase-stand0'] },
+    { id: 'rizzy', face: [0.5, 0.13, 0.3, 0.452], name: 'גריזי', moon: 's-rizzy', h: 76, pixel: true, stand: ['bear-walk0'], walk: seq('bear-walk', 4), fly: seq('bear-walk', 4), cheer: seq('bear-walk', 4) },
+    { id: 'lemming', face: [0.5, 0.32, 0.62, 0.75], name: 'הלמינגס', moon: 's-lemming', h: 38, pixel: true, stand: ['lemming-walk0'], walk: seq('lemming-walk', 4), fly: seq('lemming-walk', 4), cheer: seq('lemming-walk', 4), group: 3 },
   ];
   // seq('x-walk', 4) -> ['x-walk0', ... 'x-walk3']
 
@@ -81,11 +81,15 @@
     list: GUESTS,
     extras: EXTRAS,
     // a narrator clip (extra friends, the heart)
-    play(src) {
+    play(src) {   // resolves when the line has finished
       if (this.audio) { try { this.audio.pause(); } catch (e) {} }
       const a = this.audio = new Audio(src);
-      KQ.Audio.duck(true); a.onended = a.onerror = () => KQ.Audio.duck(false);
-      a.play().catch(() => KQ.Audio.duck(false));
+      return new Promise((res) => {
+        const end = () => { KQ.Audio.duck(false); res(); };
+        KQ.Audio.duck(true); a.onended = a.onerror = end;
+        a.play().catch(end);
+        setTimeout(res, 9000);
+      });
     },
     init(g) {
       game = g; last = performance.now();
@@ -96,7 +100,7 @@
       if (current || !KQ.Pets.isActive()) return;
       timer += dt;
       if (timer < next || !KQ.Pets.canSpawn()) return;
-      timer = 0; next = rand(25, 55);
+      timer = 0; next = rand(45, 90);
       this.random();
     },
     // a flying heart (one per planet leg): catching it gives Tom one more heart
@@ -124,8 +128,9 @@
         run.heartSeg = Math.floor(run.score / window.KOBI_CONFIG.milestoneEvery);
         run.hearts++; game.refreshHud();
         KQ.Audio.play('heart'); KQ.Audio.play('sparkle'); KQ.FX.burst(e.clientX, e.clientY, '#ff5f8a', 30);
-        if (KQ.TALK && KQ.TALK.guests['g-heart']) this.play(KQ.TALK.guests['g-heart']); else KQ.Voice.say('לב נוסף!');
-        el.animate([{ scale: 1, opacity: 1 }, { scale: 2, opacity: 0 }], { duration: 600, easing: 'ease-out', fill: 'forwards' }).onfinish = () => this.done(el);
+        const talk = KQ.TALK && KQ.TALK.guests['g-heart'] ? this.play(KQ.TALK.guests['g-heart']) : KQ.Voice.say('לב נוסף!');
+        el.animate([{ scale: 1 }, { scale: 1.5 }], { duration: 300, fill: 'forwards' });
+        talk.then(() => el.animate([{ scale: 1.5, opacity: 1 }, { scale: 2.2, opacity: 0 }], { duration: 500, easing: 'ease-out', fill: 'forwards' }).onfinish = () => this.done(el));
       });
     },
     random() {
@@ -149,10 +154,11 @@
         const label = document.createElement('div'); label.className = 'guest-name'; label.textContent = g.name + '!';
         label.style.left = x + 'px'; label.style.top = (y - g.h) + 'px';
         document.getElementById('app').appendChild(label); setTimeout(() => label.remove(), 1600);
-        if (g.sound && KQ.TALK && KQ.TALK.guests[g.sound]) Guests.play(KQ.TALK.guests[g.sound]); else KQ.Voice.say(g.name + '!');
+        const talk = g.sound && KQ.TALK && KQ.TALK.guests[g.sound] ? Guests.play(KQ.TALK.guests[g.sound]) : KQ.Voice.say(g.say ? { text: g.name + '!', say: g.say + '!' } : g.name + '!');
         KQ.Coins.earn(KQ.SHOP.earn.surprise, x, y);
         if (g.moon && !game.store.hasMoon(g.moon)) setTimeout(() => game.awardSecretAt(g.moon, x, y), 500);
-        setTimeout(() => this.leave(el), 1300);
+        // it stays (cheering) until its line is over
+        Promise.all([talk, new Promise((r) => setTimeout(r, 1300))]).then(() => this.leave(el));
       });
     },
     leave(el) {

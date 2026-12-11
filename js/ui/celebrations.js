@@ -74,9 +74,9 @@
     }
     layer.appendChild(label);
     A.play(ch.animation === 'run' || ch.animation === 'fly' || ch.animation === 'ride' ? 'zoom' : 'boing');
-    const dur = ch.animation === 'ride' ? 4000 : 2600;
+    const dur = ch.animation === 'ride' ? 6500 : 4800; // slow enough to really see who it is
     setTimeout(() => el.remove(), dur);
-    setTimeout(() => label.remove(), 2200);
+    setTimeout(() => label.remove(), 3600);
   }
 
   function pickWeighted(list) {

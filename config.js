@@ -47,7 +47,7 @@ window.KOBI_CONFIG = {
       moon: 's-roko' },
   ],
   // Seconds of active play between surprise pet visits (random in this range).
-  petEncounterEvery: [30, 90],
+  petEncounterEvery: [45, 110],
 
   // ---- Voice -------------------------------------------------------------
   voice: {
@@ -100,7 +100,6 @@ window.KOBI_CONFIG = {
       // from the cat telenovela narrator
       { text: 'אמא! בחייך, אין לי כוח!', audio: 'assets/audio/talk/f19.mp3' },
       { text: 'אמא אצלו! מה אני אמרתי לך?', audio: 'assets/audio/talk/f16.mp3' },
-      { text: 'אה, אוקיי, ביי!', audio: 'assets/audio/talk/f80.mp3' },
     ],
   },
 
@@ -144,7 +143,7 @@ window.KOBI_CONFIG = {
     { id: 's-mystery', name: 'הירח המסתורי',         color: '#c9a6ff', picture: { art: 'mystery' }, hint: 'תפסת ירח מרחף' },
     // surprise guests: tap them when they pop up on the map, in space or behind a flag
     { id: 's-mario',   name: 'הירח של מריו',         color: '#ff4d4d', picture: { sprite: 'assets/chars/mario-cheer.webp' }, hint: 'תפסת את מריו' },
-    { id: 's-astro',   name: 'הירח של אסטרו',        color: '#38e1ff', picture: { sprite: 'assets/chars/astro-big.webp' }, hint: 'תפסת את אסטרו' },
+    { id: 's-astro',   name: 'הירח של אסטרו בוט',        color: '#38e1ff', picture: { sprite: 'assets/chars/astro-big.webp' }, hint: 'תפסת את אסטרו בוט' },
     { id: 's-sonic',   name: 'הירח של סוניק',        color: '#4f7dff', picture: { sprite: 'assets/chars/sonic-cheer.webp' }, hint: 'תפסת את סוניק' },
     { id: 's-chase',   name: 'הירח של צ׳ייס',         color: '#5a8cff', picture: { sprite: 'assets/chars/chase-stand.webp' }, hint: 'תפסת את צ׳ייס' },
     { id: 's-rizzy',   name: 'הירח של גריזי',          color: '#e0a060', picture: { sprite: 'assets/chars/bear.webp' }, hint: 'תפסת את גריזי' },
@@ -162,8 +161,8 @@ window.KOBI_CONFIG = {
 
   // ---- Surprise celebrations ----------------------------------------------
   celebrations: {
-    chance: 0.24,   // chance after a correct answer
-    minGap: 3,      // at least this many answers between two surprises
+    chance: 0.12,   // chance after a correct answer
+    minGap: 6,      // at least this many answers between two surprises
     // animation: dance | run | fly | bounce | peek | float | ride | chase
     // weight: higher = appears more often. rare: true = special rare surprise.
     // image: null = built-in original art, or your own transparent image path.
@@ -191,5 +190,5 @@ window.KOBI_CONFIG = {
   // Override any Hebrew country name: { gb: 'אנגליה' }
   nameOverrides: {},
   // how the voice should say a word (niqqud), wherever it appears in a sentence
-  sayWords: { 'פרו': 'פֶּרוּ' },
+  sayWords: { 'פרו': 'פֶּרוּ', 'הלמינגס': 'הַלֶּמִינְגְס', 'למינג': 'לֶמִינְג', 'הלמינגז': 'הַלֶּמִינְגְס' },
 };

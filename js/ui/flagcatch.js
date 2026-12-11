@@ -46,6 +46,12 @@
     },
     unlocked(c) { return !c.moon || game.store.hasMoon(c.moon); },
     look(c, pose) {
+      if (pose === 'face') { // a square close-up of the face, for choosing
+        if (c.id === 'tom') return `<img class="fc-face tom" src="assets/chars/tom-head.webp" alt="" draggable="false">`;
+        const fr = c.g.stand || c.g.walk, [cx, cy, h, asp] = c.g.face || [0.5, 0.3, 0.6, 1];
+        const H = 100 / h, W = H * asp; // face box (cx, cy = centre, h = height share of the picture) fills the square
+        return `<img class="fc-face g-img ${c.g.pixel ? 'pixel' : ''}" src="${P(fr[0])}" alt="" draggable="false" style="height:${H}%;width:${W}%;left:${50 - cx * W}%;top:${50 - cy * H}%;${c.g.faceLeft ? 'transform:scaleX(-1)' : ''}">`;
+      }
       if (c.id === 'tom') return TOM;
       const frames = c.g[pose] || c.g.stand;
       return `<img class="g-img ${c.g.pixel ? 'pixel' : ''}" src="${P(frames[0])}" alt="" draggable="false" style="${c.g.faceLeft ? 'transform:scaleX(-1)' : ''}">`;
@@ -57,14 +63,16 @@
       const A = KQ.Art, list = this.chars();
       el.innerHTML = `<div class="starfield"></div>
         <div class="panel-head"><button class="back-btn" id="fc-back" aria-label="חזרה">${A.ICON.back}</button><h2>תפוס את הדגל</h2>${KQ.Coins.pill('big')}</div>
-        <p class="fc-pick">בחר דמות:</p>
+        ${(() => { const sv = game.store.data.catchSave, c = sv && list.find((x) => x.id === sv.id);
+          return c ? `<button class="btn small fc-continue" id="fc-cont">${A.ICON.play}<span>להמשיך עם ${esc(c.name)} (${sv.score})</span></button>` : '<p class="fc-pick">בחר דמות:</p>'; })()}
         <div class="fc-chars">${list.map((c) => {
           const ok = this.unlocked(c), moon = c.moon && CFG().secretMoons.find((m) => m.id === c.moon);
-          return `<button class="fc-char ${ok ? '' : 'locked'}" data-id="${c.id}"><div class="fc-look">${this.look(c, 'stand')}</div>
+          return `<button class="fc-char ${ok ? '' : 'locked'}" data-id="${c.id}"><div class="fc-look">${this.look(c, 'face')}</div>
             ${ok ? `<div class="fc-name">${esc(c.name)}</div>` : `<div class="fc-lock">🔒</div><div class="fc-name">???</div>`}</button>`;
         }).join('')}</div>
         <p class="fc-tip">תפוס עוד דמויות במסע כדי לפתוח אותן!</p>`;
       $('fc-back').onclick = () => this.close();
+      if ($('fc-cont')) $('fc-cont').onclick = () => { const sv = game.store.data.catchSave; KQ.Audio.play('pop'); this.start(list.find((x) => x.id === sv.id), sv); };
       el.querySelectorAll('.fc-char').forEach((b) => b.onclick = () => {
         const c = list.find((x) => x.id === b.dataset.id);
         if (!this.unlocked(c)) { KQ.Audio.play('wrong'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return; }
@@ -78,8 +86,14 @@
     stop() { if (run) { run.dead = true; cancelAnimationFrame(run.raf); clearInterval(run.walkIv); } run = null; },
 
     // ---------------------------------------------------------------- the game
-    start(c) {
+    // leaving in the middle keeps the game, so it can be continued later
+    keep() {
+      const r = run; if (!r || r.dead || r.hearts <= 0) return;
+      game.store.data.catchSave = { id: r.c.id, score: r.score, hearts: r.hearts, used: [...r.used] }; game.store.save();
+    },
+    start(c, resume) {
       this.stop();
+      if (game.store.data.catchSave) { delete game.store.data.catchSave; game.store.save(); }
       const A = KQ.Art, lives = CFG().lives;
       el.innerHTML = `<div class="fc-sky"><div class="starfield"></div></div>
         <div class="fc-hud"><button class="back-btn" id="fc-quit" aria-label="יציאה">${A.ICON.back}</button><button class="hud-btn" id="fc-pause" aria-label="הפסקה">${A.ICON.pause}</button>
@@ -89,8 +103,9 @@
           <div class="fc-stop" id="fc-stop"></div>
           <div class="fc-player" id="fc-player"><div class="fc-look">${this.look(c, 'stand')}</div></div></div>
         <div class="fc-msg" id="fc-msg"></div>`;
-      run = { c, score: 0, hearts: lives, used: new Set(), y: 0.5, moving: 0, raf: 0, dead: false };
-      $('fc-quit').onclick = () => { this.stop(); this.open(); };
+      run = { c, score: resume ? resume.score : 0, hearts: resume ? resume.hearts : lives, used: new Set(resume ? resume.used : []), y: 0.5, moving: 0, raf: 0, dead: false };
+      $('fc-score').textContent = run.score;
+      $('fc-quit').onclick = () => { this.keep(); this.stop(); this.open(); };
       $('fc-pause').onclick = () => this.pause();
       this.hearts();
       $('fc-player').style.top = '50%';
@@ -214,7 +229,7 @@
       box.innerHTML = `<div class="modal-card"><h2>הפסקה</h2><div class="modal-actions"><button class="btn" id="fc-resume">${KQ.Art.ICON.play}<span>להמשיך</span></button><button class="btn small purple" id="fc-out">${KQ.Art.ICON.home}<span>יציאה</span></button></div></div>`;
       el.appendChild(box);
       $('fc-resume').onclick = () => { KQ.Audio.play('click'); box.remove(); r.paused = false; };
-      $('fc-out').onclick = () => { box.remove(); this.close(); };
+      $('fc-out').onclick = () => { box.remove(); this.keep(); this.close(); };
     },
     msg(text, kind) { const m = $('fc-msg'); m.textContent = text; m.className = 'fc-msg ' + kind; void m.offsetWidth; m.classList.add('show'); },
     over() {
