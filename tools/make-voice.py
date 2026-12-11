@@ -19,13 +19,24 @@ EL_KEY = os.environ.get('ELEVENLABS_API_KEY', '').strip()
 EL_VOICE = os.environ.get('ELEVENLABS_VOICE_ID', '').strip()
 EL_MODEL = os.environ.get('ELEVENLABS_MODEL', 'eleven_v3')
 GM_KEY = os.environ.get('GEMINI_API_KEY', '').strip()
-GM_MODEL = os.environ.get('GEMINI_MODEL', '').strip() or 'gemini-2.5-flash-preview-tts'
+GM_MODEL = os.environ.get('GEMINI_MODEL', '').strip() or 'gemini-3.1-flash-tts-preview'
 GM_VOICE = os.environ.get('GEMINI_VOICE', '').strip() or 'Leda'
 EDGE_VOICE = os.environ.get('VOICE', 'he-IL-HilaNeural')  # free Microsoft voice (or he-IL-AvriNeural)
 ENGINE = 'elevenlabs' if EL_KEY and EL_VOICE else 'gemini' if GM_KEY else 'edge'
 VOICE = {'elevenlabs': EL_VOICE, 'gemini': GM_VOICE}.get(ENGINE, EDGE_VOICE)
-GM_PROMPT = {'cheer': 'Read this aloud in Hebrew, in a warm, excited and playful voice, like a kids TV host cheering for a 5-year-old boy: ',
-             'info': 'Read this aloud in Hebrew, warmly, clearly and a little slowly, like telling a fun fact to a 5-year-old: '}
+# how Leda speaks: STYLE picks one of these (change GM_STYLE and run again to remake every sentence)
+GM_STYLES = {
+    'host': {'cheer': 'Read this aloud in Hebrew, excited and energetic like a fun TV game-show host cheering for an 8-year-old boy. '
+                      'Natural speaking pace and a normal adult voice pitch - not baby talk, not slow: ',
+             'info': 'Read this aloud in Hebrew, warmly and clearly at a natural pace, like a fun teacher telling an 8-year-old an interesting fact: '},
+    'sister': {'cheer': 'Read this aloud in Hebrew like a cheerful, cool older sister talking to her 9-year-old brother: upbeat and proud of him, '
+                        'natural pace, normal pitch, not exaggerated: ',
+               'info': 'Read this aloud in Hebrew like a cool older sister telling her 9-year-old brother a fun fact: relaxed, clear, natural pace: '},
+    'toddler': {'cheer': 'Read this aloud in Hebrew, in a warm, excited and playful voice, like a kids TV host cheering for a 5-year-old boy: ',
+                'info': 'Read this aloud in Hebrew, warmly, clearly and a little slowly, like telling a fun fact to a 5-year-old: '},
+}
+GM_STYLE = os.environ.get('GEMINI_STYLE', '').strip() or 'host'
+GM_PROMPT = GM_STYLES.get(GM_STYLE, GM_STYLES['host'])
 class OutOfQuota(Exception):
     pass
 SAMPLE = os.environ.get('SAMPLE', '') not in ('', '0', 'false')   # only a short sample to listen to first
@@ -149,7 +160,8 @@ async def main():
     def name_for(say, style, engine):
         if engine == 'edge':
             return hashlib.md5((say + style + EDGE_VOICE).encode()).hexdigest()[:12] + '.mp3'
-        model = EL_MODEL if engine == 'elevenlabs' else GM_MODEL
+        # (the first Leda clips were named after the older model; keep those names for that style)
+        model = EL_MODEL if engine == 'elevenlabs' else 'gemini-2.5-flash-preview-tts' if GM_STYLE == 'toddler' else GM_MODEL + GM_STYLE
         return hashlib.md5((say + style + VOICE + model).encode()).hexdigest()[:12] + '.mp3'
     exhausted = False   # the paid/free-quota voice ran out for today: keep the free voice for the rest
     if ENGINE == 'gemini' and os.environ.get('BATCH'):
@@ -327,21 +339,23 @@ def make_sample(items):
     os.makedirs(out, exist_ok=True)
     for fn in os.listdir(out):
         os.remove(os.path.join(out, fn))
-    want = ['שלום תום! בוא נטוס מסביב לעולם!', 'המראה! טסים לחלל!', 'אלוף תום!', 'כל הכבוד!', 'וואו! איך ידעת את זה?',
+    want = ['שלום תום! בוא נטוס מסביב לעולם!', 'ממריאים! טסים לחלל!', 'מגדל אייפל בפריז גבוה יותר מ־300 מטר – בערך כמו 80 קומות אחת על השנייה!', 'אלוף תום!', 'כל הכבוד!', 'וואו! איך ידעת את זה?',
             'אתה יותר טוב מאבא!', 'שטויות במיץ ענבים!', 'כמעט! נסה שוב!', 'שבתאי! הכוכב הכי יפה בחלל!', 'ישראל!', 'צרפת!',
             'הרפובליקה הדומיניקנית', 'בנגלדש', 'ריזי!', 'אסטרו!', 'הכותל המערבי!',
             'מגדל אייפל בפריז גבוה יותר מ־300 מטר – בערך כמו 80 קומות אחת על השנייה!', 'ירח חדש באוסף!']
     by = {t: (t, sy, st) for t, sy, st in items}
     rows = []
-    if ENGINE == 'gemini':   # try a few voices on a few sentences, so a voice can be chosen
-        voices = [v.strip() for v in os.environ.get('GEMINI_SAMPLE_VOICES', 'Leda,Aoede,Achird,Puck').split(',') if v.strip()]
-        few = [w for w in want if w in by][:7]
-        for v in voices:
-            rows.append(f'<h3>{v}</h3>')
+    if ENGINE == 'gemini':   # the same sentences in each speaking style, so a style can be chosen
+        global GM_PROMPT
+        styles = [v.strip() for v in os.environ.get('GEMINI_SAMPLE_STYLES', 'host,sister').split(',') if v.strip()]
+        few = [w for w in want if w in by][:8]
+        for v in styles:
+            GM_PROMPT = GM_STYLES[v]
+            rows.append(f'<h3>{ {"host": "א – מנחה תוכנית משחק", "sister": "ב – אחות גדולה וקולית", "toddler": "הנוכחי (לקטנים)"}.get(v, v) }</h3>')
             for j, t in enumerate(few):
                 text, say, style = by[t]; fn = f'{v}-{j:02d}.mp3'
                 try:
-                    ok = make_gemini(text, style, os.path.join(out, fn), v)
+                    ok = make_gemini(say if say and say != text else text, style, os.path.join(out, fn))
                 except OutOfQuota:
                     ok = False
                 if ok:
