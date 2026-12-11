@@ -106,7 +106,7 @@ async def make(text, say, style, path, engine=None):
     if engine == 'elevenlabs':   # this model reads plain Hebrew (with its context) best
         return make_elevenlabs(text, style, path)
     if engine == 'gemini':
-        return make_gemini(text, style, path)
+        return make_gemini(say if say and say != text else text, style, path)
     import edge_tts
     rate, pitch = STYLE.get(style, STYLE['cheer'])
     for attempt in range(4):
@@ -151,6 +151,30 @@ async def main():
         model = EL_MODEL if engine == 'elevenlabs' else GM_MODEL
         return hashlib.md5((say + style + VOICE + model).encode()).hexdigest()[:12] + '.mp3'
     exhausted = False   # the paid/free-quota voice ran out for today: keep the free voice for the rest
+    if ENGINE == 'gemini':
+        import concurrent.futures, time
+        budget = time.time() + float(os.environ.get('TIME_BUDGET', 5 * 3600))
+        todo = [(t, sy, st) for t, sy, st in items if not os.path.exists(os.path.join(OUT, name_for(sy, st, ENGINE)))]
+        todo.sort(key=lambda x: (x[2] != 'cheer', len(x[0])))   # short cheers (praise, names) first
+        print('to make with', ENGINE, len(todo))
+        state = {'out': False, 'done': 0}
+        def one(job):
+            t, sy, st = job
+            if state['out'] or time.time() > budget:
+                return
+            path = os.path.join(OUT, name_for(sy, st, ENGINE))
+            try:
+                ok = make_gemini(sy if sy and sy != t else t, st, path)
+            except OutOfQuota:
+                state['out'] = True; ok = False
+            if not ok and os.path.exists(path):
+                os.remove(path)
+            state['done'] += 1
+            if state['done'] % 50 == 0:
+                print('  made', state['done'], '/', len(todo), flush=True)
+        with concurrent.futures.ThreadPoolExecutor(int(os.environ.get('WORKERS', 4))) as ex:
+            list(ex.map(one, todo))
+        exhausted = True   # everything possible was made above; the rest keeps the old voice
     for i, (text, say, style) in enumerate(items):
         got = None
         if ENGINE != 'edge':

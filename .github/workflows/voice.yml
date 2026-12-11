@@ -20,7 +20,7 @@ concurrency: voice
 jobs:
   voice:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,13 +31,16 @@ jobs:
       - run: pip install edge-tts
       - run: which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
       - run: python tools/make-voice.py
+        timeout-minutes: 330
         env:
+          TIME_BUDGET: '18000'
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_VOICE: ${{ vars.GEMINI_VOICE }}
           SAMPLE: ${{ inputs.sample && '1' || '' }}
       - name: Add the clips to the game
+        if: always()
         run: |
           rm -f voice-pack.zip
           git config user.name "voice-bot"
