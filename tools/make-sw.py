@@ -5,7 +5,7 @@ for d,_,fs in os.walk(root):
     if any(x in d for x in ['/tests','/tools','/.git']): continue
     for f in fs:
         p=os.path.relpath(os.path.join(d,f),root)
-        if p.startswith(('tests','tools','README','sw.js','assets/README','assets/audio/voice/','voice-pack.zip')) or p.endswith('.py'): continue  # voice clips are cached as they play
+        if p.startswith(('tests','tools','README','sw.js','assets/README','assets/audio/','sample.html','voice-pack.zip')) or p.endswith('.py'): continue  # voice clips are cached as they play
         files.append('./'+p.replace(os.sep,'/'))
 files.sort()
 import sys

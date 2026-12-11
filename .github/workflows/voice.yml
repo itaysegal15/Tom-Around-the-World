@@ -1,18 +1,25 @@
-# Makes the natural Hebrew voice clips on GitHub's servers and adds them to the game.
-# Runs when the sentence list changes, or by hand: Actions tab -> "Make Hebrew voice" -> Run workflow.
+# Makes the Hebrew voice clips on GitHub's servers and adds them to the game.
+# With the ElevenLabs secrets set (ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID) it uses ElevenLabs,
+# otherwise the free Microsoft voice. Run by hand: Actions tab -> "Make Hebrew voice" -> Run workflow
+# (tick "sample" to make only ~18 sentences to listen to first at /sample.html).
 name: Make Hebrew voice
 on:
   push:
     branches: [gh-pages]
     paths: ['tools/voice-texts.json', 'tools/make-voice.py', '.github/workflows/voice.yml']
   workflow_dispatch:
+    inputs:
+      sample:
+        description: 'Only a short sample to listen to (sample.html)'
+        type: boolean
+        default: true
 permissions:
   contents: write
 concurrency: voice
 jobs:
   voice:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,11 +30,16 @@ jobs:
       - run: pip install edge-tts
       - run: which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
       - run: python tools/make-voice.py
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+          SAMPLE: ${{ inputs.sample && '1' || '' }}
       - name: Add the clips to the game
         run: |
           rm -f voice-pack.zip
           git config user.name "voice-bot"
           git config user.email "voice-bot@users.noreply.github.com"
-          git add assets/audio
+          git add -A assets/audio sample.html 2>/dev/null || git add -A assets/audio
           git commit -m "Add Hebrew voice clips" || echo "nothing new"
+          git pull --rebase
           git push
