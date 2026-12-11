@@ -35,7 +35,7 @@ GM_STYLES = {
     'toddler': {'cheer': 'Read this aloud in Hebrew, in a warm, excited and playful voice, like a kids TV host cheering for a 5-year-old boy: ',
                 'info': 'Read this aloud in Hebrew, warmly, clearly and a little slowly, like telling a fun fact to a 5-year-old: '},
 }
-GM_STYLE = os.environ.get('GEMINI_STYLE', '').strip() or 'host'
+GM_STYLE = os.environ.get('GEMINI_STYLE', '').strip() or 'sister'
 GM_PROMPT = GM_STYLES.get(GM_STYLE, GM_STYLES['host'])
 class OutOfQuota(Exception):
     pass
