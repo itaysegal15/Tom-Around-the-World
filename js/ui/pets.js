@@ -32,6 +32,11 @@
     nextDelay() { const [a, b] = CFG().petEncounterEvery || [30, 90]; return rand(a, b); },
 
     // counts only active gameplay seconds: a run is on screen, nothing paused or covering it
+    // may a new surprise (pet, guest, egg) appear now? only one at a time, never while the narrator talks
+    canSpawn() {
+      if (!this.isActive() || KQ.Voice.busy()) return false;
+      return !document.querySelector('#pets .guest, #pets .pet, #pets .peek-win, #chars .char, .ufo, .shooting, .mystery-moon, .peek-alien, .moon-show');
+    },
     isActive() {
       if (!game || document.hidden) return false;
       if (game.mode === 'free') return !$('free').hidden && !document.querySelector('#menu.on, #crew.on, #settings.on, #confirm.on, #reveal.on, #solar.on');
@@ -44,7 +49,7 @@
       lastTick = now;
       if (!this.isActive() || current) return;
       activeSec += dt;
-      if (activeSec < nextAt) return;
+      if (activeSec < nextAt || !this.canSpawn()) return;
       if (document.querySelector('#chars .char')) return; // never overlap another surprise
       activeSec = 0; nextAt = this.nextDelay();
       this.encounter();
@@ -234,7 +239,7 @@
     },
 
     // reaction depends on the pose: sleeping pets wake up, peeking pets pop out, walking pets jump
-    react(el, img, pet, pose, x, y) {
+    react(el, img, pet, pose, x, y, silent) {
       const A = KQ.Audio, mirrored = img.style.transform.includes('-1');
       const flip = mirrored ? ' scaleX(-1)' : '';
       const body = el.querySelector('.pet-body');
@@ -255,7 +260,7 @@
         if (pet.kind === 'cat') setTimeout(() => A.play('purr'), 600);
       }
       KQ.FX.love(x, y - 20, pet.particle || 'heart', 14);
-      setTimeout(() => KQ.Voice.say(pet.name + '!'), 250);
+      if (!silent) setTimeout(() => KQ.Voice.say(pet.name + '!'), 250);
     },
 
     // first tap: the pet joins the crew and gives its secret moon; all three -> golden moon

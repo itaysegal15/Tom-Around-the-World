@@ -61,7 +61,7 @@
         <div class="fc-chars">${list.map((c) => {
           const ok = this.unlocked(c), moon = c.moon && CFG().secretMoons.find((m) => m.id === c.moon);
           return `<button class="fc-char ${ok ? '' : 'locked'}" data-id="${c.id}"><div class="fc-look">${this.look(c, 'stand')}</div>
-            ${ok ? `<div class="fc-name">${esc(c.name)}</div>${moon ? `<div class="fc-moon">${A.moon(moon)}</div>` : ''}` : `<div class="fc-lock">🔒</div><div class="fc-name">???</div>`}</button>`;
+            ${ok ? `<div class="fc-name">${esc(c.name)}</div>` : `<div class="fc-lock">🔒</div><div class="fc-name">???</div>`}</button>`;
         }).join('')}</div>
         <p class="fc-tip">תפוס עוד דמויות במסע כדי לפתוח אותן!</p>`;
       $('fc-back').onclick = () => this.close();
@@ -82,16 +82,19 @@
       this.stop();
       const A = KQ.Art, lives = CFG().lives;
       el.innerHTML = `<div class="fc-sky"><div class="starfield"></div></div>
-        <div class="fc-hud"><button class="back-btn" id="fc-quit" aria-label="יציאה">${A.ICON.back}</button>
+        <div class="fc-hud"><button class="back-btn" id="fc-quit" aria-label="יציאה">${A.ICON.back}</button><button class="hud-btn" id="fc-pause" aria-label="הפסקה">${A.ICON.pause}</button>
           <div class="pill" id="fc-hearts"></div><div class="pill"><span class="ico">${A.ICON.star}</span><b id="fc-score">0</b></div>${KQ.Coins.pill()}</div>
         <div class="fc-ask" id="fc-ask"></div>
         <div class="fc-field" id="fc-field"><div class="fc-lanes"><i></i><i></i><i></i></div>
+          <div class="fc-stop" id="fc-stop"></div>
           <div class="fc-player" id="fc-player"><div class="fc-look">${this.look(c, 'stand')}</div></div></div>
         <div class="fc-msg" id="fc-msg"></div>`;
       run = { c, score: 0, hearts: lives, used: new Set(), y: 0.5, moving: 0, raf: 0, dead: false };
       $('fc-quit').onclick = () => { this.stop(); this.open(); };
+      $('fc-pause').onclick = () => this.pause();
       this.hearts();
       $('fc-player').style.top = '50%';
+      requestAnimationFrame(() => { const f = $('fc-field').getBoundingClientRect(); $('fc-stop').style.left = ($('fc-player').getBoundingClientRect().right + 12 - f.left) + 'px'; });
       KQ.Audio.music('game');
       this.walkLoop();
       setTimeout(() => this.round(), 600);
@@ -127,10 +130,10 @@
       const opts = eng.pickOptions(target, r.score).slice().sort(() => Math.random() - 0.5);
       r.target = target; r.opts = opts;
       const field = $('fc-field');
-      field.querySelectorAll('.fc-flag').forEach((f) => f.remove());
+      field.querySelectorAll('.fcg-flag').forEach((f) => f.remove());
       const flags = opts.map((code, i) => {
         const d = document.createElement('div');
-        d.className = 'fc-flag'; d.dataset.c = code;
+        d.className = 'fcg-flag'; d.dataset.c = code;
         d.innerHTML = `<img src="flags/${code}.svg" alt="" draggable="false">`;
         d.style.top = ((i * 2 + 1) / 6) * 100 + '%';
         field.appendChild(d);
@@ -145,16 +148,21 @@
       await KQ.Voice.say({ text: target.he + '!' });
       const spent = performance.now() - t0;
       if (spent < 700) await sleep(700 - spent);
+      while (r.paused && !r.dead) await sleep(200);
       if (r.dead || run !== r) return;
       this.fly(flags);
     },
     fly(flags) {
       const r = run, field = $('fc-field'), p = $('fc-player');
-      const fr = field.getBoundingClientRect(), pr = p.getBoundingClientRect();
-      const x0 = 0, x1 = -(fr.right - (pr.left + pr.width * 0.75)) + flags[0].getBoundingClientRect().width * 0.3; // distance to the player
-      const t0 = performance.now();
+      // the flags stop at the line in front of the player, so they never cover him
+      const stop = p.getBoundingClientRect().right + 18;
+      $('fc-stop').style.left = (stop - field.getBoundingClientRect().left - 6) + 'px';
+      const x0 = 0, x1 = stop - flags[0].getBoundingClientRect().left;
+      let t0 = performance.now(), last = t0;
       const step = (now) => {
         if (r.dead || run !== r) return;
+        if (r.paused) { t0 += now - last; last = now; r.raf = requestAnimationFrame(step); return; }
+        last = now;
         const t = Math.min(1, (now - t0) / TRAVEL), k = t * t * t;   // slow start, faster and faster
         flags.forEach((d) => (d.style.transform = `translate(${x0 + (x1 - x0) * k}px, -50%)`));
         if (t < 1) r.raf = requestAnimationFrame(step);
@@ -198,6 +206,15 @@
       p.classList.add('cheer');
       if (r.c.id !== 'tom') { const img = p.querySelector('img'); let i = 0; const fr = r.c.g.cheer; const iv = setInterval(() => { img.src = P(fr[i++ % fr.length]); }, 200); setTimeout(() => clearInterval(iv), 1400); }
       setTimeout(() => { if (run === r) { r.cheer = false; p.classList.remove('cheer'); } }, 1500);
+    },
+    pause() {
+      const r = run; if (!r || r.paused) return;
+      r.paused = true; KQ.Audio.play('click'); KQ.Voice.stop();
+      const box = document.createElement('div'); box.className = 'fc-over fc-paused';
+      box.innerHTML = `<div class="modal-card"><h2>הפסקה</h2><div class="modal-actions"><button class="btn" id="fc-resume">${KQ.Art.ICON.play}<span>להמשיך</span></button><button class="btn small purple" id="fc-out">${KQ.Art.ICON.home}<span>יציאה</span></button></div></div>`;
+      el.appendChild(box);
+      $('fc-resume').onclick = () => { KQ.Audio.play('click'); box.remove(); r.paused = false; };
+      $('fc-out').onclick = () => { box.remove(); this.close(); };
     },
     msg(text, kind) { const m = $('fc-msg'); m.textContent = text; m.className = 'fc-msg ' + kind; void m.offsetWidth; m.classList.add('show'); },
     over() {

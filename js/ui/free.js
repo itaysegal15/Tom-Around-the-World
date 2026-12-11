@@ -251,7 +251,7 @@
       const codes = KQ.Crew.discovered(game).map((c) => c.c);
       const conts = new Set(codes.map((c) => game.byCode[c] && game.byCode[c].r).filter(Boolean));
       const I = KQ.Art.ICON;
-      const p = this.openPanel(`<div class="pp-head"><span class="ico">${I.passport}</span><h3>הדרכון של ${esc(window.KOBI_CONFIG.player.nickname)}</h3><span class="pp-count"><b>${codes.length}</b> מדינות</span></div>
+      const p = this.openPanel(`<div class="pp-head"><span class="ico">${I.passport}</span><h3>הדרכון של ${esc(window.KOBI_CONFIG.player.nickname)}</h3><span class="pp-count"><b>${codes.length}</b> מדינות מתוך ${game.countries.length}</span></div>
         <div class="pp-grid">${codes.length ? codes.map((c, i) => `<button class="stamp" data-c="${c}" style="--r:${((i * 37) % 17) - 8}deg"><img src="flags/${c}.svg" alt=""><span>${esc(game.byCode[c].he)}</span></button>`).join('') : `<div class="pp-empty">${I.globe}</div>`}</div>`);
       p.querySelectorAll('.stamp').forEach((b) => b.onclick = () => { KQ.Audio.play('click'); this.select(b.dataset.c, { force: true }); });
     },

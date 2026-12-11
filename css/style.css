@@ -882,7 +882,7 @@ img.g-img.pixel, .fc-player img.pixel { image-rendering: pixelated; }
 .fc-hud { position: relative; z-index: 3; display: flex; align-items: center; gap: 8px; }
 .fc-hud .pill { height: 40px; }
 .fc-hud .coin-pill { margin-inline-start: auto; height: 40px; padding: 0 12px 0 6px; border-radius: 999px; background: rgba(8,14,58,.72); border: 2px solid rgba(255,210,63,.5); }
-.fc-ask { position: absolute; left: 0; right: 0; top: calc(var(--sat) + 12px); text-align: center; z-index: 2; pointer-events: none; font: 400 clamp(18px, 6.5dvh, 30px) var(--display); color: #fff; -webkit-text-stroke: 1px #1b2466; paint-order: stroke fill; text-shadow: 0 3px 0 #1b2466; }
+.fc-ask { position: absolute; left: 0; right: 0; top: calc(var(--sat) + 58px); text-align: center; z-index: 2; pointer-events: none; font: 400 clamp(18px, 6.5dvh, 30px) var(--display); color: #fff; -webkit-text-stroke: 1px #1b2466; paint-order: stroke fill; text-shadow: 0 3px 0 #1b2466; }
 .fc-ask b { color: var(--gold); font-weight: 400; }
 .fc-ask.in { animation: msgPop .5s ease-out; }
 .fc-field { position: relative; z-index: 2; flex: 1; margin-top: 6px; }
@@ -893,12 +893,12 @@ img.g-img.pixel, .fc-player img.pixel { image-rendering: pixelated; }
 .fc-player .fc-look { height: 100%; display: flex; align-items: flex-end; }
 .fc-player .fc-look img.g-img, .fc-player .tom-char { height: 100%; width: auto; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
 .fc-player.cheer { animation: guestCheer .35s ease-in-out 4 alternate; }
-.fc-flag { position: absolute; right: 2%; width: clamp(70px, 24dvh, 120px); transform: translate(0, -50%); }
-.fc-flag img { width: 100%; display: block; border-radius: 8px; border: 4px solid #fff; box-shadow: 0 6px 14px rgba(0,0,0,.5); background: #fff; }
-.fc-flag.caught img { border-color: #39d98a; box-shadow: 0 0 0 4px #39d98a, 0 0 30px #39d98a; }
-.fc-flag.wrong img { border-color: #ff5f6b; opacity: .8; }
-.fc-flag.right img { border-color: #39d98a; box-shadow: 0 0 0 4px #39d98a, 0 0 24px #39d98a; }
-.fc-flag.gone { opacity: 0; transition: opacity .4s; }
+.fcg-flag { position: absolute; right: 2%; width: clamp(70px, 24dvh, 120px); transform: translate(0, -50%); }
+.fcg-flag img { width: 100%; display: block; border-radius: 8px; border: 4px solid #fff; box-shadow: 0 6px 14px rgba(0,0,0,.5); background: #fff; }
+.fcg-flag.caught img { border-color: #39d98a; box-shadow: 0 0 0 4px #39d98a, 0 0 30px #39d98a; }
+.fcg-flag.wrong img { border-color: #ff5f6b; opacity: .8; }
+.fcg-flag.right img { border-color: #39d98a; box-shadow: 0 0 0 4px #39d98a, 0 0 24px #39d98a; }
+.fcg-flag.gone { opacity: 0; transition: opacity .4s; }
 .fc-msg { position: absolute; left: 50%; top: 42%; translate: -50% -50%; z-index: 4; pointer-events: none; opacity: 0; white-space: nowrap; font: 400 clamp(24px, 9dvh, 46px)/1.1 var(--display); color: #fff; -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 0 4px 0 var(--ink); }
 .fc-msg.show { animation: msgPop 1.8s ease-out forwards; }
 .fc-msg.bad { color: #ffd0d6; }
@@ -927,3 +927,33 @@ img.g-img.pixel, .fc-player img.pixel { image-rendering: pixelated; }
 @keyframes paper { 0% { transform: translateY(-14px); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(8px); opacity: 0; } }
 .guest.extra .strum { transform-box: fill-box; transform-origin: 0 0; animation: strum .18s ease-in-out infinite alternate; }
 @keyframes strum { to { transform: rotate(18deg); } }
+.ship-flyer { position: absolute; z-index: 30; pointer-events: none; transform: translate(-50%,-50%); }
+.ship-flyer .ship-svg { width: 100%; height: auto; display: block; }
+.ship-flyer .carried-flag { position: absolute; left: 50%; top: 78%; width: 70%; transform: translate(-50%, 0); border-radius: 4px; border: 3px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,.45); }
+.crew .room-stickers { pointer-events: none; z-index: 3; inset: 12% 0 22% 0; }
+.crew .wall-sticker { pointer-events: auto; }
+.crew .wall-sticker.lift { scale: 1.3; z-index: 9; filter: drop-shadow(0 10px 10px rgba(0,0,0,.55)); rotate: 0deg; }
+.crew .statues-row .statue-btn { width: calc((100% / 12) - 2px); margin-left: calc((100% / 12 - 2px) / -2); }
+.crew .shelf-moons .shelf-moon { width: calc(100% / 10 - 2px); margin-left: calc((100% / 10 - 2px) / -2); }
+.shop-grid.k-wonders { display: flex; flex-wrap: wrap; justify-content: center; }
+.shop-grid.k-wonders .shop-item { width: calc(25% - 10px); }
+.fc-char .fc-look .tom-char { height: 100%; width: auto; max-width: none; }
+.fc-stop { position: absolute; top: 0; bottom: 0; left: calc(3% + clamp(70px, 22dvh, 110px)); width: 4px; border-radius: 4px; background: linear-gradient(transparent, rgba(255,210,63,.55), transparent); box-shadow: 0 0 12px rgba(255,210,63,.6); pointer-events: none; }
+.fc-hud .hud-btn { width: 40px; height: 40px; }
+#menu .logo.one-line .l1 { font-size: clamp(24px, 9.5dvh, 50px); white-space: nowrap; }
+#menu .modes { gap: clamp(6px, 2dvh, 12px); }
+#menu .modes .mode-btn { height: clamp(42px, 14dvh, 74px); font-size: clamp(18px, 6.2dvh, 30px); }
+.stat b { white-space: nowrap; }
+.stat b small { font-size: .55em; color: #bfe9ff; }
+.stat.wide { grid-column: span 2; }
+
+/* info card: read-aloud button at the bottom left, the flag beside the name */
+.fcard .fc-speak { position: absolute; top: auto; right: auto; bottom: 10px; left: 10px; }
+.fcard .fc-head { padding: 2px 6px 2px 48px; }
+.fcard .fc-row:last-of-type { padding-inline-end: 56px; }
+.item-card .it-photo { margin: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.item-card .it-photo img { max-width: 100%; max-height: calc(100% - 14px); border-radius: 12px; border: 3px solid #fff; box-shadow: 0 6px 16px rgba(0,0,0,.45); object-fit: cover; }
+.item-card .it-photo figcaption { font-size: 10px; color: #9fb0e8; }
+.item-card .it-photo .it-draw { display: none; width: 100%; height: 100%; }
+.item-card .it-photo.missing img, .item-card .it-photo.missing figcaption { display: none; }
+.item-card .it-photo.missing .it-draw { display: block; }

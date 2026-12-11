@@ -4,7 +4,10 @@ const R = (p) => require(require('path').join(__dirname, '..', p));
 R('config.js'); R('js/data/world.js'); R('js/data/meta.js'); R('js/data/landmarks.js'); R('js/data/planets.js'); R('js/data/shop.js');
 R('js/ui/free.js');
 const C = KOBI_CONFIG, out = new Map();
-const add = (text, say, style) => { if (text && !out.has(text)) out.set(text, [text, say || text, style || 'cheer']); };
+// words the voice should say a special way (config.sayWords), e.g. פרו -> פֶּרוּ
+const SAYW = Object.entries(C.sayWords || {});
+const fix = (t) => SAYW.reduce((s, [w, n]) => s.replace(new RegExp('(^|[^\\u05d0-\\u05ea])' + w + '(?=$|[^\\u05d0-\\u05ea])', 'g'), '$1' + n), t);
+const add = (text, say, style) => { if (text && !out.has(text)) out.set(text, [text, fix(say || text), style || 'cheer']); };
 Object.values(C.voice.lines).forEach((l) => add(l.text, l.say));
 C.messages.success.concat(C.messages.failure).forEach((m) => { if (!m.audio) add(m.text, m.say); });
 const countries = KQ.COUNTRIES.filter((c) => !c.x || (C.extraCountries || []).includes(c.c));

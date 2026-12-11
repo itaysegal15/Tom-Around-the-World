@@ -31,9 +31,13 @@
   }
 
   // speak one item: { text, audio }. Returns a promise resolved when finished (or timed out).
+  let talking = 0; // how many lines are being said right now
   function speakOne(item, myToken) {
-    return new Promise((resolve) => {
-      if (!enabled || myToken !== token) return resolve();
+    return new Promise((res) => {
+      if (!enabled || myToken !== token) return res();
+      talking++;
+      let over = false;
+      const resolve = () => { if (!over) { over = true; talking = Math.max(0, talking - 1); } res(); };
       const done = () => { clearTimeout(guard); resolve(); };
       const est = 900 + (item.text || '').length * 110;
       let guard = setTimeout(resolve, est + 3000);
@@ -74,6 +78,8 @@
   }
 
   const Voice = {
+    // is the narrator talking right now? (no new surprises pop up while she talks)
+    busy() { return talking > 0 || !!(synth && synth.speaking); },
     setEnabled(on) { enabled = on; if (!on) stop(); },
     // false only when speech is missing or has actually failed several times
     hasHebrew() { return !!synth && failures < 3; },

@@ -106,19 +106,19 @@ window.KOBI_CONFIG = {
 
   // ---- Run rules -----------------------------------------------------------
   lives: 3,
-  milestoneEvery: 15,
+  milestoneEvery: 10,
 
   // ---- Planet milestones + their Power Moons ------------------------------
   // planet: one of mercury venus mars jupiter saturn uranus neptune pluto
   milestones: [
-    { score: 15,  planet: 'mercury', name: 'כוכב חמה', moon: { id: 'm-mercury', name: 'ירח השמש הבוערת', color: '#ff9a3c', picture: { planet: 'mercury' }, emblem: 'flame' } },
-    { score: 30,  planet: 'venus',   name: 'נוגה',     moon: { id: 'm-venus',   name: 'ירח הענן הזהוב', color: '#ffd84d', picture: { planet: 'venus' }, emblem: 'star' } },
-    { score: 45,  planet: 'mars',    name: 'מאדים',    moon: { id: 'm-mars',    name: 'ירח הסלע האדום', color: '#ff4d4d', picture: { planet: 'mars' }, emblem: 'bolt' } },
-    { score: 60,  planet: 'jupiter', name: 'צדק',      moon: { id: 'm-jupiter', name: 'ירח הסופה הגדולה', color: '#ff8c6b', picture: { planet: 'jupiter' }, emblem: 'swirl' } },
-    { score: 75, planet: 'saturn',  name: 'שבתאי',    moon: { id: 'm-saturn',  name: 'ירח הטבעות של שבתאי', color: '#ffe29a', picture: { planet: 'saturn', rings: true }, emblem: 'rings' }, special: true },
-    { score: 90, planet: 'uranus',  name: 'אורנוס',   moon: { id: 'm-uranus',  name: 'ירח הקרח', color: '#6ff3ff', picture: { planet: 'uranus' }, emblem: 'diamond' } },
-    { score: 105, planet: 'neptune', name: 'נפטון',    moon: { id: 'm-neptune', name: 'ירח הגל הכחול', color: '#4f7dff', picture: { planet: 'neptune' }, emblem: 'drop' } },
-    { score: 120, planet: 'pluto',   name: 'פלוטו',    moon: { id: 'm-pluto',   name: 'ירח הלב הסודי', color: '#ff8fc8', picture: { planet: 'pluto' }, emblem: 'heart' }, secret: true },
+    { score: 10,  planet: 'mercury', name: 'כוכב חמה', moon: { id: 'm-mercury', name: 'ירח השמש הבוערת', color: '#ff9a3c', picture: { planet: 'mercury' }, emblem: 'flame' } },
+    { score: 20,  planet: 'venus',   name: 'נוגה',     moon: { id: 'm-venus',   name: 'ירח הענן הזהוב', color: '#ffd84d', picture: { planet: 'venus' }, emblem: 'star' } },
+    { score: 30,  planet: 'mars',    name: 'מאדים',    moon: { id: 'm-mars',    name: 'ירח הסלע האדום', color: '#ff4d4d', picture: { planet: 'mars' }, emblem: 'bolt' } },
+    { score: 40,  planet: 'jupiter', name: 'צדק',      moon: { id: 'm-jupiter', name: 'ירח הסופה הגדולה', color: '#ff8c6b', picture: { planet: 'jupiter' }, emblem: 'swirl' } },
+    { score: 50, planet: 'saturn',  name: 'שבתאי',    moon: { id: 'm-saturn',  name: 'ירח הטבעות של שבתאי', color: '#ffe29a', picture: { planet: 'saturn', rings: true }, emblem: 'rings' }, special: true },
+    { score: 60, planet: 'uranus',  name: 'אורנוס',   moon: { id: 'm-uranus',  name: 'ירח הקרח', color: '#6ff3ff', picture: { planet: 'uranus' }, emblem: 'diamond' } },
+    { score: 70, planet: 'neptune', name: 'נפטון',    moon: { id: 'm-neptune', name: 'ירח הגל הכחול', color: '#4f7dff', picture: { planet: 'neptune' }, emblem: 'drop' } },
+    { score: 80, planet: 'pluto',   name: 'פלוטו',    moon: { id: 'm-pluto',   name: 'ירח הלב הסודי', color: '#ff8fc8', picture: { planet: 'pluto' }, emblem: 'heart' }, secret: true },
   ],
 
   // picture: what is drawn inside the moon — { planet }, { flag: 'il' }, { map: 'africa'|'world'|'europe'|... }, { art: 'trophy'|'hearts'|'bolt'|'cat'|'magnifier' }
@@ -190,4 +190,6 @@ window.KOBI_CONFIG = {
   extraCountries: [],
   // Override any Hebrew country name: { gb: 'אנגליה' }
   nameOverrides: {},
+  // how the voice should say a word (niqqud), wherever it appears in a sentence
+  sayWords: { 'פרו': 'פֶּרוּ' },
 };

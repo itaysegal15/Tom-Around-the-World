@@ -68,7 +68,7 @@
         <div class="shop-tabs">${TABS.map((t) => `<button class="shop-tab ${t.id === tab ? 'on' : ''}" data-t="${t.id}"><span class="ico">${t.ico()}</span><span>${t.name}</span></button>`).join('')}</div>
         <div class="panel-body shop-body">${this.sections(tab).map((sec) => `
           ${sec.title ? `<h3 class="shop-sec">${sec.title}</h3>` : ''}${sec.note ? `<p class="shop-note">${sec.note}</p>` : ''}
-          <div class="shop-grid">${this.items(sec.kind).map((it) => this.tile(it)).join('')}</div>`).join('')}
+          <div class="shop-grid k-${sec.kind}">${this.items(sec.kind).map((it) => this.tile(it)).join('')}</div>`).join('')}
         </div>`;
       $('sh-back').onclick = () => this.close();
       el.querySelectorAll('.shop-tab').forEach((b) => b.onclick = () => { KQ.Audio.play('pop'); tab = b.dataset.t; this.render(); });
@@ -94,7 +94,9 @@
       else action = `<button class="btn green buy" id="it-buy">${KQ.ShopArt.coin()}<span>לקנות ב־${it.price}</span></button>`;
       el.innerHTML = `<div class="modal-card item-card k-${it.kind}">
           <button class="fc-close" id="it-close" aria-label="סגירה">${A.ICON.close}</button>
-          <div class="it-art">${it.art()}</div>
+          <div class="it-art">${(it.kind === 'statues' || it.kind === 'wonders')
+            ? `<figure class="it-photo"><img src="assets/photos/${it.art}.jpg" alt="${esc(it.name)}" onerror="this.parentNode.classList.add('missing')"><figcaption>תמונה: ויקיפדיה</figcaption><div class="it-draw">${it.art()}</div></figure>`
+            : it.art()}</div>
           <div class="it-info">
             <h2>${esc(it.name)}</h2>
             ${c ? `<div class="it-country"><img src="flags/${c.c}.svg" alt=""><span>נמצא ב${esc(c.he)}</span></div>` : ''}

@@ -42,7 +42,7 @@
       const el = $('menu');
       el.innerHTML = `${stars(90)}
         <div class="menu-side">
-          <div class="logo"><div class="l1">${esc(cfg.title.main)}</div><div class="l2">${esc(cfg.title.sub)}</div></div>
+          <div class="logo one-line"><div class="l1">${esc(cfg.title.main)} ${esc(cfg.title.sub)}</div></div>
           <div class="modes">
             <button class="mode-btn adventure" id="m-play"><span class="mb-ico">${A().ICON.rocket}</span><span class="mb-txt">מסביב לעולם</span></button>
             <button class="mode-btn travel" id="m-free"><span class="mb-ico">${A().ICON.globe}</span><span class="mb-txt">טיול חופשי</span></button>
@@ -136,8 +136,8 @@
             <div class="stat">${A().ICON.trophy}<div><b>${d.best}</b><span>השיא שלי</span></div></div>
             <div class="stat">${A().ICON.star}<div><b>${d.bestStreak}</b><span>הרצף הכי ארוך</span></div></div>
             <div class="stat">${A().moon({ color: '#ffd23f', emblem: 'star' })}<div><b><bdi dir="ltr">${moons} / ${planets.length + secrets.length}</bdi></b><span>ירחים</span></div></div>
-            <div class="stat"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#2f8df0"/><path d="M10 18c6-2 8 4 14 2s6-8 12-6M8 30c8 0 10 6 18 4s8-6 14-4" stroke="#7ed957" stroke-width="6" fill="none" stroke-linecap="round"/></svg>
-              <div style="flex:1"><b><bdi dir="ltr">${found} / ${list.length}</bdi></b><span>מדינות שגיליתי</span><div class="meter"><i style="width:${((found / list.length) * 100).toFixed(1)}%"></i></div></div></div>
+            <div class="stat wide"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#2f8df0"/><path d="M10 18c6-2 8 4 14 2s6-8 12-6M8 30c8 0 10 6 18 4s8-6 14-4" stroke="#7ed957" stroke-width="6" fill="none" stroke-linecap="round"/></svg>
+              <div style="flex:1"><b>${found} <small>מתוך ${list.length}</small></b><span>מדינות שגיליתי</span><div class="meter"><i style="width:${((found / list.length) * 100).toFixed(1)}%"></i></div></div></div>
             <div class="stat">${A().ICON.heart}<div><b>${d.totalCorrect}</b><span>דגלים נכונים בסך הכול</span></div></div>
             <div class="stat">${A().ship()}<div><b>${d.games}</b><span>מסעות</span></div></div>
           </div>

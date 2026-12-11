@@ -2,6 +2,15 @@
    the flat atlas, the moon pictures and the menu globe. */
 (function () {
   const PALETTE = ['#7ed957', '#ffd166', '#ff9f68', '#6ee7c8', '#b99bff', '#ff8fab', '#8fd3ff', '#c7f464', '#ffb3d9', '#f9e07f'];
+  // the game has no separate "Palestine": that area is drawn as part of Israel
+  KQ.COUNTRIES = KQ.COUNTRIES.filter((c) => c.c !== 'ps').map((c) => (c.nb && c.nb.includes('ps') ? Object.assign({}, c, { nb: c.nb.filter((n) => n !== 'ps') }) : c));
+  (function mergeIntoIsrael() {
+    const g = KQ.GEO.objects.countries.geometries, il = g.find((x) => x.properties && x.properties.c === 'il'), ps = g.filter((x) => x.properties && x.properties.c === 'ps');
+    if (!il || !ps.length) return;
+    const merged = topojson.mergeArcs(KQ.GEO, [il, ...ps]);
+    Object.assign(il, merged, { properties: il.properties });
+    ps.forEach((x) => g.splice(g.indexOf(x), 1));
+  })();
   const features = topojson.feature(KQ.GEO, KQ.GEO.objects.countries).features;
   const byCode = {}, colors = {}, mains = {};
   const order = KQ.COUNTRIES.map((c) => c.c);

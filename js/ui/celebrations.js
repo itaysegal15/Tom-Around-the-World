@@ -90,6 +90,7 @@
     init(l, catchHandler) { layer = l; onCatch = catchHandler; },
     // called after each correct answer; returns true if something appeared
     maybe(answerIndex) {
+      if (!KQ.Pets.canSpawn()) return;
       const cfg = C().celebrations;
       if (answerIndex < 2 || answerIndex - lastAt < cfg.minGap) return false;
       if (Math.random() > cfg.chance) return false;

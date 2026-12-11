@@ -95,7 +95,7 @@
       const now = performance.now(), dt = Math.min(2, (now - last) / 1000); last = now;
       if (current || !KQ.Pets.isActive()) return;
       timer += dt;
-      if (timer < next) return;
+      if (timer < next || !KQ.Pets.canSpawn()) return;
       timer = 0; next = rand(25, 55);
       this.random();
     },

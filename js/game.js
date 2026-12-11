@@ -239,11 +239,8 @@
     this.refreshHud();
     const sn = $('score'); sn.classList.remove('bump'); void sn.offsetWidth; sn.classList.add('bump');
     this.map.showLabel(t.he);
-    this.successFx(el, t);
     const m = rand(cfg.messages.success);
-    this.showMsg(m.text, 'good');
-    const recs = cfg.voice.countryRecordings || {};
-    KQ.Voice.sequence([{ text: t.he + '!', audio: recs[t.c] || null }, m], null, { pause: 120 });
+    const fx = this.successFx(el, t, m);   // flips while the country is said, then the ship carries the flag home
 
     // ----- secrets & records (conditions for config.secretMoons)
     const secrets = [];
@@ -259,7 +256,7 @@
     if (!r.recordShown && r.prevBest >= 5 && r.score > r.prevBest) { r.recordShown = true; record = true; secrets.push('s-record'); }
     if (r.streak > 0 && r.streak % 10 === 0 && !isMilestone) setTimeout(() => { this.banner(`רצף ${r.streak}!`); KQ.Audio.play('sparkle'); }, 700);
 
-    await sleep(1700);
+    await fx;
     if (this.run !== r) return;
     if (record) {
       this.banner('שיא חדש!'); KQ.Audio.play('record'); KQ.Voice.line('newRecord');
@@ -283,49 +280,83 @@
     else if (this.run === r) r.resumeNext = true;
   };
 
-  /* Celebration on every correct answer: the flag flies from the card onto the country and paints it,
-     shockwave rings pop, the ship does a happy loop and stars zoom into the score. */
-  G.successFx = function (cardEl, c) {
-    const map = this.map, FX = KQ.FX;
-    KQ.Audio.play('yay');
-    const img = cardEl.querySelector('.flag img'), from = img.getBoundingClientRect();
+  /* Celebration on every correct answer:
+     1. while the narrator says the country, the ship does flips with confetti;
+     2. while she says the praise, the ship flies to the flag on the answer card, picks it up,
+        carries it to the country and drops it there – the country is painted with its flag,
+        shockwave rings pop and stars zoom into the score.
+     Resolves when both lines were said and the flag is home. */
+  G.successFx = async function (cardEl, c, m) {
+    const map = this.map, FX = KQ.FX, A = KQ.Audio, r = this.run;
+    const recs = CFG().voice.countryRecordings || {};
+    A.play('yay');
+    const real = map.ship, rr = real.getBoundingClientRect();
+    const [sx, sy] = [rr.left + rr.width / 2, rr.top + rr.height / 2];
+    const fl = document.createElement('div');
+    fl.className = 'ship-flyer'; fl.innerHTML = KQ.Art.ship();
+    Object.assign(fl.style, { left: sx + 'px', top: sy + 'px', width: rr.width + 'px' });
+    $('app').appendChild(fl);
+    real.style.visibility = 'hidden';
+    const done = () => { fl.remove(); real.style.visibility = ''; };
+    // 1) flips + confetti while saying the country
+    const say1 = KQ.Voice.say({ text: c.he + '!', audio: recs[c.c] || null });
+    const flips = fl.animate([
+      { transform: 'translate(-50%,-50%) rotate(0) scale(1)' },
+      { transform: 'translate(-50%,-110%) rotate(-360deg) scale(1.35)', offset: 0.45 },
+      { transform: 'translate(-50%,-70%) rotate(-540deg) scale(1.2)', offset: 0.7 },
+      { transform: 'translate(-50%,-50%) rotate(-720deg) scale(1)' },
+    ], { duration: 1400, easing: 'ease-in-out' });
+    const conf = setInterval(() => { const b = fl.getBoundingClientRect(); FX.confetti(b.left + b.width / 2, b.top + b.height / 2, 14); }, 260);
+    A.play('whoosh');
+    await Promise.all([say1, flips.finished.catch(() => {})]);
+    clearInterval(conf);
+    if (this.run !== r) return done();
+    // 2) the praise, while the ship fetches the flag and brings it to the country
+    const say2 = KQ.Voice.say(m);
+    const img = cardEl.querySelector('.flag img'), fr = img.getBoundingClientRect();
+    const fx = fr.left + fr.width / 2, fy = fr.top - rr.height * 0.25;
+    const fly = (x0, y0, x1, y1, ms, lift) => fl.animate([
+      { left: x0 + 'px', top: y0 + 'px' },
+      { left: (x0 + x1) / 2 + 'px', top: Math.min(y0, y1) - lift + 'px', offset: 0.5 },
+      { left: x1 + 'px', top: y1 + 'px' }], { duration: ms, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => {});
+    fl.style.transform = 'translate(-50%,-50%)';
+    await fly(sx, sy, fx, fy, 600, 40);
+    if (this.run !== r) return done();
+    const flag = document.createElement('img');
+    flag.src = img.src; flag.className = 'carried-flag'; fl.appendChild(flag);
+    img.style.visibility = 'hidden'; A.play('pop');
     const [tx, ty] = map.countryScreen(c);
-    const fly = img.cloneNode(); fly.className = 'flying-flag';
-    Object.assign(fly.style, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px' });
-    $('app').appendChild(fly);
-    const dx = tx - (from.left + from.width / 2), dy = ty - (from.top + from.height / 2);
-    fly.animate([
-      { transform: 'translate(0,0) scale(1) rotate(0)', opacity: 1 },
-      { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 70}px) scale(1.25) rotate(-12deg)`, opacity: 1, offset: 0.45 },
-      { transform: `translate(${dx}px, ${dy}px) scale(.15) rotate(20deg)`, opacity: 0.2 },
-    ], { duration: 650, easing: 'cubic-bezier(.5,0,.6,1)' }).onfinish = () => {
-      fly.remove();
-      map.paintFlag(c);
-      map.solved();
-      const [x, y] = map.countryScreen(c);
-      for (let i = 0; i < 3; i++) {
-        const ring = document.createElement('div'); ring.className = 'shock';
-        ring.style.left = x + 'px'; ring.style.top = y + 'px'; ring.style.animationDelay = i * 0.12 + 's';
-        $('overlay').appendChild(ring); setTimeout(() => ring.remove(), 1200);
-      }
-      FX.burst(x, y, '#ffd23f', 26); FX.burst(x, y, '#ffffff', 14);
-      KQ.Audio.play('pop');
-      // stars zoom from the country into the score counter
-      const sr = $('score').getBoundingClientRect();
-      for (let i = 0; i < 5; i++) {
-        const st = document.createElement('div'); st.className = 'star-fly'; st.innerHTML = KQ.Art.ICON.star;
-        st.style.left = x + 'px'; st.style.top = y + 'px';
-        $('app').appendChild(st);
-        const ox = (Math.random() - 0.5) * 120, oy = -40 - Math.random() * 60;
-        st.animate([
-          { transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 },
-          { transform: `translate(calc(-50% + ${ox}px), calc(-50% + ${oy}px)) scale(1.2)`, opacity: 1, offset: 0.35 },
-          { transform: `translate(calc(-50% + ${sr.left + sr.width / 2 - x}px), calc(-50% + ${sr.top + sr.height / 2 - y}px)) scale(.5)`, opacity: 0.6 },
-        ], { duration: 800 + i * 70, easing: 'ease-in', delay: i * 50 }).onfinish = () => st.remove();
-      }
-    };
-    const ship = map.ship.querySelector('.ship-svg');
-    ship.classList.remove('happy'); void ship.offsetWidth; ship.classList.add('happy');
+    await fly(fx, fy, tx, ty - rr.height * 0.45, 850, 70);
+    if (this.run !== r) return done();
+    // drop the flag on the country
+    flag.animate([{ transform: 'translate(-50%,0) scale(1)', opacity: 1 }, { transform: 'translate(-50%,60%) scale(.2)', opacity: 0 }], { duration: 380, fill: 'forwards' });
+    await sleep(320);
+    map.paintFlag(c);
+    map.solved();
+    for (let i = 0; i < 3; i++) {
+      const ring = document.createElement('div'); ring.className = 'shock';
+      ring.style.left = tx + 'px'; ring.style.top = ty + 'px'; ring.style.animationDelay = i * 0.12 + 's';
+      $('overlay').appendChild(ring); setTimeout(() => ring.remove(), 1200);
+    }
+    FX.burst(tx, ty, '#ffd23f', 26); FX.burst(tx, ty, '#ffffff', 14);
+    A.play('pop');
+    const sr = $('score').getBoundingClientRect();
+    for (let i = 0; i < 5; i++) {
+      const st = document.createElement('div'); st.className = 'star-fly'; st.innerHTML = KQ.Art.ICON.star;
+      st.style.left = tx + 'px'; st.style.top = ty + 'px';
+      $('app').appendChild(st);
+      const ox = (Math.random() - 0.5) * 120, oy = -40 - Math.random() * 60;
+      st.animate([
+        { transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${ox}px), calc(-50% + ${oy}px)) scale(1.2)`, opacity: 1, offset: 0.35 },
+        { transform: `translate(calc(-50% + ${sr.left + sr.width / 2 - tx}px), calc(-50% + ${sr.top + sr.height / 2 - ty}px)) scale(.5)`, opacity: 0.6 },
+      ], { duration: 800 + i * 70, easing: 'ease-in', delay: i * 50 }).onfinish = () => st.remove();
+    }
+    // back to where the real ship waits
+    const back = real.getBoundingClientRect();
+    await fly(tx, ty - rr.height * 0.45, back.left + back.width / 2, back.top + back.height / 2, 450, 10);
+    done();
+    await Promise.race([say2, sleep(4000)]);
   };
 
   // Center button: fly back to the current country after free panning / zooming

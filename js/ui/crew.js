@@ -43,7 +43,7 @@
         <aside class="fcard crew-card" id="crew-card" hidden></aside>`;
       this.paint(el, d.wall);
       this.stickers(el, game);
-      this.wheel(el.querySelector('.statues-row'), '.statue-btn', 8, (b) => {
+      this.wheel(el.querySelector('.statues-row'), '.statue-btn', 12, (b) => {
         KQ.Audio.play('pop'); b.classList.remove('wob'); void b.offsetWidth; b.classList.add('wob');
         KQ.Shop.openItem(KQ.Shop.find(b.dataset.id), { from: 'room' });
       });
@@ -71,47 +71,46 @@
       const g = game || KQ.game; g.store.data.baskets = 0; g.store.save(); // the basket count starts over on every visit
     },
 
-    /* A shelf that is a wheel seen from the side (moons, statues): about `front` items face Tom
-       and sliding a finger left or right turns the wheel round and round (it never ends),
-       with a little spin that settles on an item. Tapping an item calls onTap(button). */
-    wheel(host, sel, front, onTap) {
+    /* A shelf like a conveyor belt (moons, statues): `visible` items stand in a row; sliding a
+       finger left or right moves the row round and round (one item leaves at one end, another comes
+       in at the other), settling on whole items. Tapping an item calls onTap(button). */
+    wheel(host, sel, visible, onTap) {
       const items = [...host.querySelectorAll(sel)], n = items.length;
       if (!n) return;
-      const STEP = Math.max(180 / front, 360 / n);      // degrees between items
-      const span = STEP * n;                             // one full turn of the wheel's items
-      let off = n <= front ? -((n - 1) * STEP) / 2 : -90 + STEP / 2, vel = 0, drag = null, raf = 0;
-      const wrap = (d) => ((((d + 180) % 360) + 360) % 360) - 180;
+      const loop = n > visible;
+      let off = 0, vel = 0, drag = null, raf = 0;
+      const slot = () => host.clientWidth / visible;
       const place = () => {
-        const R = host.clientWidth / 2 - 14;
+        const W = host.clientWidth, sl = slot(), total = n * sl;
         items.forEach((b, i) => {
-          let deg = i * STEP + off;
-          if (span >= 360) deg = wrap(deg);
-          const r = (deg * Math.PI) / 180, c = Math.cos(r);
-          b.style.visibility = c > 0.03 ? 'visible' : 'hidden';
-          b.style.transform = `translateX(${R * Math.sin(r)}px) scale(${0.45 + 0.55 * Math.max(0, c)})`;
-          b.style.opacity = Math.max(0, Math.min(1, c * 1.5));
-          b.style.zIndex = Math.round(Math.max(0, c) * 100);
+          let x;
+          if (!loop) x = W / 2 + (i - (n - 1) / 2) * sl;              // a short row: centred, still
+          else { x = (((i * sl + off) % total) + total) % total; if (x > W + sl / 2) x -= total; x += sl / 2; }
+          const edge = Math.min(x, W - x) / sl;                         // fade in / out at the ends
+          const k = loop ? Math.max(0, Math.min(1, edge + 0.15)) : 1;
+          b.style.visibility = k > 0.02 ? 'visible' : 'hidden';
+          b.style.transform = `translateX(${x - W / 2}px) scale(${0.55 + 0.45 * k})`;
+          b.style.opacity = k;
         });
       };
-      const base = off;
       const spin = () => {
-        off += vel; vel *= 0.93;
-        const snap = Math.round((off - base) / STEP) * STEP + base;
-        if (Math.abs(vel) < 0.25) off += (snap - off) * 0.2;
+        off += vel; vel *= 0.92;
+        const sl = slot(), snap = Math.round(off / sl) * sl;
+        if (Math.abs(vel) < 1.5) off += (snap - off) * 0.2;
         place();
-        if (Math.abs(vel) > 0.03 || Math.abs(snap - off) > 0.05) raf = requestAnimationFrame(spin);
+        if (Math.abs(vel) > 0.1 || Math.abs(snap - off) > 0.3) raf = requestAnimationFrame(spin);
+        else { off = snap; place(); }
       };
-      const k = () => 70 / (host.clientWidth / 2);   // degrees per pixel
       const move = (e) => {
         if (!drag) return;
         const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) drag.moved = true;
-        vel = (e.clientX - drag.last) * k(); drag.last = e.clientX;
-        off = drag.off + dx * k(); place();
+        if (loop) { vel = e.clientX - drag.last; off = drag.off + dx; place(); }
+        drag.last = e.clientX;
       };
       const up = (e) => {
         removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
         if (!drag) return; const d = drag; drag = null;
-        if (d.moved) { KQ.Audio.play('whoosh'); raf = requestAnimationFrame(spin); return; }
+        if (d.moved) { if (loop) { KQ.Audio.play('whoosh'); raf = requestAnimationFrame(spin); } return; }
         const b = document.elementsFromPoint(e.clientX, e.clientY).map((x) => x.closest && x.closest(sel)).find((x) => x && host.contains(x));
         if (b) onTap(b);
       };
@@ -144,26 +143,27 @@
         s.style.setProperty('--r', (((code.charCodeAt(0) * 7 + code.charCodeAt(1) * 3) % 21) - 10) + 'deg');
         host.appendChild(s);
         let down = null;
+        // a long press lifts the sticker off the wall; then it follows the finger
         const move = (e) => {
           if (!down) return;
-          if (!down.moved && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) { down.moved = true; s.classList.add('lift'); KQ.Audio.play('pop'); }
-          if (down.moved) {
-            const r = host.getBoundingClientRect();
-            const nx = clamp((e.clientX - r.left) / r.width, 0.02, 0.95), ny = clamp((e.clientY - r.top) / r.height, 0.06, 0.94);
-            s.style.left = nx * 100 + '%'; s.style.top = ny * 100 + '%'; d.stickers[code] = [nx, ny];
-          }
+          if (!down.lifted) { if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) { clearTimeout(down.timer); down.cancel = true; } return; }
+          const r = host.getBoundingClientRect();
+          const nx = clamp((e.clientX - r.left) / r.width, 0.02, 0.98), ny = clamp((e.clientY - r.top) / r.height, 0.03, 0.97);
+          s.style.left = nx * 100 + '%'; s.style.top = ny * 100 + '%'; d.stickers[code] = [nx, ny];
         };
         const up = () => {
           removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
           if (!down) return;
-          const moved = down.moved; down = null; s.classList.remove('lift');
-          if (moved) { game.store.save(); KQ.Audio.play('click'); return; }
+          const dn = down; down = null; clearTimeout(dn.timer); s.classList.remove('lift');
+          if (dn.lifted) { game.store.save(); KQ.Audio.play('click'); return; }
+          if (dn.cancel) return;
           KQ.Audio.play('pop');
           KQ.Free.renderCard($('crew-card'), game.byCode[code], { onClose: () => { $('crew-card').hidden = true; } });
         };
         s.addEventListener('pointerdown', (e) => {
           e.preventDefault(); e.stopPropagation();
-          down = { x: e.clientX, y: e.clientY, moved: false };
+          down = { x: e.clientX, y: e.clientY, lifted: false };
+          down.timer = setTimeout(() => { if (down && !down.cancel) { down.lifted = true; s.classList.add('lift'); KQ.Audio.play('pop'); if (navigator.vibrate) navigator.vibrate(20); } }, 380);
           addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
         });
       });
@@ -198,7 +198,7 @@
       const conts = new Set(list.map((c) => c.r));
       const p = $('crew-panel');
       p.innerHTML = `<button class="fc-close" id="cp-close" aria-label="סגירה">${I.close}</button>
-        <div class="pp-head"><span class="ico">${I.passport}</span><h3>הדרכון של ${window.KOBI_CONFIG.player.nickname}</h3><span class="pp-count"><b>${list.length}</b> מדינות</span></div>
+        <div class="pp-head"><span class="ico">${I.passport}</span><h3>הדרכון של ${window.KOBI_CONFIG.player.nickname}</h3><span class="pp-count"><b>${list.length}</b> מדינות מתוך ${game.countries.length}</span></div>
         <div class="pp-grid">${list.length ? list.map((c, i) => `<button class="stamp" data-c="${c.c}" style="--r:${((i * 37) % 17) - 8}deg"><img src="flags/${c.c}.svg" alt=""><span>${c.he}</span></button>`).join('') : `<div class="pp-empty">${I.globe}</div>`}</div>`;
       p.hidden = false; p.classList.remove('in'); void p.offsetWidth; p.classList.add('in');
       $('cp-close').onclick = () => { KQ.Audio.play('click'); p.hidden = true; $('crew-card').hidden = true; KQ.Voice.stop(); };
@@ -280,8 +280,14 @@
     /* Tapping a pet in the room: the first tap (each visit) says its name; after that it "says" a
        random narrator line. A sleeping pet only gets lines that suit sleeping, and keeps sleeping.
        One line makes the pet jump wildly around the room (line.wild = seconds into the line). */
+    // something is being said right now (a name or a line): wait for it to finish
+    talking() { return KQ.Voice.busy() || !!(this.talkAudio && !this.talkAudio.paused && !this.talkAudio.ended); },
     tap(st, x, y) {
       this.named = this.named || new Set();
+      if (this.talking()) { // no talking over each other: just a little hop
+        st.body.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-14px)' }, { transform: 'translateY(0)' }], { duration: 300 });
+        return;
+      }
       if (!this.named.has(st.pet.id)) {
         this.named.add(st.pet.id);
         this.react(st, x, y); KQ.Voice.say(st.pet.name + '!');
@@ -320,7 +326,7 @@
     },
     react(st, x, y, pose) {
       st.mode = 'react'; st.until = performance.now() + 1700; st.partner = null;
-      KQ.Pets.react(st.el, st.img, st.pet, pose || st.pose || 'sit', x, y);
+      KQ.Pets.react(st.el, st.img, st.pet, pose || st.pose || 'sit', x, y, true); // the room decides what is said
     },
     pick(st) { // choose what to do next
       const now = performance.now(), W = innerWidth;

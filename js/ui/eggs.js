@@ -24,7 +24,7 @@
     },
     tick() {
       const now = performance.now(), dt = Math.min(2, (now - last) / 1000); last = now;
-      if (!KQ.Pets.isActive() || busy) return;
+      if (!KQ.Pets.isActive() || busy || !KQ.Pets.canSpawn()) return;
       t.star += dt; t.ufo += dt;
       if (t.ufo >= next.ufo) { t.ufo = 0; next.ufo = rand(150, 300); this.ufo(); return; }
       if (t.star >= next.star) { t.star = 0; next.star = rand(15, 40); this.shootingStar(); }
