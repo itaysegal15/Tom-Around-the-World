@@ -14,6 +14,10 @@ on:
         description: 'Only a short sample to listen to (sample.html)'
         type: boolean
         default: true
+      batch:
+        description: 'Make all missing sentences in one Batch API job (Gemini)'
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency: voice
@@ -39,6 +43,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_VOICE: ${{ vars.GEMINI_VOICE }}
           SAMPLE: ${{ inputs.sample && '1' || '' }}
+          BATCH: ${{ inputs.batch && '1' || '' }}
       - name: Add the clips to the game
         if: always()
         run: |

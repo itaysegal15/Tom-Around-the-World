@@ -152,7 +152,10 @@ async def main():
         model = EL_MODEL if engine == 'elevenlabs' else GM_MODEL
         return hashlib.md5((say + style + VOICE + model).encode()).hexdigest()[:12] + '.mp3'
     exhausted = False   # the paid/free-quota voice ran out for today: keep the free voice for the rest
-    if ENGINE == 'gemini':
+    if ENGINE == 'gemini' and os.environ.get('BATCH'):
+        gemini_batch(items, name_for)
+        exhausted = True   # whatever the batch did not make keeps the old voice for now
+    if ENGINE == 'gemini' and not exhausted:
         import concurrent.futures, time
         budget = time.time() + float(os.environ.get('TIME_BUDGET', 5 * 3600))
         todo = [(t, sy, st) for t, sy, st in items if not os.path.exists(os.path.join(OUT, name_for(sy, st, ENGINE)))]
@@ -221,6 +224,83 @@ async def main():
         for fn in sorted(set(os.path.basename(p) for p in pack.values())):
             z.write(os.path.join(OUT, fn), 'assets/audio/voice/' + fn)
     print(f'\nDone: {len(pack)} sentences, {len(failed)} failed. Created {zpath}')
+
+
+def gemini_batch(items, name_for):
+    """Make every missing Gemini clip in ONE batch job (Google's Batch API has its own limits, not the
+    100-requests-a-day one, and costs half). Waits for the job (usually minutes to a few hours)."""
+    import urllib.request, urllib.error, time, base64, subprocess, re
+    API = 'https://generativelanguage.googleapis.com'
+    hdr = {'x-goog-api-key': GM_KEY}
+    def call(url, data=None, headers=None, method=None, raw=False):
+        req = urllib.request.Request(url, data=data, method=method or ('POST' if data is not None else 'GET'), headers={**hdr, **(headers or {})})
+        with urllib.request.urlopen(req, timeout=300) as r:
+            body = r.read()
+            return (body, r.headers) if raw else json.loads(body or b'{}')
+    todo = []
+    for t, sy, st in items:
+        name = name_for(sy, st, 'gemini')
+        if not os.path.exists(os.path.join(OUT, name)):
+            todo.append((name, sy if sy and sy != t else t, st))
+    print('batch: sentences to make', len(todo), flush=True)
+    if not todo:
+        return
+    lines = []
+    for name, text, st in todo:
+        lines.append(json.dumps({'key': name, 'request': {
+            'contents': [{'parts': [{'text': GM_PROMPT.get(st, GM_PROMPT['cheer']) + text}]}],
+            'generation_config': {'response_modalities': ['AUDIO'],
+                                  'speech_config': {'voice_config': {'prebuilt_voice_config': {'voice_name': GM_VOICE}}}}}}, ensure_ascii=False))
+    data = ('\n'.join(lines) + '\n').encode()
+    _, h = call(API + '/upload/v1beta/files', json.dumps({'file': {'display_name': 'kobi-voice'}}).encode(), {
+        'X-Goog-Upload-Protocol': 'resumable', 'X-Goog-Upload-Command': 'start',
+        'X-Goog-Upload-Header-Content-Length': str(len(data)), 'X-Goog-Upload-Header-Content-Type': 'application/jsonl',
+        'Content-Type': 'application/json'}, raw=True)
+    up = h.get('x-goog-upload-url')
+    info = json.loads(call(up, data, {'Content-Length': str(len(data)), 'X-Goog-Upload-Offset': '0',
+                                      'X-Goog-Upload-Command': 'upload, finalize'}, raw=True)[0])
+    fname = info['file']['name']
+    print('batch: uploaded', fname, flush=True)
+    job = call(f'{API}/v1beta/models/{GM_MODEL}:batchGenerateContent',
+               json.dumps({'batch': {'display_name': 'kobi-voice', 'input_config': {'file_name': fname}}}).encode(),
+               {'Content-Type': 'application/json'})
+    jname = job.get('name') or job.get('metadata', {}).get('name')
+    print('batch: job', jname, flush=True)
+    deadline = time.time() + float(os.environ.get('TIME_BUDGET', 5 * 3600))
+    while True:
+        j = call(f'{API}/v1beta/{jname}')
+        state = j.get('metadata', {}).get('state') or j.get('state') or ''
+        print('batch:', time.strftime('%H:%M:%S'), state, flush=True)
+        if state.endswith(('SUCCEEDED', 'FAILED', 'CANCELLED', 'EXPIRED')) or j.get('done'):
+            break
+        if time.time() > deadline:
+            print('batch: still running - run the workflow again later to collect it', flush=True)
+            return
+        time.sleep(60)
+    resp = j.get('response', {}) or {}
+    out = resp.get('responsesFile') or (j.get('dest') or {}).get('fileName') or (j.get('metadata', {}).get('output') or {}).get('responsesFile')
+    if not out:
+        print('batch: no results file', json.dumps(j)[:800], flush=True)
+        return
+    body = call(f'{API}/download/v1beta/{out}:download?alt=media', raw=True)[0].decode('utf-8', 'replace')
+    ok = bad = 0
+    for line in body.splitlines():
+        if not line.strip():
+            continue
+        try:
+            r = json.loads(line); key = r.get('key')
+            part = r['response']['candidates'][0]['content']['parts'][0]['inlineData']
+            path = os.path.join(OUT, key); pcm = path + '.pcm'
+            open(pcm, 'wb').write(base64.b64decode(part['data']))
+            rate = re.search(r'rate=(\d+)', part.get('mimeType', ''))
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', rate.group(1) if rate else '24000', '-ac', '1',
+                            '-i', pcm, '-c:a', 'libmp3lame', '-b:a', '48k', path], check=True)
+            os.remove(pcm); ok += 1
+        except Exception as e:
+            bad += 1
+            if bad < 5:
+                print('batch: bad line', str(e)[:120], line[:200], flush=True)
+    print(f'batch: made {ok}, failed {bad}', flush=True)
 
 
 def make_sample(items):
