@@ -1,0 +1,110 @@
+{
+ "eiffel": {
+  "page": "https://en.wikipedia.org/wiki/Eiffel_Tower",
+  "file": "https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Wikimedia_Commons_(cropped).jpg"
+ },
+ "pyramids": {
+  "page": "https://en.wikipedia.org/wiki/Giza_pyramid_complex",
+  "file": "https://commons.wikimedia.org/wiki/File:Pyramids_of_the_Giza_Necropolis.jpg"
+ },
+ "liberty": {
+  "page": "https://en.wikipedia.org/wiki/Statue_of_Liberty",
+  "file": "https://commons.wikimedia.org/wiki/File:Front_view_of_Statue_of_Liberty_(cropped).jpg"
+ },
+ "bigben": {
+  "page": "https://en.wikipedia.org/wiki/Big_Ben",
+  "file": "https://commons.wikimedia.org/wiki/File:Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster,_London.jpg"
+ },
+ "fuji": {
+  "page": "https://en.wikipedia.org/wiki/Mount_Fuji",
+  "file": "https://commons.wikimedia.org/wiki/File:View_of_Mount_Fuji_from_\u014cwakudani_20211202.jpg"
+ },
+ "windmill": {
+  "page": "https://en.wikipedia.org/wiki/Kinderdijk",
+  "file": "https://commons.wikimedia.org/wiki/File:KinderdijkMolens02.jpg"
+ },
+ "pisa": {
+  "page": "https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa",
+  "file": "https://commons.wikimedia.org/wiki/File:Italy_-_Pisa_-_Leaning_Tower.jpg"
+ },
+ "opera": {
+  "page": "https://en.wikipedia.org/wiki/Sydney_Opera_House",
+  "file": "https://commons.wikimedia.org/wiki/File:Sydney_opera_house_side_view.jpg"
+ },
+ "basil": {
+  "page": "https://en.wikipedia.org/wiki/Saint_Basil%27s_Cathedral",
+  "file": "https://commons.wikimedia.org/wiki/File:Saint_Basil's_Cathedral_in_Moscow.jpg"
+ },
+ "burj": {
+  "page": "https://en.wikipedia.org/wiki/Burj_Khalifa",
+  "file": "https://commons.wikimedia.org/wiki/File:Burj_Khalifa_(worlds_tallest_building)_and_the_Dubai_skyline_(25781049892).jpg"
+ },
+ "kotel": {
+  "page": "https://en.wikipedia.org/wiki/Western_Wall",
+  "file": "https://commons.wikimedia.org/wiki/File:Westernwall2.jpg"
+ },
+ "parthenon": {
+  "page": "https://en.wikipedia.org/wiki/Parthenon",
+  "file": "https://commons.wikimedia.org/wiki/File:The_Parthenon_in_Athens.jpg"
+ },
+ "moai": {
+  "page": "https://en.wikipedia.org/wiki/Moai",
+  "file": "https://commons.wikimedia.org/wiki/File:AhuTongariki.JPG"
+ },
+ "brandenburg": {
+  "page": "https://en.wikipedia.org/wiki/Brandenburg_Gate",
+  "file": "https://commons.wikimedia.org/wiki/File:Brandenburger_Tor_abends.jpg"
+ },
+ "goldengate": {
+  "page": "https://en.wikipedia.org/wiki/Golden_Gate_Bridge",
+  "file": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_as_seen_from_Battery_East.jpg"
+ },
+ "angkor": {
+  "page": "https://en.wikipedia.org/wiki/Angkor_Wat",
+  "file": "https://commons.wikimedia.org/wiki/File:Angkor_Wat.jpg"
+ },
+ "sphinx": {
+  "page": "https://en.wikipedia.org/wiki/Great_Sphinx_of_Giza",
+  "file": "https://commons.wikimedia.org/wiki/File:Sphinx_with_the_third_pyramid.jpg"
+ },
+ "atomium": {
+  "page": "https://en.wikipedia.org/wiki/Atomium",
+  "file": "https://commons.wikimedia.org/wiki/File:The_Atomium_during_civil_twilight_(DSCF1135).jpg"
+ },
+ "cntower": {
+  "page": "https://en.wikipedia.org/wiki/CN_Tower",
+  "file": "https://commons.wikimedia.org/wiki/File:CN_Tower_logo.svg"
+ },
+ "stonehenge": {
+  "page": "https://en.wikipedia.org/wiki/Stonehenge",
+  "file": "https://commons.wikimedia.org/wiki/File:Stonehenge2007_07_30.jpg"
+ },
+ "greatwall": {
+  "page": "https://en.wikipedia.org/wiki/Great_Wall_of_China",
+  "file": "https://commons.wikimedia.org/wiki/File:The_Great_Wall_of_China_at_Jinshanling-edit.jpg"
+ },
+ "petra": {
+  "page": "https://en.wikipedia.org/wiki/Petra",
+  "file": "https://commons.wikimedia.org/wiki/File:Al_Deir_Petra.JPG"
+ },
+ "colosseum": {
+  "page": "https://en.wikipedia.org/wiki/Colosseum",
+  "file": "https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg"
+ },
+ "mayan": {
+  "page": "https://en.wikipedia.org/wiki/Chichen_Itza",
+  "file": "https://commons.wikimedia.org/wiki/File:Chichen_Itza_3.jpg"
+ },
+ "machupicchu": {
+  "page": "https://en.wikipedia.org/wiki/Machu_Picchu",
+  "file": "https://commons.wikimedia.org/wiki/File:Machu_Picchu,_2023_(012).jpg"
+ },
+ "tajmahal": {
+  "page": "https://en.wikipedia.org/wiki/Taj_Mahal",
+  "file": "https://commons.wikimedia.org/wiki/File:Taj_Mahal_(Edited).jpeg"
+ },
+ "christ": {
+  "page": "https://en.wikipedia.org/wiki/Christ_the_Redeemer_(statue)",
+  "file": "https://commons.wikimedia.org/wiki/File:Christ_the_Redeemer_-_Cristo_Redentor.jpg"
+ }
+}
