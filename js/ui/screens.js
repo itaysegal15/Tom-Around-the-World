@@ -161,6 +161,7 @@
         <div class="toggles">${row('sfx', 'צלילים')}${row('music', 'מוזיקה')}${row('voice', 'קול מדבר')}${row('autoNarrate', 'הקראה אוטומטית בטיול')}${row('fullscreen', 'מסך מלא')}${row('dev', 'מצב מפתח')}</div>
         <div class="modal-actions"><button class="btn small blue" id="s-test">${A().ICON.speaker}<span>בדיקת קול</span></button><button class="btn small" id="s-close">סגור</button></div>
         ${hasHe ? '' : '<div class="note">הקול של הטלפון לא הצליח לדבר. אפשר להתקין "עברית" בהגדרות הטלפון ← שפה ← המרת טקסט לדיבור, או להוסיף הקלטות בקובץ config.js.</div>'}
+        <div class="note voice-status">${(() => { const n = Object.keys(window.KOBI_VOICE_PACK || {}).length; return n ? `קול: הקלטות טבעיות (${n} משפטים) ✓` : 'קול: הקול של הטלפון – ההקלטות הטבעיות לא נטענו. סגור ופתח את המשחק שוב.'; })()}</div>
         <div class="note">להורים: את הכינוי, החתולים, ההודעות וההקלטות משנים בקובץ config.js.</div>
         <button class="btn small danger" id="s-reset">איפוס המשחק והירחים</button></div>`;
       el.querySelectorAll('.switch').forEach((b) => b.addEventListener('click', () => {
