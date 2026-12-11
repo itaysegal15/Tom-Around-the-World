@@ -18,7 +18,7 @@
     wall: 'blue',     // colour of the inside of the spaceship
     stickers: {},     // flag sticker country -> [x, y] position on the room wall (fractions)
     baskets: 0,       // pets thrown into the basket in the crew room
-    settings: { sfx: true, music: true, voice: true, fullscreen: true, dev: false, mapMode: 'globe', flagMap: false, autoNarrate: false },
+    settings: { sfx: true, music: true, voice: true, fullscreen: true, dev: false, mapMode: 'globe', flagMap: false, autoNarrate: true },
   });
 
   function load(storage) {
@@ -27,7 +27,9 @@
       if (!raw) return defaults();
       const data = JSON.parse(raw);
       const d = defaults();
-      return Object.assign(d, data, { settings: Object.assign(d.settings, data.settings || {}) });
+      const out = Object.assign(d, data, { settings: Object.assign(d.settings, data.settings || {}) });
+      if (!out.settings.v2) { out.settings.v2 = true; out.settings.autoNarrate = true; } // reading aloud in Free Travel is now on by default
+      return out;
     } catch (e) {
       return defaults();
     }

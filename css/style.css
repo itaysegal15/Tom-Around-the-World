@@ -768,3 +768,70 @@ img, svg { display: block; }
 .item-card .it-info { padding-inline-end: 40px; }
 .statue .st-art { position: relative; }
 .statue .st-art svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; max-height: none; }
+#dev button.dev-god.on { background: linear-gradient(#fff6b8, #ffd23f); box-shadow: 0 0 10px #ffd23f; }
+.guest.heart-pick img, .guest.heart-pick svg { height: 100%; width: auto; filter: drop-shadow(0 0 8px #ff5f8a) drop-shadow(0 0 3px #fff); animation: heartBeat .6s ease-in-out infinite alternate; }
+@keyframes heartBeat { to { scale: 1.15; } }
+
+/* settings on one screen */
+.settings-card { width: min(640px, 96vw); padding: 8px 18px 10px; max-height: 98dvh; }
+.settings-card h2 { font-size: clamp(22px, 7dvh, 34px); margin: 0; }
+.settings-card .map-choice { padding: 2px 6px; }
+.settings-card .toggles { column-gap: 18px; }
+.settings-card .toggle-row { padding: 4px 6px; font-size: clamp(15px, 4.6dvh, 20px); }
+.settings-card .note { margin-top: 4px; font-size: 13px; }
+.settings-card .modal-actions { margin-top: 6px; }
+.settings-card .btn.small { height: clamp(36px, 11dvh, 48px); font-size: clamp(15px, 4.6dvh, 20px); }
+.mini-btn { width: 40px; height: 34px; border-radius: 12px; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #8ff4ff, #18b4e8 60%, #0b6fc2); }
+.mini-btn svg { width: 60%; }
+.parents { display: flex; align-items: center; gap: 12px; margin-top: 6px; padding: 4px 10px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px dashed rgba(255,255,255,.25); }
+.parents .p-title { font: 400 clamp(14px, 4.4dvh, 18px) var(--display); color: #ffd0a0; }
+.parents .toggle-row { border: 0; flex: 1; }
+#settings .parents .btn.danger { margin-top: 0; height: clamp(34px, 10dvh, 44px); font-size: clamp(13px, 4dvh, 17px); padding: 0 14px; }
+.pw-card { width: min(320px, 90vw); }
+.pw-dots { display: flex; justify-content: center; gap: 12px; margin: 4px 0 10px; }
+.pw-dots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; }
+.pw-dots i.on { background: #ffd23f; border-color: #ffd23f; }
+.pw-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pw-keys button { height: clamp(34px, 10dvh, 48px); border-radius: 12px; background: rgba(255,255,255,.12); font: 400 clamp(18px, 6dvh, 26px) var(--display); color: #fff; }
+.pw-keys button:active { background: rgba(255,255,255,.3); }
+.modal-card.shake { animation: shake .4s; }
+@keyframes shake { 25% { translate: -10px 0; } 75% { translate: 10px 0; } }
+
+/* passport: taller, count in the title */
+.crew-panel, #free .fpanel.pass, .fpanel { top: calc(var(--sat) + 8px); }
+.pp-head { flex-wrap: nowrap; }
+.pp-head .pp-count { margin-inline-start: auto; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.1); font: 400 clamp(15px, 4.6dvh, 20px) var(--display); color: #fff; white-space: nowrap; }
+.pp-head .pp-count b { color: var(--gold); font-weight: 400; }
+
+/* basket board fits its text */
+.crew .hoop-board { height: auto; padding: 3px 4px 4px; gap: 1px; }
+.crew .hoop-board span { font-size: clamp(11px, 3.4dvh, 15px); line-height: 1.1; }
+.crew .hoop-board b { line-height: 1; }
+
+/* the shop button stays in the same spot (home screen and spaceship) */
+.room-shop { left: calc(var(--sal) + 66px); translate: none; top: calc(var(--sat) + 10px); height: 46px; }
+
+/* Roko's sleeping picture is wide: keep him his size */
+.pet[data-pet="roko"][data-pose="nap"] .pet-body { display: flex; align-items: flex-end; }
+.pet[data-pet="roko"][data-pose="nap"] img { height: 60%; }
+
+/* moon shelf = a wheel seen from the side */
+.crew .shelf-moons { position: relative; display: block; height: clamp(44px, 15dvh, 66px); touch-action: none; overflow: visible; }
+.crew .shelf-moons .shelf-moon { position: absolute; left: 50%; bottom: 0; width: clamp(40px, 14dvh, 62px); margin-left: calc(clamp(40px, 14dvh, 62px) / -2); transform-origin: 50% 100%; transition: none; }
+.settings-card .fc-close { position: absolute; top: 8px; left: 8px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #ff6b8b; box-shadow: 0 3px 0 #a3144f; }
+.crew .shelf { z-index: 1; }
+
+/* new moon celebration */
+.moon-show { position: fixed; inset: 0; z-index: 89; background: radial-gradient(circle at 50% 44%, rgba(40,20,120,.55), rgba(3,5,25,.82)); animation: fadeIn .3s; }
+.moon-show.out { animation: fadeOut .65s forwards; }
+.moon-show .ms-moon { position: absolute; left: 0; top: 0; width: min(38dvh, 190px); }
+.moon-show .ms-rays { position: absolute; left: 50%; top: 44%; width: 160vmax; height: 160vmax; translate: -50% -50%; opacity: 0; background: repeating-conic-gradient(rgba(255,230,140,.16) 0 8deg, transparent 8deg 22deg); border-radius: 50%; }
+.moon-show.boom .ms-rays { opacity: 1; animation: rays 6s linear infinite; transition: opacity .4s; }
+.moon-show .ms-text { position: absolute; left: 0; right: 0; top: calc(44% + min(19dvh, 95px) + 6px); text-align: center; opacity: 0; transform: scale(.4); transition: all .45s cubic-bezier(.3,1.6,.5,1); }
+.moon-show.boom .ms-text { opacity: 1; transform: none; }
+.ms-new { font: 400 clamp(26px, 10dvh, 50px)/1 var(--display); background: linear-gradient(#fff9d0, #ffd23f 55%, #ff9d2e); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 2px #6b3a00; filter: drop-shadow(0 4px 0 #3a1f00); }
+.ms-name { font: 400 clamp(18px, 6.5dvh, 30px) var(--display); color: #fff; -webkit-text-stroke: 1px #1b2466; paint-order: stroke fill; text-shadow: 0 3px 0 #1b2466; }
+.ms-hint { font: 400 clamp(13px, 4dvh, 17px) var(--display); color: #bfe9ff; }
+@keyframes rays { to { rotate: 360deg; } }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes fadeOut { to { opacity: 0; } }

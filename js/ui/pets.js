@@ -77,7 +77,7 @@
       const el = document.createElement('div');
       el.className = 'pet ' + (cls || '');
       el.innerHTML = `<div class="pet-body"><img src="${src([].concat(pet.poses[pose])[0])}" alt="" draggable="false"></div>`;
-      el.dataset.pose = pose;
+      el.dataset.pose = pose; el.dataset.pet = pet.id;
       (parent || layer).appendChild(el);
       const st = { el, img: el.querySelector('img'), pet, pose, tapped: false, timers: [], anims: [] };
       el.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); this.tap(st, e.clientX, e.clientY); });

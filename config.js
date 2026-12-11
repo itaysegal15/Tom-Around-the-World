@@ -95,19 +95,19 @@ window.KOBI_CONFIG = {
 
   // ---- Run rules -----------------------------------------------------------
   lives: 3,
-  milestoneEvery: 20,
+  milestoneEvery: 15,
 
   // ---- Planet milestones + their Power Moons ------------------------------
   // planet: one of mercury venus mars jupiter saturn uranus neptune pluto
   milestones: [
-    { score: 20,  planet: 'mercury', name: 'כוכב חמה', moon: { id: 'm-mercury', name: 'ירח השמש הבוערת', color: '#ff9a3c', picture: { planet: 'mercury' }, emblem: 'flame' } },
-    { score: 40,  planet: 'venus',   name: 'נוגה',     moon: { id: 'm-venus',   name: 'ירח הענן הזהוב', color: '#ffd84d', picture: { planet: 'venus' }, emblem: 'star' } },
-    { score: 60,  planet: 'mars',    name: 'מאדים',    moon: { id: 'm-mars',    name: 'ירח הסלע האדום', color: '#ff4d4d', picture: { planet: 'mars' }, emblem: 'bolt' } },
-    { score: 80,  planet: 'jupiter', name: 'צדק',      moon: { id: 'm-jupiter', name: 'ירח הסופה הגדולה', color: '#ff8c6b', picture: { planet: 'jupiter' }, emblem: 'swirl' } },
-    { score: 100, planet: 'saturn',  name: 'שבתאי',    moon: { id: 'm-saturn',  name: 'ירח הטבעות של שבתאי', color: '#ffe29a', picture: { planet: 'saturn', rings: true }, emblem: 'rings' }, special: true },
-    { score: 120, planet: 'uranus',  name: 'אורנוס',   moon: { id: 'm-uranus',  name: 'ירח הקרח', color: '#6ff3ff', picture: { planet: 'uranus' }, emblem: 'diamond' } },
-    { score: 140, planet: 'neptune', name: 'נפטון',    moon: { id: 'm-neptune', name: 'ירח הגל הכחול', color: '#4f7dff', picture: { planet: 'neptune' }, emblem: 'drop' } },
-    { score: 160, planet: 'pluto',   name: 'פלוטו',    moon: { id: 'm-pluto',   name: 'ירח הלב הסודי', color: '#ff8fc8', picture: { planet: 'pluto' }, emblem: 'heart' }, secret: true },
+    { score: 15,  planet: 'mercury', name: 'כוכב חמה', moon: { id: 'm-mercury', name: 'ירח השמש הבוערת', color: '#ff9a3c', picture: { planet: 'mercury' }, emblem: 'flame' } },
+    { score: 30,  planet: 'venus',   name: 'נוגה',     moon: { id: 'm-venus',   name: 'ירח הענן הזהוב', color: '#ffd84d', picture: { planet: 'venus' }, emblem: 'star' } },
+    { score: 45,  planet: 'mars',    name: 'מאדים',    moon: { id: 'm-mars',    name: 'ירח הסלע האדום', color: '#ff4d4d', picture: { planet: 'mars' }, emblem: 'bolt' } },
+    { score: 60,  planet: 'jupiter', name: 'צדק',      moon: { id: 'm-jupiter', name: 'ירח הסופה הגדולה', color: '#ff8c6b', picture: { planet: 'jupiter' }, emblem: 'swirl' } },
+    { score: 75, planet: 'saturn',  name: 'שבתאי',    moon: { id: 'm-saturn',  name: 'ירח הטבעות של שבתאי', color: '#ffe29a', picture: { planet: 'saturn', rings: true }, emblem: 'rings' }, special: true },
+    { score: 90, planet: 'uranus',  name: 'אורנוס',   moon: { id: 'm-uranus',  name: 'ירח הקרח', color: '#6ff3ff', picture: { planet: 'uranus' }, emblem: 'diamond' } },
+    { score: 105, planet: 'neptune', name: 'נפטון',    moon: { id: 'm-neptune', name: 'ירח הגל הכחול', color: '#4f7dff', picture: { planet: 'neptune' }, emblem: 'drop' } },
+    { score: 120, planet: 'pluto',   name: 'פלוטו',    moon: { id: 'm-pluto',   name: 'ירח הלב הסודי', color: '#ff8fc8', picture: { planet: 'pluto' }, emblem: 'heart' }, secret: true },
   ],
 
   // picture: what is drawn inside the moon — { planet }, { flag: 'il' }, { map: 'africa'|'world'|'europe'|... }, { art: 'trophy'|'hearts'|'bolt'|'cat'|'magnifier' }
@@ -136,7 +136,7 @@ window.KOBI_CONFIG = {
     { id: 's-astro',   name: 'הירח של אסטרו',        color: '#38e1ff', picture: { sprite: 'assets/chars/astro-big.webp' }, hint: 'תפסת את אסטרו' },
     { id: 's-sonic',   name: 'הירח של סוניק',        color: '#4f7dff', picture: { sprite: 'assets/chars/sonic-cheer.webp' }, hint: 'תפסת את סוניק' },
     { id: 's-chase',   name: 'הירח של צ׳ייס',         color: '#5a8cff', picture: { sprite: 'assets/chars/chase-stand.webp' }, hint: 'תפסת את צ׳ייס' },
-    { id: 's-rizzy',   name: 'הירח של ריזי',          color: '#e0a060', picture: { sprite: 'assets/chars/bear.webp' }, hint: 'תפסת את ריזי' },
+    { id: 's-rizzy',   name: 'הירח של גריזי',          color: '#e0a060', picture: { sprite: 'assets/chars/bear.webp' }, hint: 'תפסת את גריזי' },
     { id: 's-lemming', name: 'ירח הלמינגס',          color: '#38a8ff', picture: { sprite: 'assets/chars/lemming.webp' }, hint: 'תפסת למינג' },
     { id: 's-basket',  name: 'ירח הסלים',            color: '#ff9a3c', picture: { art: 'hoop' }, hint: '10 סלים בחללית' },
     { id: 's-world',   name: 'ירח כל העולם',        color: '#4dffea', picture: { map: 'world' }, emblem: 'globe',   hint: 'זיהית את כל המדינות בעולם', mega: true },

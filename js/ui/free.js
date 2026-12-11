@@ -54,7 +54,7 @@
       map.clearPaint(); map.clearTarget();
       map.setMode(s.mapMode || 'globe');
       map.setFlagMode(!!s.flagMap);
-      map.setVisited(Object.keys(game.store.data.found || {}));
+      map.setVisited([]); // no dots on visited countries
       map.setInsets({ top: 8, bottom: 8, left: 0, right: 0 });
       map.onTap = (code, x, y) => { if (code) this.select(code); else this.closeCard(); };
       const start = current || game.byCode.il;
@@ -167,7 +167,7 @@
       const m = KQ.META[c.c] || { langs: [], cont: CONT_NAMES[c.r] };
       const recs = window.KOBI_CONFIG.voice.countryRecordings || {};
       return [
-        { text: `הגענו ${to(c)}!`, audio: recs[c.c] || null },
+        { text: `${c.he}!`, audio: recs[c.c] || null },
         m.cap ? { text: `עיר הבירה של ${c.he} היא ${m.cap}.` } : null,
         m.langs.length ? { text: langSentence(m.langs) } : null,
         { text: `${c.he} נמצאת ${inCont(m.cont)}.` },
@@ -251,8 +251,7 @@
       const codes = KQ.Crew.discovered(game).map((c) => c.c);
       const conts = new Set(codes.map((c) => game.byCode[c] && game.byCode[c].r).filter(Boolean));
       const I = KQ.Art.ICON;
-      const p = this.openPanel(`<div class="pp-head"><span class="ico">${I.passport}</span><h3>הדרכון של ${esc(window.KOBI_CONFIG.player.nickname)}</h3></div>
-        <div class="pp-stats"><div><b>${codes.length}</b><span>מדינות</span></div><div><b>${conts.size}</b><span>יבשות</span></div></div>
+      const p = this.openPanel(`<div class="pp-head"><span class="ico">${I.passport}</span><h3>הדרכון של ${esc(window.KOBI_CONFIG.player.nickname)}</h3><span class="pp-count"><b>${codes.length}</b> מדינות</span></div>
         <div class="pp-grid">${codes.length ? codes.map((c, i) => `<button class="stamp" data-c="${c}" style="--r:${((i * 37) % 17) - 8}deg"><img src="flags/${c}.svg" alt=""><span>${esc(game.byCode[c].he)}</span></button>`).join('') : `<div class="pp-empty">${I.globe}</div>`}</div>`);
       p.querySelectorAll('.stamp').forEach((b) => b.onclick = () => { KQ.Audio.play('click'); this.select(b.dataset.c, { force: true }); });
     },

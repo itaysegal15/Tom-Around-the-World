@@ -5,24 +5,28 @@
   const rand = (a, b) => a + Math.random() * (b - a);
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const P = (n) => 'assets/chars/' + n + '.webp';
-  let game, timer = 0, next = rand(25, 50), last = 0, current = null;
+  let game, timer = 0, next = rand(20, 40), last = 0, current = null;
 
   // h = height on screen (px); pixel = crisp pixel art; walk = frames; fly = pose for flying
+  const seq = (n, k) => Array.from({ length: k }, (_, i) => n + i);
+  // frames cut from the sprite sheets Tom's dad chose; every pose is an animation
   const GUESTS = [
-    { id: 'mario', name: 'מריו', moon: 's-mario', h: 62, pixel: true, stand: 'mario-stand', walk: ['mario-walk1', 'mario-walk2'], fly: 'mario-fly', cheer: 'mario-cheer', jump: 'mario-jump' },
-    { id: 'astro', name: 'אסטרו', moon: 's-astro', h: 86, stand: 'astro-big', walk: ['astro-big'], fly: 'astro-big', cheer: 'astro-big', hover: true },
-    { id: 'sonic', name: 'סוניק', moon: 's-sonic', h: 54, pixel: true, stand: 'sonic-stand', walk: ['sonic-walk1', 'sonic-walk2'], fly: 'sonic-ball', cheer: 'sonic-cheer', fast: true },
-    { id: 'chase', name: 'צ׳ייס', moon: 's-chase', h: 54, pixel: true, stand: 'chase-stand', walk: ['chase-walk1', 'chase-walk2'], fly: 'chase-walk2', cheer: 'chase-cheer', sit: 'chase-sit' },
-    { id: 'rizzy', name: 'ריזי', moon: 's-rizzy', h: 76, pixel: true, stand: 'bear', walk: ['bear'], fly: 'bear', cheer: 'bear', hop: true },
-    { id: 'lemming', name: 'הלמינגס', moon: 's-lemming', h: 38, pixel: true, stand: 'lemming', walk: ['lemming'], fly: 'lemming', cheer: 'lemming', hop: true, group: 3 },
+    { id: 'mario', name: 'מריו', moon: 's-mario', h: 62, pixel: true, stand: ['mario-walk1'], walk: seq('mario-walk', 4), fly: seq('mario-fly', 4), cheer: ['mario-cheer0', 'mario-walk1'] },
+    { id: 'astro', name: 'אסטרו', moon: 's-astro', h: 56, pixel: true, stand: ['astro-stand0'], walk: seq('astro-walk', 6), fly: seq('astro-fly', 2), cheer: ['astro-cheer0', 'astro-stand0'] },
+    { id: 'sonic', name: 'סוניק', moon: 's-sonic', h: 54, pixel: true, stand: ['sonic-stand0'], walk: seq('sonic-walk', 4), fly: seq('sonic-fly', 4), cheer: ['sonic-cheer0'], fast: true },
+    { id: 'chase', name: 'צ׳ייס', moon: 's-chase', h: 54, pixel: true, stand: ['chase-stand0'], walk: seq('chase-walk', 4), fly: seq('chase-fly', 2), cheer: ['chase-cheer0', 'chase-stand0'] },
+    { id: 'rizzy', name: 'גריזי', moon: 's-rizzy', h: 76, pixel: true, stand: ['bear-walk0'], walk: seq('bear-walk', 4), fly: seq('bear-walk', 4), cheer: seq('bear-walk', 4) },
+    { id: 'lemming', name: 'הלמינגס', moon: 's-lemming', h: 38, pixel: true, stand: ['lemming-walk0'], walk: seq('lemming-walk', 4), fly: seq('lemming-walk', 4), cheer: seq('lemming-walk', 4), group: 3 },
   ];
-
+  // seq('x-walk', 4) -> ['x-walk0', ... 'x-walk3']
   function make(g, pose, parent) {
     const el = document.createElement('div');
     el.className = 'guest' + (g.pixel ? ' pixel' : '') + (g.hover ? ' hover' : '') + (g.hop ? ' hop' : '');
     el.style.setProperty('--h', g.h + 'px');
-    el.innerHTML = `<img src="${P(g[pose] || g.stand)}" alt="" draggable="false">`;
+    const frames = g[pose] || g.stand;
+    el.innerHTML = `<img src="${P(frames[0])}" alt="" draggable="false">`;
     (parent || document.getElementById('pets')).appendChild(el);
+    el._iv = animateFrames(el, frames, pose === 'fly' ? 110 : g.fast ? 90 : 150);
     return el;
   }
   // walking animation: swap frames
@@ -43,10 +47,40 @@
       if (current || !KQ.Pets.isActive()) return;
       timer += dt;
       if (timer < next) return;
-      timer = 0; next = rand(35, 80);
+      timer = 0; next = rand(25, 55);
       this.random();
     },
+    // a flying heart (one per planet leg): catching it gives Tom one more heart
+    heartAvailable() {
+      const run = game.run;
+      return !!(run && game.mode !== 'free' && run.heartSeg !== Math.floor(run.score / window.KOBI_CONFIG.milestoneEvery));
+    },
+    heart() {
+      const run = game.run, z = KQ.Pets.zone(), ltr = Math.random() < 0.5;
+      const el = document.createElement('div');
+      el.className = 'guest heart-pick flying'; el.style.setProperty('--h', '54px');
+      el.innerHTML = KQ.Art.ICON.heart;
+      document.getElementById('pets').appendChild(el); current = el;
+      el.style.top = (z.top + rand(10, Math.max(14, (z.bottom - z.top) * 0.45))) + 'px';
+      el.style.left = (ltr ? -70 : innerWidth + 10) + 'px';
+      const dx = ltr ? innerWidth + 120 : -(innerWidth + 120);
+      const a = el.animate([{ translate: '0 0' }, { translate: `${dx * 0.25}px -30px` }, { translate: `${dx * 0.5}px 20px` }, { translate: `${dx * 0.75}px -25px` }, { translate: `${dx}px 0` }],
+        { duration: 6500, easing: 'linear', fill: 'forwards' });
+      a.onfinish = () => this.done(el);
+      KQ.Audio.play('sparkle');
+      el.addEventListener('pointerdown', (e) => {
+        e.stopPropagation(); e.preventDefault();
+        if (el.dataset.tapped || game.run !== run) return; el.dataset.tapped = 1;
+        a.pause();
+        run.heartSeg = Math.floor(run.score / window.KOBI_CONFIG.milestoneEvery);
+        run.hearts++; game.refreshHud();
+        KQ.Audio.play('heart'); KQ.Audio.play('sparkle'); KQ.FX.burst(e.clientX, e.clientY, '#ff5f8a', 30);
+        KQ.Voice.say('לב נוסף!');
+        el.animate([{ scale: 1, opacity: 1 }, { scale: 2, opacity: 0 }], { duration: 600, easing: 'ease-out', fill: 'forwards' }).onfinish = () => this.done(el);
+      });
+    },
     random() {
+      if (this.heartAvailable() && Math.random() < 0.45) return this.heart();
       const r = Math.random();
       if (r < 0.35 && game.mode !== 'free' && game.state === 'asking') return this.peekCard();
       if (r < 0.7) return this.walkMap();
@@ -60,7 +94,7 @@
         if (el.dataset.tapped) return; el.dataset.tapped = 1;
         stop && stop();
         const x = e.clientX, y = e.clientY;
-        const img = el.querySelector('img'); img.src = P(g.cheer || g.stand);
+        clearInterval(el._iv); el._iv = animateFrames(el, g.cheer, 220); el.querySelector('img').src = P(g.cheer[0]);
         el.classList.add('cheer');
         KQ.Audio.play('boing'); KQ.FX.burst(x, y, '#ffd23f', 26);
         const label = document.createElement('div'); label.className = 'guest-name'; label.textContent = g.name + '!';
@@ -76,7 +110,7 @@
       el.animate([{ opacity: 1 }, { opacity: 0, transform: (getComputedStyle(el).transform === 'none' ? '' : getComputedStyle(el).transform) + ' translateY(-30px)' }], { duration: 400, fill: 'forwards' })
         .onfinish = () => { el.remove(); if (current === el) current = null; };
     },
-    done(el, iv) { clearInterval(iv); el.remove(); if (current === el) current = null; },
+    done(el, iv) { clearInterval(iv); clearInterval(el._iv); el.remove(); if (current === el) current = null; },
 
     // walks (or hops) across the bottom of the map; the lemmings come as a little line
     walkMap(g) {
@@ -90,7 +124,7 @@
         el.style.top = (z.bottom - g.h - 4) + 'px';
         el.style.left = (ltr ? -80 - i * 46 : innerWidth + 20 + i * 46) + 'px';
         el.querySelector('img').style.transform = ltr ? '' : 'scaleX(-1)';
-        const iv = animateFrames(el, g.walk, g.fast ? 90 : 170);
+        clearInterval(el._iv); const iv = animateFrames(el, g.walk, g.fast ? 90 : 150);
         const a = el.animate([{ translate: '0 0' }, { translate: `${ltr ? dist : -dist}px 0` }], { duration: dur, easing: 'linear', fill: 'forwards', delay: i * 120 });
         a.onfinish = () => this.done(el, iv);
         this.bindTap(el, g, () => { a.pause(); clearInterval(iv); });

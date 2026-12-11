@@ -122,7 +122,6 @@
           const roll = Math.random(), pl = $('.space-planet', root);
           if (roll < 0.35) KQ.Pets.behindPlanet(root, pl);
           else if (roll < 0.55) KQ.Eggs.alienBehindPlanet(root, pl);
-          else if (roll < 0.85) KQ.Guests.spaceFly(root);
         });
         at(3000 * L, () => {
           root.classList.add('title-in'); A.play('sparkle');
@@ -172,7 +171,7 @@
           at(700, () => FX.fireworks(W / 2, H * 0.35));
           if (saturn) { at(1200, () => { FX.rain(70); FX.fireworks(W / 2, H * 0.4, '#ffe29a'); }); }
           tween(500, (p) => { const e = easeOut(p); pose.moon.x = C.x; pose.moon.y = C.y - 10 * e; pose.moon.s = 0.9 + 0.45 * e; pose.ship.x = C.x - (W * 0.16) * e; pose.ship.y = C.y + (H * 0.12) * e; pose.ship.a = -12 * e; });
-          at(1300, () => { if (!alreadyHad) V.line('moonCollected'); else V.say('כבר יש לך את הירח הזה!'); });
+          at(1300, () => { if (!alreadyHad) V.line('moonCollected'); }); // a moon he already has: only the caption says so
         });
 
         // 4) the moon flies into the collection counter

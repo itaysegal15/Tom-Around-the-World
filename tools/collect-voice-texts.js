@@ -26,6 +26,6 @@ KQ.SHOP.statues.forEach((s) => { add(s.name + '!'); add('נמצא ב' + names.ge
 KQ.SHOP.colors.forEach((c) => { add(c.name + '!'); add('קנית ' + c.name + '!'); });
 KQ.SHOP.decor.forEach((d) => { add(d.name); add(d.name + '!'); add('קנית ' + d.name + '!'); });
 countries.forEach((c) => { const n = 'מדבקה של ' + names.get(c.c); add(n + '!'); add('קנית ' + n + '!'); });
-['מריו', 'אסטרו', 'סוניק', 'צ׳ייס', 'ריזי', 'הלמינגס'].forEach((n) => add(n + '!'));
+['לב נוסף', 'מריו', 'אסטרו', 'סוניק', 'צ׳ייס', 'גריזי', 'הלמינגס'].forEach((n) => add(n + '!'));
 require('fs').writeFileSync(require('path').join(__dirname, 'voice-texts.json'), JSON.stringify([...out.values()], null, 0));
 console.log(out.size, 'sentences');

@@ -54,8 +54,6 @@
         </div>
         <div class="menu-art">
           <div class="globe menu-earth"><div class="tex"></div></div>
-          <div class="menu-mars">${A().planet('mars')}</div>
-          <div class="menu-moon">${A().planet('mercury')}</div>
           <div class="menu-saturn" id="m-saturn">${A().planet('saturn')}</div>
           <div class="hero" id="m-hero" role="button" aria-label="החללית שלי">${cfg.player.homeImage ? `<img src="${esc(cfg.player.homeImage)}" alt="" draggable="false">` : A().ship()}<i class="hero-glow"></i></div>
         </div>
@@ -154,17 +152,23 @@
       const hasHe = KQ.Voice.hasHebrew();
       const el = $('settings');
       const row = (key, label) => `<div class="toggle-row"><span>${label}</span><button class="switch ${s[key] ? 'on' : ''}" data-k="${key}" aria-label="${label}"></button></div>`;
-      el.innerHTML = `<div class="modal-card"><h2>הגדרות</h2>
+      const nVoice = Object.keys(window.KOBI_VOICE_PACK || {}).length;
+      el.innerHTML = `<div class="modal-card settings-card"><button class="fc-close" id="s-close" aria-label="סגור">${A().ICON.close}</button><h2>הגדרות</h2>
         <div class="map-choice"><span>תצוגת המפה</span><div class="seg big" id="s-map">
-          <button data-v="globe" class="${(s.mapMode || 'globe') === 'globe' ? 'on' : ''}">${A().ICON.globe}<b>גלובוס תלת־ממדי</b></button>
+          <button data-v="globe" class="${(s.mapMode || 'globe') === 'globe' ? 'on' : ''}">${A().ICON.globe}<b>גלובוס</b></button>
           <button data-v="atlas" class="${s.mapMode === 'atlas' ? 'on' : ''}">${A().ICON.map}<b>אטלס שטוח</b></button></div></div>
-        <div class="toggles">${row('sfx', 'צלילים')}${row('music', 'מוזיקה')}${row('voice', 'קול מדבר')}${row('autoNarrate', 'הקראה אוטומטית בטיול')}${row('fullscreen', 'מסך מלא')}${row('dev', 'מצב מפתח')}</div>
-        <div class="modal-actions"><button class="btn small blue" id="s-test">${A().ICON.speaker}<span>בדיקת קול</span></button><button class="btn small" id="s-close">סגור</button></div>
-        ${hasHe ? '' : '<div class="note">הקול של הטלפון לא הצליח לדבר. אפשר להתקין "עברית" בהגדרות הטלפון ← שפה ← המרת טקסט לדיבור, או להוסיף הקלטות בקובץ config.js.</div>'}
-        <div class="note voice-status">${(() => { const n = Object.keys(window.KOBI_VOICE_PACK || {}).length; return n ? `קול: הקלטות טבעיות (${n} משפטים) ✓` : 'קול: הקול של הטלפון – ההקלטות הטבעיות לא נטענו. סגור ופתח את המשחק שוב.'; })()}</div>
-        <div class="note">להורים: את הכינוי, החתולים, ההודעות וההקלטות משנים בקובץ config.js.</div>
-        <button class="btn small danger" id="s-reset">איפוס המשחק והירחים</button></div>`;
-      el.querySelectorAll('.switch').forEach((b) => b.addEventListener('click', () => {
+        <div class="toggles">${row('sfx', 'צלילים')}${row('music', 'מוזיקה')}${row('voice', 'קול מדבר')}${row('autoNarrate', 'הקראה בטיול')}${row('fullscreen', 'מסך מלא')}
+          <div class="toggle-row"><span>בדיקת קול</span><button class="mini-btn" id="s-test" aria-label="בדיקת קול">${A().ICON.speaker}</button></div></div>
+        <div class="note voice-status">${nVoice ? `קול: הקלטות טבעיות (${nVoice} משפטים) ✓` : 'קול: הקול של הטלפון – ההקלטות הטבעיות לא נטענו. סגור ופתח את המשחק שוב.'}${hasHe ? '' : ' · הקול של הטלפון לא הצליח לדבר.'}</div>
+        <div class="parents"><span class="p-title">להורים 🔒</span>
+          <div class="toggle-row"><span>מצב מפתח</span><button class="switch ${s.dev ? 'on' : ''}" id="s-dev" aria-label="מצב מפתח"></button></div>
+          <button class="btn small danger" id="s-reset">איפוס המשחק והירחים</button></div></div>`;
+      $('s-dev').onclick = () => {
+        KQ.Audio.play('click');
+        const flip = () => { s.dev = !s.dev; $('s-dev').classList.toggle('on', s.dev); game.applySettings(); game.store.save(); };
+        if (s.dev) flip(); else this.password().then((ok) => ok && flip());
+      };
+      el.querySelectorAll('.switch[data-k]').forEach((b) => b.addEventListener('click', () => {
         const k = b.dataset.k; s[k] = !s[k]; b.classList.toggle('on', s[k]);
         game.applySettings(); game.store.save(); KQ.Audio.play('click');
         if (k === 'fullscreen') game.setFullscreen(s[k]);
@@ -179,15 +183,38 @@
       $('s-close').onclick = () => { KQ.Audio.play('click'); this.hide('settings'); };
       $('s-reset').onclick = () => {
         KQ.Audio.play('click');
-        this.confirm('אתה בטוח?', 'כל השיאים, הירחים, הדגלים והחברים בחללית יימחקו.', 'כן, לאפס', 'לא').then((yes) => {
+        this.password().then((ok) => ok && this.confirm('אתה בטוח?', 'כל השיאים, הירחים, הדגלים והחברים בחללית יימחקו.', 'כן, לאפס', 'לא').then((yes) => {
           if (!yes) return;
           game.store.reset();
           this.hide('settings'); this.hide('pause');
           game.toMenu();
           KQ.Audio.play('pop');
-        });
+        }));
       };
       this.show('settings');
+    },
+
+    // parents' code (1234) before developer mode or a reset
+    password() {
+      return new Promise((resolve) => {
+        const el = $('confirm');
+        el.innerHTML = `<div class="modal-card pw-card"><h2>קוד הורים</h2><div class="pw-dots" id="pw-dots"><i></i><i></i><i></i><i></i></div>
+          <div class="pw-keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '✕', 0, '⌫'].map((k) => `<button data-k="${k}">${k}</button>`).join('')}</div></div>`;
+        let code = '';
+        const dots = () => $('pw-dots').querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i < code.length));
+        const close = (v) => { this.hide('confirm'); resolve(v); };
+        el.querySelectorAll('.pw-keys button').forEach((b) => b.onclick = () => {
+          const k = b.dataset.k; KQ.Audio.play('click');
+          if (k === '✕') return close(false);
+          if (k === '⌫') { code = code.slice(0, -1); return dots(); }
+          code += k; dots();
+          if (code.length === 4) {
+            if (code === '1234') setTimeout(() => close(true), 150);
+            else { KQ.Audio.play('wrong'); const c = el.querySelector('.modal-card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); code = ''; setTimeout(dots, 250); }
+          }
+        });
+        this.show('confirm');
+      });
     },
 
     // in-game "are you sure?" dialog (browser confirm() is blocked in some hosts)
@@ -230,56 +257,65 @@
 
     /* Secret moon discovery (does not stop the game): a glow, the moon floats up with stars and a
        magical sound, then flies into the moon counter. */
-    discover(moon, x, y, done) {
-      const A = KQ.Audio, FX = KQ.FX;
-      const el = document.createElement('div');
-      el.className = 'discover' + (moon.gold ? ' gold' : '');
-      el.innerHTML = `<div class="dc-glow"></div><div class="dc-moon">${A_().moon(moon)}</div><div class="dc-name">${esc(moon.name)}</div>`;
-      el.style.left = x + 'px'; el.style.top = y + 'px';
-      $('app').appendChild(el);
-      A.play('magic'); KQ.Voice.say(moon.name);
-      FX.burst(x, y, moon.color, 30); FX.burst(x, y, '#ffffff', 16);
-      if (moon.gold) { A.play('moonget'); FX.confetti(innerWidth / 2, innerHeight * 0.8, 120, 1.4); FX.fireworks(innerWidth / 2, innerHeight * 0.35, '#ffd23f'); }
-      const up = moon.gold ? Math.min(y - innerHeight * 0.35, 160) : 80;
-      const a1 = el.animate([
-        { transform: 'translate(-50%,-50%) scale(.2)', opacity: 0 },
-        { transform: 'translate(-50%,-50%) scale(1.25)', opacity: 1, offset: 0.25 },
-        { transform: `translate(-50%, calc(-50% - ${up}px)) scale(1)`, opacity: 1 },
-      ], { duration: moon.gold ? 1900 : 1200, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'forwards' });
-      const sparkle = setInterval(() => { const r = el.getBoundingClientRect(); FX.burst(r.left + r.width / 2, r.top + r.height / 2, '#fff3a0', 4); }, 160);
-      a1.onfinish = () => {
-        const pill = document.getElementById('moons-pill');
-        const pr = pill && !document.getElementById('hud').hidden ? pill.getBoundingClientRect() : { left: innerWidth / 2, top: -40, width: 0, height: 0 };
-        const r = el.getBoundingClientRect();
-        const dx = pr.left + pr.width / 2 - (r.left + r.width / 2), dy = pr.top + pr.height / 2 - (r.top + r.height / 2);
-        el.querySelector('.dc-name').style.opacity = 0;
-        const a2 = el.animate([
-          { transform: `translate(-50%, calc(-50% - ${up}px)) scale(1)` },
-          { transform: `translate(calc(-50% + ${dx}px), calc(-50% - ${up}px + ${dy}px)) scale(.15)`, opacity: 0.6 },
-        ], { duration: 700, easing: 'cubic-bezier(.6,-0.3,.7,1)', fill: 'forwards' });
-        a2.onfinish = () => {
-          clearInterval(sparkle); el.remove(); A.play('sparkle');
-          if (pill) { pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); FX.burst(pr.left + pr.width / 2, pr.top + pr.height / 2, moon.color, 18); }
-          done && done();
+    discover(moon, x, y, done) { this.celebrate(moon, x, y).then(() => done && done()); },
+
+    /* A new moon! Like reaching a planet: the moon spirals in from where it was found with
+       build-up music, bursts into fireworks in the middle, shows its name, then flies into
+       the moon counter. Tap to skip ahead. Resolves when finished. */
+    celebrate(moon, x, y) {
+      return new Promise((resolve) => {
+        const A = KQ.Audio, FX = KQ.FX, W = innerWidth, H = innerHeight, cx = W / 2, cy = H * 0.44;
+        const sx = x == null ? W * 0.85 : x, sy = y == null ? H * 0.8 : y;
+        const el = document.createElement('div');
+        el.className = 'moon-show' + (moon.gold ? ' gold' : '');
+        el.innerHTML = `<div class="ms-rays"></div><div class="ms-moon">${A_().moon(moon)}</div>
+          <div class="ms-text"><div class="ms-new">ירח חדש!</div><div class="ms-name">${esc(moon.name)}</div>${moon.hint ? `<div class="ms-hint">${esc(moon.hint)}</div>` : ''}</div>`;
+        $('app').appendChild(el);
+        const m = el.querySelector('.ms-moon');
+        const SPIN = 1900, t0 = performance.now();
+        A.buildup(SPIN / 1000 - 0.1); A.play('magic');
+        let phase = 'spin', raf, finished = false;
+        const r0 = Math.hypot(sx - cx, sy - cy), a0 = Math.atan2(sy - cy, sx - cx);
+        const frame = (now) => {
+          const p = Math.min(1, (now - t0) / SPIN), e = 1 - Math.pow(1 - p, 2);
+          const ang = a0 + e * Math.PI * 5, rad = r0 * (1 - e) + 26 * Math.sin(p * Math.PI);
+          m.style.transform = `translate(${cx + Math.cos(ang) * rad}px, ${cy + Math.sin(ang) * rad}px) translate(-50%,-50%) scale(${0.35 + 0.85 * e}) rotate(${e * 720}deg)`;
+          if (Math.random() < 0.5) FX.burst(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad, moon.color || '#ffd23f', 2);
+          if (p < 1 && phase === 'spin') raf = requestAnimationFrame(frame); else boom();
         };
-      };
+        const boom = () => {
+          if (phase !== 'spin') return; phase = 'show';
+          cancelAnimationFrame(raf);
+          m.style.transform = `translate(${cx}px, ${cy}px) translate(-50%,-50%) scale(1.2)`;
+          el.classList.add('boom');
+          A.play('boom'); A.play('moonget');
+          FX.burst(cx, cy, '#ffffff', 40); FX.burst(cx, cy, moon.color || '#ffd23f', 40);
+          FX.fireworks(cx, H * 0.3, moon.gold ? '#ffd23f' : null); setTimeout(() => FX.fireworks(cx, H * 0.3), 600);
+          FX.confetti(W * 0.2, H * 0.95, 60, 1.3); FX.confetti(W * 0.8, H * 0.95, 60, 1.3);
+          KQ.Voice.say(moon.name + '!');
+          setTimeout(leave, moon.gold ? 3200 : 2600);
+        };
+        const leave = () => {
+          if (finished) return; finished = true;
+          const pill = document.getElementById('moons-pill');
+          const pr = pill && !document.getElementById('hud').hidden ? pill.getBoundingClientRect() : null;
+          el.classList.add('out');
+          m.animate([{ transform: m.style.transform }, pr
+            ? { transform: `translate(${pr.left + pr.width / 2}px, ${pr.top + pr.height / 2}px) translate(-50%,-50%) scale(.15)`, opacity: 0.7 }
+            : { transform: `translate(${cx}px, ${cy}px) translate(-50%,-50%) scale(1.6)`, opacity: 0 }],
+          { duration: 650, easing: 'cubic-bezier(.6,-0.3,.7,1)', fill: 'forwards' }).onfinish = () => {
+            el.remove(); A.play('sparkle');
+            if (pr) { pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); FX.burst(pr.left + pr.width / 2, pr.top + pr.height / 2, moon.color, 18); }
+            resolve();
+          };
+        };
+        el.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (phase === 'spin') boom(); else leave(); });
+        raf = requestAnimationFrame(frame);
+      });
     },
 
     // big reveal for a secret moon; resolves on tap or after a few seconds
-    reveal(moon) {
-      return new Promise((resolve) => {
-        const el = $('reveal');
-        el.innerHTML = `<div class="modal-card"><h2>ירח סודי!</h2><div class="rv-moon">${A().moon(moon)}</div>
-          <div class="rv-name">${esc(moon.name)}</div><div class="go-line">${esc(moon.hint || '')}</div><div class="rv-tap">לחץ כדי להמשיך</div></div>`;
-        this.show('reveal');
-        KQ.Audio.play('moon'); KQ.Voice.line('secret');
-        KQ.FX.confetti(innerWidth / 2, innerHeight * 0.4, 70, 1.1);
-        let done = false;
-        const close = () => { if (done) return; done = true; this.hide('reveal'); resolve(); };
-        setTimeout(() => el.addEventListener('click', close, { once: true }), 600);
-        setTimeout(close, 4200);
-      });
-    },
+    reveal(moon) { return this.celebrate(moon); },
   };
   window.KQ = window.KQ || {};
   window.KQ.Screens = Screens;

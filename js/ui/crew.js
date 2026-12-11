@@ -16,8 +16,9 @@
   }
 
   const Crew = {
-    open(game) {
+    open(game, keep) {
       stopAll();
+      if (!keep) { game.store.data.baskets = 0; game.store.save(); } // the basket count starts over on every visit
       const el = $('crew'), A = KQ.Art, P = KQ.Pets;
       const crew = P.list().filter((p) => game.store.data.crew[p.id]);
       const secrets = CFG().secretMoons.filter((m) => game.store.hasMoon(m.id));
@@ -29,7 +30,6 @@
           <div class="hull"></div>
           <div class="porthole"><div class="ph-space"></div><div class="globe ph-earth"><div class="tex"></div></div><div class="ph-glass"></div></div>
           <div class="shelf"><div class="shelf-moons">${secrets.map((m) => `<button class="shelf-moon" data-id="${m.id}">${A.moon(m)}</button>`).join('')}</div><div class="shelf-board"></div></div>
-          <div class="console"><i></i><i></i><i></i></div>
           <div class="room-stickers"></div>
           <div class="hoop" id="hoop"><div class="hoop-board"><span>סלים</span><b id="hoop-score">${d.baskets || 0}</b></div><div class="hoop-net"></div><div class="hoop-rim"></div></div>
           <button class="passport-book" id="crew-pass" aria-label="הדרכון שלי">${A.ICON.passport}<b>${this.discovered(game).length}</b></button>
@@ -56,7 +56,7 @@
         const r = b.getBoundingClientRect(); KQ.FX.burst(r.left + r.width / 2, r.top + r.height / 2, '#ffd23f', 14);
         KQ.Voice.say(it.name);
       });
-      $('crew-shop').onclick = () => KQ.Shop.open(game, () => this.open(game));
+      $('crew-shop').onclick = () => KQ.Shop.open(game, () => this.open(game, true));
       $('crew-pass').onclick = () => this.openPassport(game);
       const tex = KQ.Screens._tex;
       if (tex) {
@@ -64,18 +64,64 @@
         requestAnimationFrame(() => t.style.setProperty('--tex-w', Math.round((t.getBoundingClientRect().height || 200) * tex.ratio) + 'px'));
       }
       $('crew-back').onclick = () => { KQ.Audio.play('click'); this.close(); };
-      el.querySelectorAll('.shelf-moon').forEach((b) => b.addEventListener('click', () => {
-        const m = secrets.find((x) => x.id === b.dataset.id);
-        b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');
-        const r = b.getBoundingClientRect();
-        KQ.FX.burst(r.left + r.width / 2, r.top + r.height / 2, m.color, 18); KQ.Audio.play('sparkle'); KQ.Voice.say(m.name);
-      }));
+      this.moonWheel(el.querySelector('.shelf-moons'), secrets);
       KQ.Screens.show('crew');
       KQ.Audio.music('menu');
       const host = el.querySelector('.crew-pets');
       crew.forEach((p, i) => this.addPet(host, p, i, crew.length));
     },
-    close() { stopAll(); KQ.Voice.stop(); KQ.Screens.hide('crew'); },
+    close(game) {
+      stopAll(); KQ.Voice.stop(); KQ.Screens.hide('crew');
+      const g = game || KQ.game; g.store.data.baskets = 0; g.store.save(); // the basket count starts over on every visit
+    },
+
+    /* The moon shelf is a wheel seen from the side: about 10 moons face Tom, and sliding a finger
+       left or right turns the wheel so the others come round (with a little spin to stop). */
+    moonWheel(host, moons) {
+      const items = [...host.querySelectorAll('.shelf-moon')], n = items.length;
+      const STEP = 18, EDGE = 81;              // degrees between moons; 10 moons fit between -81° and +81°
+      const fixed = n <= 10;
+      const hi = fixed ? -((n - 1) * STEP) / 2 : -EDGE, lo = fixed ? hi : -(n - 1) * STEP + EDGE;
+      let off = hi, vel = 0, drag = null, raf = 0, moved = false;
+      const place = () => {
+        const R = host.clientWidth / 2 - 18;
+        items.forEach((b, i) => {
+          const r = ((i * STEP + off) * Math.PI) / 180, c = Math.cos(r);
+          b.style.visibility = c > 0.02 ? 'visible' : 'hidden';
+          b.style.transform = `translateX(${R * Math.sin(r)}px) scale(${0.45 + 0.55 * c})`;
+          b.style.opacity = Math.max(0, Math.min(1, c * 1.5));
+          b.style.zIndex = Math.round(c * 100);
+        });
+      };
+      const spin = () => {
+        off += vel; vel *= 0.9;
+        const target = Math.max(lo, Math.min(hi, off));
+        off += (target - off) * 0.18;
+        if (Math.abs(vel) < 0.3) { const snap = Math.round((off - hi) / STEP) * STEP + hi; off += (snap - off) * 0.2; }
+        place();
+        if (Math.abs(vel) > 0.05 || Math.abs(Math.round((off - hi) / STEP) * STEP + hi - off) > 0.05 || off > hi || off < lo) raf = requestAnimationFrame(spin);
+      };
+      host.onpointerdown = (e) => { cancelAnimationFrame(raf); drag = { x: e.clientX, off, last: e.clientX }; moved = false; vel = 0; host.setPointerCapture && host.setPointerCapture(e.pointerId); };
+      host.onpointermove = (e) => {
+        if (!drag || fixed) return;
+        const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) moved = true;
+        const k = 57 / (host.clientWidth / 2);
+        vel = (e.clientX - drag.last) * k; drag.last = e.clientX;
+        off = Math.max(lo - 30, Math.min(hi + 30, drag.off + dx * k));
+        place();
+      };
+      host.onpointerup = host.onpointercancel = (e) => {
+        if (!drag) return; drag = null;
+        if (moved) { KQ.Audio.play('whoosh'); raf = requestAnimationFrame(spin); return; }
+        const b = document.elementsFromPoint(e.clientX, e.clientY).find((x) => x.classList && x.classList.contains('shelf-moon'));
+        if (!b) return;
+        const m = moons.find((x) => x.id === b.dataset.id);
+        b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');
+        const r = b.getBoundingClientRect();
+        KQ.FX.burst(r.left + r.width / 2, r.top + r.height / 2, m.color, 18); KQ.Audio.play('sparkle'); KQ.Voice.say(m.name);
+      };
+      requestAnimationFrame(place);
+    },
 
     // the colour Tom chose in the shop for the inside of his spaceship
     paint(el, id) {
@@ -147,8 +193,7 @@
       const conts = new Set(list.map((c) => c.r));
       const p = $('crew-panel');
       p.innerHTML = `<button class="fc-close" id="cp-close" aria-label="סגירה">${I.close}</button>
-        <div class="pp-head"><span class="ico">${I.passport}</span><h3>הדרכון של ${window.KOBI_CONFIG.player.nickname}</h3></div>
-        <div class="pp-stats"><div><b>${list.length}</b><span>מדינות</span></div><div><b>${conts.size}</b><span>יבשות</span></div></div>
+        <div class="pp-head"><span class="ico">${I.passport}</span><h3>הדרכון של ${window.KOBI_CONFIG.player.nickname}</h3><span class="pp-count"><b>${list.length}</b> מדינות</span></div>
         <div class="pp-grid">${list.length ? list.map((c, i) => `<button class="stamp" data-c="${c.c}" style="--r:${((i * 37) % 17) - 8}deg"><img src="flags/${c.c}.svg" alt=""><span>${c.he}</span></button>`).join('') : `<div class="pp-empty">${I.globe}</div>`}</div>`;
       p.hidden = false; p.classList.remove('in'); void p.offsetWidth; p.classList.add('in');
       $('cp-close').onclick = () => { KQ.Audio.play('click'); p.hidden = true; $('crew-card').hidden = true; KQ.Voice.stop(); };
@@ -163,7 +208,7 @@
        it falls, bounces and lands with a reaction. Now and then two pets meet and play together. */
     addPet(host, pet, i, n) {
       const el = document.createElement('div');
-      el.className = 'pet crew-pet';
+      el.className = 'pet crew-pet'; el.dataset.pet = pet.id;
       el.innerHTML = `<div class="pet-body"><img src="${KQ.Pets.src(pet.poses.sit)}" alt="" draggable="false"></div>`;
       host.appendChild(el);
       const W = innerWidth;

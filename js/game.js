@@ -47,6 +47,10 @@
       const r = Math.random();
       if (r < 0.35) KQ.Pets.encounter(); else if (r < 0.75) KQ.Guests.random(); else if (r < 0.88) KQ.Eggs.shootingStar(); else KQ.Eggs.ufo();
     });
+    $('dev-god').addEventListener('click', () => { // dev: God mode – wrong answers cost no hearts
+      const s = this.store.data.settings; s.godMode = !s.godMode; this.store.save();
+      KQ.Audio.play('click'); this.applySettings();
+    });
     $('dev').querySelectorAll('button[data-h]').forEach((b) => b.addEventListener('click', () => this.devHearts(+b.dataset.h)));
     $('btn-sfx').innerHTML = I.sfx;
     $('btn-music').innerHTML = I.note;
@@ -65,6 +69,7 @@
     KQ.Audio.setSfx(s.sfx); KQ.Audio.setMusic(s.music); KQ.Voice.setEnabled(s.voice);
     $('btn-sfx').classList.toggle('muted', !s.sfx);
     $('dev').hidden = !s.dev || this.mode === 'free';
+    $('dev-god').classList.toggle('on', !!(s.dev && s.godMode));
     $('btn-music').classList.toggle('muted', !s.music);
   };
   G.moonCount = function () {
@@ -353,7 +358,9 @@
     const r = this.run, cfg = CFG();
     el.classList.add('wrong');
     KQ.Audio.play('wrong'); setTimeout(() => KQ.Audio.play('heart'), 180);
-    r.hearts--; r.heartsLost++; r.streak = 0; r.justLost = true;
+    const god = this.store.data.settings.dev && this.store.data.settings.godMode;
+    if (!god) { r.hearts--; r.heartsLost++; }
+    r.streak = 0; r.justLost = !god;
     this.refreshHud(); r.justLost = false;
     const m = rand(cfg.messages.failure);
     if (r.hearts <= 0) {

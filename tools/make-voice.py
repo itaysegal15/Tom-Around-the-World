@@ -86,11 +86,12 @@ def make_gemini(text, style, path, voice=None):
                 return True
         except urllib.error.HTTPError as e:
             msg = e.read().decode('utf-8', 'replace')
-            print('  gemini error', e.code, msg[:300], file=sys.stderr)
+            ids = re.findall(r'"quotaId":\s*"([^"]+)"', msg)
+            print('  gemini error', e.code, ', '.join(sorted(set(ids))) or msg[:300], file=sys.stderr)
             if e.code in (401, 403):
                 raise SystemExit('Gemini: ' + msg[:300])
             if e.code == 429:
-                if re.search(r'per ?day|PerDay|daily', msg, re.I):
+                if any('PerDay' in q for q in ids) or re.search(r'per ?day|daily', msg, re.I):
                     raise OutOfQuota()
                 m = re.search(r'"retryDelay":\s*"(\d+)', msg)
                 time.sleep(min(90, int(m.group(1)) + 1 if m else 30))
