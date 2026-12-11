@@ -1023,3 +1023,10 @@ img.g-img.pixel, .fc-player img.pixel { image-rendering: pixelated; }
 
 .crew .beds { display: none; }
 .crew .pet-bed { width: clamp(130px, 46dvh, 210px); left: 0.5%; bottom: 2%; }
+/* passport: icon and number side by side (no badge on top) */
+.crew .passport-book { width: auto; padding: 0 10px 0 6px; display: flex; align-items: center; gap: 6px; flex-direction: row-reverse; }
+.crew .passport-book svg { width: 32px; height: 32px; }
+.crew .passport-book b { position: static; min-width: 0; height: auto; padding: 0; background: none; color: #ffe46b; font: 400 22px/1 var(--display); }
+/* moon shelf a little higher; the window a little to the left */
+.crew .shelf { top: calc(var(--sat) + 66px); }
+.crew .porthole { right: 4%; }
