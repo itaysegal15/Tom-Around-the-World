@@ -135,7 +135,7 @@ window.KOBI_CONFIG = {
     { id: 's-gefen',   name: 'הירח של גפן',          color: '#b388ff', picture: { image: 'assets/pets/moon-gefen.webp' }, hint: 'גפן בחללית!' },
     { id: 's-kirby',   name: 'הירח של קירבי',        color: '#ffb02e', picture: { image: 'assets/pets/moon-kirby.webp' }, hint: 'קירבי בחללית!' },
     { id: 's-dixie',   name: 'הירח של דיקסי',        color: '#7fb8ff', picture: { image: 'assets/pets/moon-dixie.webp' }, hint: 'דיקסי בחללית!' },
-    { id: 's-roko',    name: 'הירח של רוקו',         color: '#ffd23f', picture: { image: 'assets/pets/moon-roko.webp' }, hint: 'רוקו בחללית!' },
+    { id: 's-roko',    name: 'הירח של רוקו',         color: '#5fe07a', picture: { image: 'assets/pets/moon-roko.webp' }, hint: 'רוקו בחללית!' },
     { id: 's-friends', name: 'כל החברים שלי!',       color: '#ffd23f', picture: { image: 'assets/pets/moon-friends.webp' }, hint: 'כל החברים בחללית', gold: true },
     { id: 's-shooting',name: 'ירח הכוכב הנופל',      color: '#fff3a0', picture: { art: 'comet' }, hint: 'תפסת כוכב נופל' },
     { id: 's-ufo',     name: 'ירח הצלחת המעופפת',    color: '#7dffb0', picture: { art: 'ufo' }, hint: 'תפסת צלחת מעופפת' },
