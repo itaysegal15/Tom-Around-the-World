@@ -290,7 +290,7 @@
     const map = this.map, FX = KQ.FX, A = KQ.Audio, r = this.run;
     const recs = CFG().voice.countryRecordings || {};
     A.play('yay');
-    const real = map.ship, rr = real.getBoundingClientRect();
+    const real = map.ship, rr = (real.querySelector('.ship-svg') || real).getBoundingClientRect();
     const [sx, sy] = [rr.left + rr.width / 2, rr.top + rr.height / 2];
     const fl = document.createElement('div');
     fl.className = 'ship-flyer'; fl.innerHTML = KQ.Art.ship();
@@ -353,7 +353,7 @@
       ], { duration: 800 + i * 70, easing: 'ease-in', delay: i * 50 }).onfinish = () => st.remove();
     }
     // back to where the real ship waits
-    const back = real.getBoundingClientRect();
+    const back = (real.querySelector('.ship-svg') || real).getBoundingClientRect();
     await fly(tx, ty - rr.height * 0.45, back.left + back.width / 2, back.top + back.height / 2, 450, 10);
     done();
     await Promise.race([say2, sleep(4000)]);
