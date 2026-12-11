@@ -56,17 +56,18 @@ window.KOBI_CONFIG = {
     pitch: 1.35,          // higher + a bit faster sounds more excited
     autoReadNames: false, // read the 3 country names automatically on every question
     speakButton: true,    // the small round button that reads the 3 names aloud (right to left)
-    // Fixed voice lines. Add `audio` to use your own recording.
+    // Fixed voice lines. `say` = the same words with niqqud for better pronunciation.
+    // Add `audio` to use your own recording.
     lines: {
-      welcome:      { text: 'שלום תום! בוא נטוס מסביב לעולם!', audio: null },
-      gameOver:     { text: 'איזה מסע! בוא נטוס שוב!', audio: null },
-      newRecord:    { text: 'שיא חדש! תום שובר שיאים!', audio: null },
-      moonCollected:{ text: 'ירח חדש באוסף!', audio: null },
-      takeoff:      { text: 'המראה! טסים לחלל!', audio: null },
-      saturn:       { text: 'שבתאי! הכוכב הכי יפה בחלל!', audio: null },
-      pluto:        { text: 'גילית את המקום הסודי! פלוטו!', audio: null },
-      secret:       { text: 'וואו! מצאת ירח סודי!', audio: null },
-      streak:       { text: 'רצף מטורף!', audio: null },
+      welcome:      { text: 'שלום תום! בוא נטוס מסביב לעולם!', say: 'שָׁלוֹם תּוֹם! בּוֹא נָטוּס מִסָּבִיב לָעוֹלָם!', audio: null },
+      gameOver:     { text: 'איזה מסע! בוא נטוס שוב!', say: 'אֵיזֶה מַסָּע! בּוֹא נָטוּס שׁוּב!', audio: null },
+      newRecord:    { text: 'שיא חדש! תום שובר שיאים!', say: 'שִׂיא חָדָשׁ! תּוֹם שׁוֹבֵר שִׂיאִים!', audio: null },
+      moonCollected:{ text: 'ירח חדש באוסף!', say: 'יָרֵחַ חָדָשׁ בָּאוֹסֵף!', audio: null },
+      takeoff:      { text: 'המראה! טסים לחלל!', say: 'הַמְרָאָה! טָסִים לַחָלָל!', audio: null },
+      saturn:       { text: 'שבתאי! הכוכב הכי יפה בחלל!', say: 'שַׁבְּתַאי! הַכּוֹכָב הֲכִי יָפֶה בֶּחָלָל!', audio: null },
+      pluto:        { text: 'גילית את המקום הסודי! פלוטו!', say: 'גִּילִּיתָ אֶת הַמָּקוֹם הַסּוֹדִי! פְּלוּטוֹ!', audio: null },
+      secret:       { text: 'וואו! מצאת ירח סודי!', say: 'וָאוּ! מָצָאתָ יָרֵחַ סוֹדִי!', audio: null },
+      streak:       { text: 'רצף מטורף!', say: 'רֶצֶף מְטוֹרָף!', audio: null },
     },
     // Optional recordings of country names: { il: 'assets/audio/countries/il.mp3', ... }
     countryRecordings: {},
@@ -75,20 +76,20 @@ window.KOBI_CONFIG = {
   // ---- Messages (random) ---------------------------------------------------
   messages: {
     success: [
-      { text: 'אלוף תום!', audio: null },
-      { text: 'כל הכבוד!', audio: null },
-      { text: 'וואו! איך ידעת את זה?', audio: null },
-      { text: 'אתה יותר טוב מאבא!', audio: null },
-      { text: 'אין דברים כאלה!', audio: null },
-      { text: 'אפילו מריו לא ידע את זה!', audio: null },
-      { text: 'איזה תותח!', audio: null },
-      { text: 'שטויות במיץ ענבים!', audio: null },
+      { text: 'אלוף תום!', say: 'אַלּוּף תּוֹם!', audio: null },
+      { text: 'כל הכבוד!', say: 'כׇּל הַכָּבוֹד!', audio: null },
+      { text: 'וואו! איך ידעת את זה?', say: 'וָאוּ! אֵיךְ יָדַעְתָּ אֶת זֶה?', audio: null },
+      { text: 'אתה יותר טוב מאבא!', say: 'אַתָּה יוֹתֵר טוֹב מֵאַבָּא!', audio: null },
+      { text: 'אין דברים כאלה!', say: 'אֵין דְּבָרִים כָּאֵלֶּה!', audio: null },
+      { text: 'אפילו מריו לא ידע את זה!', say: 'אֲפִילוּ מָרְיוֹ לֹא יָדַע אֶת זֶה!', audio: null },
+      { text: 'איזה תותח!', say: 'אֵיזֶה תּוֹתָח!', audio: null },
+      { text: 'שטויות במיץ ענבים!', say: 'שְׁטוּיוֹת בְּמִיץ עֲנָבִים!', audio: null },
     ],
     failure: [
-      { text: 'כמעט! נסה שוב!', audio: null },
-      { text: 'לא נורא, אתה יכול!', audio: null },
-      { text: 'אופס! שטויות במיץ ענבים!', audio: null },
-      { text: 'בוא ננסה עוד פעם!', audio: null },
+      { text: 'כמעט! נסה שוב!', say: 'כִּמְעַט! נַסֵּה שׁוּב!', audio: null },
+      { text: 'לא נורא, אתה יכול!', say: 'לֹא נוֹרָא, אַתָּה יָכוֹל!', audio: null },
+      { text: 'אופס! שטויות במיץ ענבים!', say: 'אוּפְּס! שְׁטוּיוֹת בְּמִיץ עֲנָבִים!', audio: null },
+      { text: 'בוא ננסה עוד פעם!', say: 'בּוֹא נְנַסֶּה עוֹד פַּעַם!', audio: null },
     ],
   },
 
@@ -149,6 +150,10 @@ window.KOBI_CONFIG = {
       { id: 'cats',   name: 'cats',     art: 'catsShip', image: null, animation: 'ride', weight: 1, rare: true, catchable: true },
       { id: 'parade', name: 'מצעד',     art: 'parade', image: null, animation: 'parade', weight: 0.6, rare: true },
       { id: 'gold',   name: 'גשם כוכבים', art: 'starRain', image: null, animation: 'rain', weight: 0.8, rare: true },
+      // Surprise slots for your own character pictures (transparent PNG in assets/characters).
+      // They only appear once `image` is set.
+      { id: 'guest1', name: '', image: null, needsImage: true, animation: 'bounce', weight: 4 },
+      { id: 'guest2', name: '', image: null, needsImage: true, animation: 'dance', weight: 4 },
       // Add your own, e.g.:
       // { id: 'hero', name: 'הגיבור', image: 'assets/characters/hero.png', animation: 'bounce', weight: 3 },
     ],

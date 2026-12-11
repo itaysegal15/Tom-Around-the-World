@@ -86,12 +86,17 @@
       host.appendChild(el);
       const W = innerWidth;
       const st = { el, img: el.querySelector('img'), body: el.querySelector('.pet-body'), pet,
-        x: W * (0.14 + (0.68 * (i + 0.5)) / n), y: 0, vx: 0, vy: 0, dir: i % 2 ? -1 : 1,
+        x: this.bedX(i, n, W), y: 0, vx: 0, vy: 0, dir: i % 2 ? -1 : 1,
         mode: 'idle', until: performance.now() + rand(600, 2200), frame: 0, frameAt: 0 };
       pets.push(st);
       this.setPose(st, 'sit');
       this.bindPet(st);
       if (!this.loopOn) { this.loopOn = true; this.last = performance.now(); requestAnimationFrame((t) => this.loop(t)); }
+    },
+    bedX(i, n, W) { // start each pet on its own rug
+      const bed = document.querySelector('#crew .bed-' + i);
+      if (bed) { const r = bed.getBoundingClientRect(); if (r.width) return r.left + r.width / 2; }
+      return W * (0.14 + (0.68 * (i + 0.5)) / n);
     },
     setPose(st, pose) {
       st.pose = pose;

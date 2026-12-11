@@ -102,6 +102,10 @@
     } else if (id === 'neptune') {
       details = `<path d="M${cx - 80} ${cy - 25}h160M${cx - 80} ${cy + 20}h160" stroke="#9fd0ff" stroke-width="7" opacity=".35"/>
         <ellipse cx="${cx - 22}" cy="${cy + 2}" rx="18" ry="10" fill="#14207a" opacity=".7"/><path d="M${cx - 10} ${cy - 8}q12-6 22 0" stroke="#fff" stroke-width="4" fill="none" opacity=".7"/>`;
+    } else if (id === 'earth') {
+      details = `<path d="M${cx - 60} ${cy - 30}q20-25 45-10t20 25q-10 20-35 15t-30-30Z" fill="#5fd068"/><path d="M${cx + 10} ${cy + 5}q25-10 40 10t-5 40q-20 5-30-15t-5-35Z" fill="#4cc27a"/>
+        <path d="M${cx - 30} ${cy + 35}q15-5 25 10t-10 20q-15-5-15-30Z" fill="#8ee05a"/><ellipse cx="${cx}" cy="${cy - 74}" rx="30" ry="8" fill="#fff" opacity=".85"/>
+        <path d="M${cx - 70} ${cy + 10}q40-10 80 0M${cx - 20} ${cy - 50}q40-8 70 4" stroke="#fff" stroke-width="6" fill="none" opacity=".5" stroke-linecap="round"/>`;
     } else if (id === 'pluto') {
       details = `<path d="M${cx + 10} ${cy + 55} C${cx - 40} ${cy + 20} ${cx - 45} ${cy - 15} ${cx - 20} ${cy - 22} C${cx - 5} ${cy - 26} ${cx + 5} ${cy - 15} ${cx + 10} ${cy - 5} C${cx + 15} ${cy - 15} ${cx + 25} ${cy - 26} ${cx + 40} ${cy - 22} C${cx + 65} ${cy - 15} ${cx + 60} ${cy + 20} ${cx + 10} ${cy + 55}Z" fill="#fff6ea" opacity=".9"/>
         <circle cx="${cx - 45}" cy="${cy + 40}" r="9" fill="${p.c}" opacity=".5"/>`;
@@ -143,6 +147,16 @@ ${ringBack ? ringEl('back') : ''}
 <path d="M${cx - 52} ${cy - 50} A${r - 12} ${r - 12} 0 0 1 ${cx - 5} ${cy - r + 14}" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".45"/>
 ${ringBack ? ringEl('front') : ''}
 </svg>`;
+  }
+
+  function sun() {
+    const g = U('sun'), h = U('sh');
+    return `<svg class="planet-svg planet-sun" viewBox="0 0 220 220"><defs>
+      <radialGradient id="${g}" cx=".4" cy=".38" r=".7"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff8a1c"/></radialGradient>
+      <radialGradient id="${h}"><stop offset=".5" stop-color="#ffb627" stop-opacity=".7"/><stop offset="1" stop-color="#ff6a00" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="110" cy="110" r="108" fill="url(#${h})"/>
+      ${Array.from({ length: 12 }, (_, i) => `<path d="M110 110 L${110 + 100 * Math.cos(i * Math.PI / 6 - 0.12)} ${110 + 100 * Math.sin(i * Math.PI / 6 - 0.12)} L${110 + 100 * Math.cos(i * Math.PI / 6 + 0.12)} ${110 + 100 * Math.sin(i * Math.PI / 6 + 0.12)}Z" fill="#ffd23f" opacity=".55"/>`).join('')}
+      <circle cx="110" cy="110" r="72" fill="url(#${g})"/><circle cx="92" cy="96" r="7" fill="#fff" opacity=".35"/></svg>`;
   }
 
   // ---------------------------------------------------------------- Power Moons
@@ -361,5 +375,5 @@ ${hel ? '<circle cx="65" cy="52" r="52" fill="#bff3ff" fill-opacity=".25" stroke
   }
 
   window.KQ = window.KQ || {};
-  window.KQ.Art = { ICON, ship, planet, moon, mapPicture, robot, comet, alien, dragon, pup, cat, catsShip, shade };
+  window.KQ.Art = { ICON, ship, planet, sun, moon, mapPicture, robot, comet, alien, dragon, pup, cat, catsShip, shade };
 })();

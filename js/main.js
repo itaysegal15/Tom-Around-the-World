@@ -4,7 +4,7 @@
 
   // stop browser gestures: pinch-zoom, double-tap zoom, long-press menus, pull-to-refresh
   ['gesturestart', 'gesturechange', 'dblclick', 'contextmenu'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
-  document.addEventListener('touchmove', (e) => { if (!e.target.closest('.panel-body, .modal-card')) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', (e) => { if (!e.target.closest('.panel-body, .modal-card, .pp-grid, .fp-results, .fcard, .fpanel, .solar-track')) e.preventDefault(); }, { passive: false });
   document.addEventListener('touchstart', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
   // first touch unlocks audio (browser rule) and starts menu music
@@ -22,6 +22,7 @@
   KQ.Celebrations.init($('chars'), (id) => game.awardSecret(id, false));
   KQ.Pets.init(game);
   KQ.Free.init(game);
+  KQ.Solar.init(game);
   KQ.Eggs.init(game);
   KQ.Screens.renderMenu(game);
   KQ.Screens.hide('loading');

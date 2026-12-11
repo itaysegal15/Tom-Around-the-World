@@ -34,6 +34,7 @@
     $('btn-speak').hidden = !CFG().voice.speakButton;
     $('btn-center').addEventListener('click', () => this.recenter());
     $('moons-pill').addEventListener('click', () => this.openMoons());
+    $('progress').addEventListener('click', () => this.openSolar());
     $('dev-star').innerHTML = I.star; $('dev-heart').innerHTML = I.heart;
     $('dev').querySelectorAll('button[data-d]').forEach((b) => b.addEventListener('click', () => this.devScore(+b.dataset.d)));
     $('dev-win').addEventListener('click', () => { // dev: answer the current country correctly
@@ -410,6 +411,14 @@
     KQ.Audio.play('click'); KQ.Voice.stop();
     this.prevState = this.state; this.state = 'paused';
     KQ.Screens.openCollection(this, () => this.resume());
+  };
+
+  // tapping the planet bar opens the solar-system route map (the run waits meanwhile)
+  G.openSolar = function () {
+    if (!this.run || this.state === 'over' || this.state === 'paused') return;
+    KQ.Audio.play('click'); KQ.Voice.stop();
+    this.prevState = this.state; this.state = 'paused';
+    KQ.Solar.open(this.run.score, () => this.resume());
   };
 
   G.pause = function () {

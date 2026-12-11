@@ -34,10 +34,10 @@
     // counts only active gameplay seconds: a run is on screen, nothing paused or covering it
     isActive() {
       if (!game || document.hidden) return false;
-      if (game.mode === 'free') return !$('free').hidden && !document.querySelector('#menu.on, #crew.on, #settings.on, #confirm.on, #reveal.on');
+      if (game.mode === 'free') return !$('free').hidden && !document.querySelector('#menu.on, #crew.on, #settings.on, #confirm.on, #reveal.on, #solar.on');
       if (!game.run) return false;
       if (!['asking', 'flying', 'busy'].includes(game.state)) return false;
-      return !document.querySelector('#space.on, #pause.on, #reveal.on, #gameover.on, #settings.on, #menu.on, #crew.on');
+      return !document.querySelector('#space.on, #pause.on, #reveal.on, #gameover.on, #settings.on, #menu.on, #crew.on, #solar.on, #collection.on');
     },
     tick() {
       const now = performance.now(), dt = Math.min(2, (now - lastTick) / 1000);
@@ -55,7 +55,7 @@
       if (current) return;
       const pet = petId ? this.byId(petId) : pick(this.list());
       if (!pet) return;
-      let ways = ['walk', 'peekEdge', 'behindShip', 'corner', 'nap', 'behindUI'];
+      let ways = ['walk', 'peekEdge', 'behindShip', 'corner', 'nap']; // never from the top: the HUD would hide them
       if (game.mode === 'free') {
         ways = ['walk', 'peekEdge', 'corner', 'behindShip'];
         if (game.map.mode === 'globe' && game.map.R() < Math.min(innerWidth, innerHeight) * 0.62) ways.push('behindGlobe', 'behindGlobe');
@@ -148,8 +148,8 @@
       const z = this.zone(), h = Math.max(70, Math.min(104, (z.bottom - z.top) * 0.5));
       const st = current = this.make(pet, 'sit', layer, 'corner');
       const right = Math.random() < 0.5;
-      st.el.style.height = h + 'px'; st.el.style.top = (z.top + (document.getElementById('dev').hidden ? 8 : 44)) + 'px';
-      st.el.style[right ? 'right' : 'left'] = '70px';
+      st.el.style.height = h + 'px'; st.el.style.top = (z.top + (z.bottom - z.top - h) * 0.55) + 'px';
+      st.el.style[right ? 'right' : 'left'] = '18px';
       this.run(st, [
         { transform: 'scale(0) rotate(-20deg)' }, { transform: 'scale(1.15) rotate(5deg)', offset: 0.12 },
         { transform: 'scale(1) rotate(0)', offset: 0.2 }, { transform: 'scale(1)', offset: 0.85 }, { transform: 'scale(0)' },
@@ -177,7 +177,7 @@
     },
     // 8. (free travel) pops up from behind the round edge of the globe
     behindGlobe(pet) {
-      const m = game.map, R = m.R(), ang = rand(-160, -20) * Math.PI / 180, h = 78;
+      const m = game.map, R = m.R(), ang = (Math.random() < 0.5 ? rand(150, 205) : rand(-25, 30)) * Math.PI / 180, h = 78;
       const x = m.vp.cx + Math.cos(ang) * R, y = m.vp.cy + Math.sin(ang) * R;
       const st = current = this.make(pet, 'peek', layer, 'behind-globe');
       st.el.style.height = h + 'px'; st.el.style.left = x + 'px'; st.el.style.top = y + 'px';

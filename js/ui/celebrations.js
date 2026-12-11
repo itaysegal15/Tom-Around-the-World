@@ -38,7 +38,7 @@
     const A = KQ.Audio;
     const label = document.createElement('div');
     label.className = 'char-name';
-    label.textContent = nameFor(ch) + '!';
+    label.textContent = nameFor(ch) ? nameFor(ch) + '!' : '';
     if (ch.animation === 'rain') {
       KQ.FX.rain(90); A.play('sparkle'); setTimeout(() => A.play('sparkle'), 500);
       label.textContent = 'גשם כוכבים!';
@@ -93,7 +93,7 @@
       if (answerIndex < 2 || answerIndex - lastAt < cfg.minGap) return false;
       if (Math.random() > cfg.chance) return false;
       lastAt = answerIndex; count++;
-      play(pickWeighted(cfg.characters));
+      play(pickWeighted(cfg.characters.filter((c) => !c.needsImage || c.image)));
       return true;
     },
     force(id) {

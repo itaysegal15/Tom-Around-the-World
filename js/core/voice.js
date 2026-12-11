@@ -38,14 +38,15 @@
       const est = 900 + (item.text || '').length * 110;
       let guard = setTimeout(resolve, est + 3000);
       const packed = item.audio || (window.KOBI_VOICE_PACK || {})[item.text];
+      const spoken = item.say || item.text; // `say`: the same words with niqqud, so the voice pronounces them right
       if (packed) {
         const a = new Audio(packed);
         currentAudio = a;
-        a.onended = done; a.onerror = () => { currentAudio = null; ttsSpeak(item.text, done, myToken); };
-        a.play().catch(() => ttsSpeak(item.text, done, myToken));
+        a.onended = done; a.onerror = () => { currentAudio = null; ttsSpeak(spoken, done, myToken); };
+        a.play().catch(() => ttsSpeak(spoken, done, myToken));
         return;
       }
-      ttsSpeak(item.text, done, myToken);
+      ttsSpeak(spoken, done, myToken);
     });
   }
 
