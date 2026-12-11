@@ -1,6 +1,7 @@
 /* Inside Tom's spaceship: a cozy little room where every pet he has discovered lives.
    Pets wander, nap and play on their own; tapping them makes them react. A shelf shows the
-   secret moons he has found. */
+   secret moons he has found, the statues and decorations he bought, his flag stickers,
+   and a basket to throw the pets into. */
 (function () {
   const $ = (id) => document.getElementById(id);
   const CFG = () => window.KOBI_CONFIG;
@@ -20,20 +21,42 @@
       const el = $('crew'), A = KQ.Art, P = KQ.Pets;
       const crew = P.list().filter((p) => game.store.data.crew[p.id]);
       const secrets = CFG().secretMoons.filter((m) => game.store.hasMoon(m.id));
+      const d = game.store.data, SH = KQ.SHOP, SA = KQ.ShopArt;
+      const statues = SH.statues.filter((x) => game.store.owns(x.id));
+      const decor = SH.decor.filter((x) => game.store.owns(x.id));
       el.innerHTML = `
         <div class="room">
           <div class="hull"></div>
           <div class="porthole"><div class="ph-space"></div><div class="globe ph-earth"><div class="tex"></div></div><div class="ph-glass"></div></div>
           <div class="shelf"><div class="shelf-moons">${secrets.map((m) => `<button class="shelf-moon" data-id="${m.id}">${A.moon(m)}</button>`).join('')}</div><div class="shelf-board"></div></div>
           <div class="console"><i></i><i></i><i></i></div>
+          <div class="room-stickers"></div>
+          <div class="hoop" id="hoop"><div class="hoop-board"><span>סלים</span><b id="hoop-score">${d.baskets || 0}</b></div><div class="hoop-net"></div><div class="hoop-rim"></div></div>
           <button class="passport-book" id="crew-pass" aria-label="הדרכון שלי">${A.ICON.passport}<b>${this.discovered(game).length}</b></button>
           <div class="floor"><div class="rug"></div>${crew.length ? '' : '<div class="paws"></div>'}</div>
+          <div class="statues-row">${statues.map((x) => `<button class="statue-btn" data-id="${x.id}" aria-label="${x.name}">${SA.statue(x)}</button>`).join('')}</div>
+          ${decor.map((x) => `<button class="decor decor-${x.art}" data-id="${x.id}" aria-label="${x.name}">${SA.decor(x.art)}</button>`).join('')}
           <div class="beds">${P.list().map((p, i) => `<div class="bed bed-${i}"></div>`).join('')}</div>
           <div class="crew-pets"></div>
         </div>
         <button class="back-btn crew-back" id="crew-back" aria-label="חזרה">${A.ICON.back}</button>
+        <button class="shop-btn room-shop" id="crew-shop" aria-label="חנות"><span class="sb-label">חנות</span>${KQ.Coins.pill()}</button>
         <div class="fpanel crew-panel" id="crew-panel" hidden></div>
         <aside class="fcard crew-card" id="crew-card" hidden></aside>`;
+      this.paint(el, d.wall);
+      this.stickers(el, game);
+      el.querySelectorAll('.statue-btn').forEach((b) => b.onclick = () => {
+        KQ.Audio.play('pop'); b.classList.remove('wob'); void b.offsetWidth; b.classList.add('wob');
+        KQ.Shop.openItem(KQ.Shop.find(b.dataset.id), { from: 'room' });
+      });
+      el.querySelectorAll('.decor').forEach((b) => b.onclick = () => {
+        const it = SH.decor.find((x) => x.id === b.dataset.id);
+        b.classList.remove('go'); void b.offsetWidth; b.classList.add('go');
+        KQ.Audio.play(it.art === 'rocket' ? 'launch' : it.art === 'disco' ? 'magic' : 'boing');
+        const r = b.getBoundingClientRect(); KQ.FX.burst(r.left + r.width / 2, r.top + r.height / 2, '#ffd23f', 14);
+        KQ.Voice.say(it.name);
+      });
+      $('crew-shop').onclick = () => KQ.Shop.open(game, () => this.open(game));
       $('crew-pass').onclick = () => this.openPassport(game);
       const tex = KQ.Screens._tex;
       if (tex) {
@@ -53,6 +76,65 @@
       crew.forEach((p, i) => this.addPet(host, p, i, crew.length));
     },
     close() { stopAll(); KQ.Voice.stop(); KQ.Screens.hide('crew'); },
+
+    // the colour Tom chose in the shop for the inside of his spaceship
+    paint(el, id) {
+      const c = KQ.SHOP.colors.find((x) => x.id === id) || KQ.SHOP.colors[0], room = el.querySelector('.room');
+      [['--w1', c.wall[0]], ['--w2', c.wall[1]], ['--f1', c.floor[0]], ['--f2', c.floor[1]], ['--ln', c.line]].forEach(([k, v]) => room.style.setProperty(k, v));
+      room.classList.toggle('starry', !!c.stars);
+    },
+
+    // flag stickers on the wall: Tom can drag them anywhere; tapping one tells its country
+    stickers(el, game) {
+      const d = game.store.data, host = el.querySelector('.room-stickers');
+      const codes = Object.keys(d.stickers || {}).filter((c) => game.store.owns('sk-' + c));
+      codes.forEach((code, i) => {
+        if (!Array.isArray(d.stickers[code])) d.stickers[code] = [rand(0.22, 0.56), rand(0.18, 0.5)];
+        const [fx, fy] = d.stickers[code];
+        const s = document.createElement('div');
+        s.className = 'wall-sticker'; s.innerHTML = KQ.ShopArt.sticker(code);
+        s.style.left = fx * 100 + '%'; s.style.top = fy * 100 + '%';
+        s.style.setProperty('--r', (((code.charCodeAt(0) * 7 + code.charCodeAt(1) * 3) % 21) - 10) + 'deg');
+        host.appendChild(s);
+        let down = null;
+        s.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); s.setPointerCapture && s.setPointerCapture(e.pointerId); down = { x: e.clientX, y: e.clientY, moved: false }; });
+        s.addEventListener('pointermove', (e) => {
+          if (!down) return;
+          if (!down.moved && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) { down.moved = true; s.classList.add('lift'); KQ.Audio.play('pop'); }
+          if (down.moved) {
+            const r = host.getBoundingClientRect();
+            const nx = clamp((e.clientX - r.left) / r.width, 0.02, 0.95), ny = clamp((e.clientY - r.top) / r.height, 0.06, 0.9);
+            s.style.left = nx * 100 + '%'; s.style.top = ny * 100 + '%'; d.stickers[code] = [nx, ny];
+          }
+        });
+        const up = () => {
+          if (!down) return;
+          const moved = down.moved; down = null; s.classList.remove('lift');
+          if (moved) { game.store.save(); KQ.Audio.play('click'); return; }
+          KQ.Audio.play('pop');
+          KQ.Free.renderCard($('crew-card'), game.byCode[code], { onClose: () => { $('crew-card').hidden = true; } });
+        };
+        s.addEventListener('pointerup', up); s.addEventListener('pointercancel', up);
+      });
+      game.store.save();
+    },
+
+    // the basket: a pet thrown through the hoop scores; 10 baskets bring a secret moon
+    hoopHit(st, prevMid, mid, cx) {
+      const hoop = document.getElementById('hoop'); if (!hoop) return false;
+      const r = hoop.querySelector('.hoop-rim').getBoundingClientRect();
+      const ry = r.top + r.height / 2, rc = r.left + r.width / 2;
+      if (!(prevMid < ry && mid >= ry && Math.abs(cx - rc) < r.width * 0.55)) return false;
+      const game = KQ.game, d = game.store.data;
+      d.baskets = (d.baskets || 0) + 1; game.store.save();
+      const sc = document.getElementById('hoop-score'); sc.textContent = d.baskets;
+      sc.classList.remove('bump'); void sc.offsetWidth; sc.classList.add('bump');
+      hoop.classList.remove('score'); void hoop.offsetWidth; hoop.classList.add('score');
+      KQ.Audio.play('swish'); KQ.FX.confetti(rc, ry, 40);
+      st.vx = (rc - cx) * 2; // drop straight through the net
+      if (d.baskets >= KQ.SHOP.basketGoal) setTimeout(() => game.awardSecretAt('s-basket', rc, ry), 500);
+      return true;
+    },
 
     // Tom's passport: every country he has identified correctly in the adventure
     discovered(game) {
@@ -136,8 +218,8 @@
         if (d.dragging) {
           const h = d.hist, a = h[0], b = h[h.length - 1], dt = a && b ? Math.max(16, b.t - a.t) : 16;
           st.vx = a ? clamp(((b.x - a.x) / dt) * 1000, -900, 900) : 0;
-          st.vy = a ? clamp((-(b.y - a.y) / dt) * 1000, -600, 900) : 0;
-          st.mode = 'fall';
+          st.vy = a ? clamp((-(b.y - a.y) / dt) * 1000, -600, 1250) : 0;
+          st.mode = 'fall'; st.scored = false;
         } else if (st.mode !== 'react') {
           this.react(st, e.clientX, e.clientY);
         }
@@ -192,7 +274,9 @@
           if (now > st.until) { st.mode = 'idle'; st.y = 0; st.partner = null; this.setPose(st, 'sit'); st.until = now + rand(1500, 3000); }
         }
         if (st.mode === 'fall') {
+          const r0 = st.el.getBoundingClientRect(), prevMid = r0.top + r0.height / 2;
           st.vy -= 2200 * dt; st.y += st.vy * dt; st.x += st.vx * dt; st.vx *= 0.99;
+          if (st.vy < 0 && !st.scored) st.scored = this.hoopHit(st, prevMid, prevMid - st.vy * dt, r0.left + r0.width / 2);
           if (st.x < 30 || st.x > W - 30) { st.x = clamp(st.x, 30, W - 30); st.vx = -st.vx * 0.6; }
           if (st.y <= 0) {
             st.y = 0;

@@ -28,6 +28,7 @@
     const I = KQ.Art.ICON;
     $('score-ico').innerHTML = I.star;
     $('moon-ico').innerHTML = KQ.Art.moon({ color: '#ffd23f', emblem: 'star' });
+    $('coin-ico').innerHTML = KQ.ShopArt.coin();
     $('btn-speak').innerHTML = I.speaker;
     $('btn-center').innerHTML = I.target;
     $('btn-pause').innerHTML = I.pause;
@@ -44,7 +45,7 @@
     $('dev-egg').addEventListener('click', () => { // dev: trigger a random surprise right now
       KQ.Audio.play('click');
       const r = Math.random();
-      if (r < 0.6) KQ.Pets.encounter(); else if (r < 0.8) KQ.Eggs.shootingStar(); else KQ.Eggs.ufo();
+      if (r < 0.35) KQ.Pets.encounter(); else if (r < 0.75) KQ.Guests.random(); else if (r < 0.88) KQ.Eggs.shootingStar(); else KQ.Eggs.ufo();
     });
     $('dev').querySelectorAll('button[data-h]').forEach((b) => b.addEventListener('click', () => this.devHearts(+b.dataset.h)));
     $('btn-sfx').innerHTML = I.sfx;
@@ -223,6 +224,7 @@
     KQ.Audio.play('correct');
     const rc = el.getBoundingClientRect();
     KQ.FX.confetti(rc.left + rc.width / 2, rc.top + 10, 46);
+    KQ.Coins.earn(KQ.SHOP.earn.correct, rc.left + rc.width / 2, rc.top + rc.height / 2);
     r.score++; r.streak++; r.answers++; r.maxStreak = Math.max(r.maxStreak, r.streak); r.justLost = false;
     if (t.r === 'africa') r.africa++;
     if (t.t === 3) r.tiny++;
@@ -381,6 +383,7 @@
     KQ.Audio.play('zoom');
     await this.map.flyTo(this.map.worldView(), { duration: 1100, fromCountry: r.last, onFrame: (x, y, a) => KQ.FX.trail(x, y, a) });
     const had = this.store.hasMoon(ms.moon.id);
+    KQ.Coins.earn(KQ.SHOP.earn.milestone);
     this.store.addMoon(ms.moon.id);
     if (!had) r.moons.push(ms.moon);
     await KQ.Space.journey(ms, had, $('moons-pill'));
@@ -485,6 +488,7 @@
   G.awardSecretAt = function (id, x, y) {
     const moon = CFG().secretMoons.find((s) => s.id === id);
     if (!moon || this.store.hasMoon(id)) return false;
+    KQ.Coins.at(x, y);
     this.store.addMoon(id);
     if (this.run) this.run.moons.push(moon);
     KQ.Screens.discover(moon, x, y, () => this.refreshHud());

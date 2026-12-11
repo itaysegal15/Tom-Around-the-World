@@ -122,6 +122,7 @@
           const roll = Math.random(), pl = $('.space-planet', root);
           if (roll < 0.35) KQ.Pets.behindPlanet(root, pl);
           else if (roll < 0.55) KQ.Eggs.alienBehindPlanet(root, pl);
+          else if (roll < 0.85) KQ.Guests.spaceFly(root);
         });
         at(3000 * L, () => {
           root.classList.add('title-in'); A.play('sparkle');

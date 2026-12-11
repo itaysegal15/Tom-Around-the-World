@@ -214,6 +214,7 @@ ${ringBack ? ringEl('front') : ''}
       case 'ufo': return '<ellipse cx="50" cy="44" rx="13" ry="12" fill="#bff6ff" stroke="#fff" stroke-width="2.5"/><ellipse cx="50" cy="56" rx="28" ry="9" fill="#8fa3c8" stroke="#fff" stroke-width="2.5"/><circle cx="36" cy="57" r="2.6" fill="#ffe14d"/><circle cx="50" cy="60" r="2.6" fill="#ff5fa2"/><circle cx="64" cy="57" r="2.6" fill="#7dffb0"/><path d="M40 66 34 80M50 68v14M60 66l6 14" stroke="#fff59a" stroke-width="3" opacity=".7"/>';
       case 'alien': return '<path d="M42 30 36 22M58 30l6-8" stroke="#2b6e1b" stroke-width="2.5"/><circle cx="36" cy="22" r="3" fill="#ffd23f"/><circle cx="64" cy="22" r="3" fill="#ffd23f"/><ellipse cx="50" cy="52" rx="22" ry="24" fill="#7ee35a" stroke="#2b6e1b" stroke-width="2.5"/><circle cx="41" cy="48" r="5.5" fill="#fff"/><circle cx="59" cy="48" r="5.5" fill="#fff"/><circle cx="42" cy="49" r="2.6" fill="#1b2466"/><circle cx="60" cy="49" r="2.6" fill="#1b2466"/><path d="M42 62q8 7 16 0" stroke="#1b4d1b" stroke-width="2.5" fill="none"/>';
       case 'mystery': return '<circle cx="50" cy="50" r="20" fill="#2a1a6a"/><path d="M50 30 A20 20 0 1 1 49.9 30" fill="none"/><text x="50" y="62" text-anchor="middle" font-size="34" font-family="Secular One, sans-serif" fill="#e8d6ff">?</text><circle cx="30" cy="32" r="2" fill="#fff"/><circle cx="70" cy="70" r="2.4" fill="#fff"/><circle cx="72" cy="30" r="1.6" fill="#fff"/>';
+      case 'hoop': return '<rect x="34" y="22" width="34" height="22" rx="3" fill="#fff" stroke="#1b2466" stroke-width="2"/><rect x="44" y="30" width="14" height="10" fill="none" stroke="#ff5f2a" stroke-width="2"/><path d="M38 46H64L60 66H42Z" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M42 46l6 20M50 46v20M58 46l-6 20" stroke="#fff" stroke-width="1.6"/><ellipse cx="51" cy="46" rx="14" ry="4" fill="none" stroke="#ff5f2a" stroke-width="3.4"/><circle cx="30" cy="62" r="9" fill="#ff8c2a" stroke="#1b2466" stroke-width="2"/><path d="M21 62h18M30 53v18" stroke="#1b2466" stroke-width="1.4"/>';
       case 'cat': { const c = (window.KOBI_CONFIG.cats || [])[0] || { fur: '#ffa25e', stripes: '#d9792a' }; return `<g transform="translate(50 54) scale(.95)">${catHead(c.fur, c.stripes)}</g>`; }
       default: return `<g fill="#fff" stroke="${shade(m.color || '#888', -120)}" stroke-width="2.2">${EMBLEM[m.emblem] || EMBLEM.star}</g>`;
     }
@@ -225,7 +226,7 @@ ${ringBack ? ringEl('front') : ''}
      (a planet, a flag, a real map region or a little drawing — see config.js `picture`). */
   const CRES = { cut: [73, 33, 33], pic: [72, 36, 18] }; // crescent bite + picture medallion (x, y, r)
   function moon(m, opts = {}) {
-    const id = U('mn'), gl = U('mg'), rg = U('mr'), cl = U('mw'), sh = U('ms'), mk = U('mk');
+    const id = U('mn'), gl = U('mg'), rg = U('mr'), cl = U('mw'), sh = U('ms'), mk = U('mk'), cb = U('mb');
     const [bx, by, br] = CRES.cut, [px, py, pr] = CRES.pic;
     const crescentMask = `<mask id="${mk}"><rect x="-20" y="-20" width="140" height="140" fill="#fff"/><circle cx="${bx}" cy="${by}" r="${br}" fill="#000"/></mask>`;
     if (opts.locked) {
@@ -248,6 +249,8 @@ ${ringBack ? ringEl('front') : ''}
       inner = `<svg x="${50 - 34 * wide}" y="16" width="${68 * wide}" height="68" viewBox="${vb.join(' ')}" preserveAspectRatio="xMidYMid meet">${body}</svg>`;
     } else if (p.flag) {
       inner = `<image href="flags/${p.flag}.svg" x="10" y="20" width="80" height="60" preserveAspectRatio="xMidYMid slice"/>`;
+    } else if (p.sprite) { // a character picture (e.g. the surprise guests) inside the window
+      inner = `<rect x="20" y="20" width="60" height="60" fill="${shade(c, 40)}" opacity=".55"/><image href="${p.sprite}" x="23" y="24" width="54" height="54" preserveAspectRatio="xMidYMid meet" style="image-rendering:pixelated"/>`;
     } else if (p.map) {
       inner = `<image href="${mapPicture(p.map)}" x="19" y="19" width="62" height="62"/>`;
     } else {
@@ -270,6 +273,7 @@ ${ringBack ? ringEl('front') : ''}
 <radialGradient id="${sh}" cx=".2" cy=".2" r="1"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#0a0630" stop-opacity=".5"/></radialGradient>
 <linearGradient id="${rg}" x1="0" x2="1"><stop offset="0" stop-color="${shade(c, -40)}"/><stop offset=".5" stop-color="#fffbe8"/><stop offset="1" stop-color="${shade(c, -30)}"/></linearGradient>
 <clipPath id="${cl}"><circle cx="50" cy="50" r="30"/></clipPath>
+<clipPath id="${cb}"><circle cx="50" cy="50" r="43.5"/></clipPath>
 ${crescentMask}
 </defs>
 <circle cx="50" cy="50" r="62" fill="url(#${gl})" class="moon-glow"/>
@@ -279,7 +283,7 @@ ${rings ? ringSvg('back') : ''}
   ${craters}
   <circle cx="50" cy="50" r="44" fill="url(#${sh})"/>
   <circle cx="50" cy="50" r="42.6" fill="none" stroke="${shade(c, -90)}" stroke-width="2.8"/>
-  <circle cx="${bx}" cy="${by}" r="${br + 1.4}" fill="none" stroke="${shade(c, -90)}" stroke-width="2.8"/>
+  <circle cx="${bx}" cy="${by}" r="${br + 1.4}" fill="none" stroke="${shade(c, -90)}" stroke-width="2.8" clip-path="url(#${cb})"/>
   <path d="M14 58 A37 37 0 0 1 30 18" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".75"/>
 </g>
 <g transform="translate(${px} ${py}) scale(${k}) translate(-50 -50)">

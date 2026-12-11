@@ -1,7 +1,7 @@
 // collects every sentence the game can say: [key text, spoken text, style]
 global.window = globalThis; global.document = { getElementById: () => null };
 const R = (p) => require(require('path').join(__dirname, '..', p));
-R('config.js'); R('js/data/world.js'); R('js/data/meta.js'); R('js/data/landmarks.js'); R('js/data/planets.js');
+R('config.js'); R('js/data/world.js'); R('js/data/meta.js'); R('js/data/landmarks.js'); R('js/data/planets.js'); R('js/data/shop.js');
 R('js/ui/free.js');
 const C = KOBI_CONFIG, out = new Map();
 const add = (text, say, style) => { if (text && !out.has(text)) out.set(text, [text, say || text, style || 'cheer']); };
@@ -19,5 +19,13 @@ C.secretMoons.forEach((m) => add(m.name));
 add('כבר יש לך את הירח הזה!');
 KQ.LANDMARKS.forEach((l) => { add(l.name + '!'); add(l.fact, null, 'info'); });
 KQ.SOLAR.forEach((b) => { add(b.name + '!'); b.facts.forEach((f) => add(f, null, 'info')); });
+// shop, spaceship room and surprise guests
+add('החנות של ' + C.player.nickname + '!');
+const names = new Map(countries.map((c) => [c.c, (C.nameOverrides || {})[c.c] || c.he]));
+KQ.SHOP.statues.forEach((s) => { add(s.name + '!'); add('נמצא ב' + names.get(s.country) + '.', null, 'info'); add(s.fact, null, 'info'); add('קנית ' + s.name + '!'); });
+KQ.SHOP.colors.forEach((c) => { add(c.name + '!'); add('קנית ' + c.name + '!'); });
+KQ.SHOP.decor.forEach((d) => { add(d.name); add(d.name + '!'); add('קנית ' + d.name + '!'); });
+countries.forEach((c) => { const n = 'מדבקה של ' + names.get(c.c); add(n + '!'); add('קנית ' + n + '!'); });
+['מריו', 'אסטרו', 'סוניק', 'צ׳ייס', 'ריזי', 'הלמינגס'].forEach((n) => add(n + '!'));
 require('fs').writeFileSync(require('path').join(__dirname, 'voice-texts.json'), JSON.stringify([...out.values()], null, 0));
 console.log(out.size, 'sentences');

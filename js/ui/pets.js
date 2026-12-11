@@ -222,6 +222,7 @@
     tap(st, x, y) {
       if (st.tapped) return;
       st.tapped = true;
+      KQ.Coins.earn(KQ.SHOP.earn.surprise, x, y);
       st.anims.forEach((a) => a.pause());           // the pet stops right where it is
       clearInterval(st.walkTimer);
       this.react(st.el, st.img, st.pet, st.pose, x, y);

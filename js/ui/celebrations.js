@@ -66,6 +66,7 @@
         e.stopPropagation();
         if (el.dataset.caught) return;
         el.dataset.caught = 1;
+        KQ.Coins.earn(KQ.SHOP.earn.surprise, e.clientX, e.clientY);
         KQ.FX.burst(e.clientX, e.clientY, '#ffa25e', 30);
         A.play('moon');
         onCatch && onCatch('s-cats');

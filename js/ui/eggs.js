@@ -14,7 +14,7 @@
   function award(id, x, y) { game.awardSecretAt(id, x, y); }
 
   function tappable(el, onTap) {
-    el.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); if (el.dataset.tapped) return; el.dataset.tapped = 1; onTap(e.clientX, e.clientY); });
+    el.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); if (el.dataset.tapped) return; el.dataset.tapped = 1; KQ.Coins.earn(KQ.SHOP.earn.surprise, e.clientX, e.clientY); onTap(e.clientX, e.clientY); });
   }
 
   const Eggs = {

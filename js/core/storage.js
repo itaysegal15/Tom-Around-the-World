@@ -12,7 +12,12 @@
     asked: {},
     visited: {},      // Free Travel passport: country -> first visit time (separate from quiz)
     crew: {},         // pet id -> timestamp it joined Tom's spaceship crew
-    petTaps: {},      // pet id -> number of times tapped        // country code -> times asked (drives "unseen first")
+    petTaps: {},      // pet id -> number of times tapped
+    coins: 0,         // Tom's coins (correct answers, surprises, moons) to spend in the shop
+    owned: {},        // shop item id -> time bought
+    wall: 'blue',     // colour of the inside of the spaceship
+    stickers: {},     // flag sticker country -> [x, y] position on the room wall (fractions)
+    baskets: 0,       // pets thrown into the basket in the crew room
     settings: { sfx: true, music: true, voice: true, fullscreen: true, dev: false, mapMode: 'globe', flagMap: false, autoNarrate: false },
   });
 
@@ -45,9 +50,23 @@
   Store.prototype.addMoon = function (id) {
     if (this.data.moons[id]) return false;
     this.data.moons[id] = Date.now();
-    this.save();
+    this.addCoins(Store.MOON_COINS);
     return true;
   };
+  // coins: every gain goes through here so the screen can show it (Store.onCoins)
+  Store.prototype.addCoins = function (n) {
+    this.data.coins = Math.max(0, (this.data.coins || 0) + n);
+    this.save();
+    if (n && Store.onCoins) Store.onCoins(n, this.data.coins);
+  };
+  Store.prototype.owns = function (id) { return !!this.data.owned[id]; };
+  Store.prototype.buy = function (id, price) {
+    if (this.owns(id) || (this.data.coins || 0) < price) return false;
+    this.data.owned[id] = Date.now();
+    this.addCoins(-price);
+    return true;
+  };
+  Store.MOON_COINS = 10;
   Store.prototype.unseenSet = function (codes) {
     const unseen = codes.filter((c) => !this.data.asked[c]);
     if (unseen.length) return new Set(unseen);

@@ -28,6 +28,7 @@
     <div class="pill score"><span class="ico" id="score-ico"></span><span class="score-num" id="score">0</span></div>
     <div class="pill progress" id="progress"><span class="from"></span><div class="track"><div class="fillbar" id="progress-fill"></div></div><span class="mini-planet" id="next-planet"></span></div>
     <div class="pill moons-pill" id="moons-pill"><span class="ico" id="moon-ico"></span><span id="moons">0</span></div>
+    <div class="pill coin-pill hud-coins" id="coins-pill" data-coins><span class="ico" id="coin-ico"></span><b>0</b></div>
     <button class="hud-btn" id="btn-sfx" aria-label="צלילים"></button>
     <button class="hud-btn" id="btn-music" aria-label="מוזיקה"></button>
     <button class="hud-btn" id="btn-pause" aria-label="הפסקה"></button>
@@ -58,6 +59,8 @@
   <section class="screen modal" id="settings"></section>
   <section class="screen crew" id="crew"></section>
   <section class="screen solar" id="solar"></section>
+  <section class="screen panel-screen shop" id="shop"></section>
+  <section class="screen modal item-modal" id="item"></section>
   <section class="screen modal" id="confirm"></section>
   <section class="screen modal reveal" id="reveal"></section>
   <section class="screen on" id="loading"><div>טוען את העולם...</div><div class="bar"><i></i></div></section>
@@ -79,6 +82,7 @@
 <script src="js/data/landmarks.js"></script>
 <script src="js/data/flag-uv.js"></script>
 <script src="js/data/planets.js"></script>
+<script src="js/data/shop.js"></script>
 <script src="js/core/geodata.js"></script>
 <!-- engine -->
 <script src="js/core/storage.js"></script>
@@ -87,6 +91,7 @@
 <script src="js/core/voice.js"></script>
 <script src="js/art/art.js"></script>
 <script src="js/art/landmarks-art.js"></script>
+<script src="js/art/shop-art.js"></script>
 <script src="js/ui/fx.js"></script>
 <script src="js/ui/map.js"></script>
 <script src="js/ui/celebrations.js"></script>
@@ -97,6 +102,9 @@
 <script src="js/ui/eggs.js"></script>
 <script src="js/ui/free.js"></script>
 <script src="js/ui/solar.js"></script>
+<script src="js/ui/coins.js"></script>
+<script src="js/ui/shop.js"></script>
+<script src="js/ui/guests.js"></script>
 <script src="js/game.js"></script>
 <script src="js/main.js"></script>
 </body>

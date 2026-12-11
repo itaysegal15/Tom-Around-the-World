@@ -59,7 +59,8 @@
           <div class="menu-saturn" id="m-saturn">${A().planet('saturn')}</div>
           <div class="hero" id="m-hero" role="button" aria-label="החללית שלי">${cfg.player.homeImage ? `<img src="${esc(cfg.player.homeImage)}" alt="" draggable="false">` : A().ship()}<i class="hero-glow"></i></div>
         </div>
-        <button class="hud-btn corner-btn" id="m-settings" aria-label="הגדרות">${A().ICON.gear}</button>`;
+        <button class="hud-btn corner-btn" id="m-settings" aria-label="הגדרות">${A().ICON.gear}</button>
+        <button class="shop-btn" id="m-shop" aria-label="חנות"><span class="sb-label">חנות</span>${KQ.Coins.pill()}</button>`;
       // globe texture
       requestAnimationFrame(() => {
         if (!this._tex) this._tex = globeTexture();
@@ -73,6 +74,7 @@
       $('m-hero').onclick = () => { KQ.Audio.play('pop'); KQ.Crew.open(game); };
       KQ.Eggs.menuVisit();
       $('m-moons').onclick = () => { KQ.Audio.play('click'); this.openCollection(game); };
+      $('m-shop').onclick = () => KQ.Shop.open(game);
       $('m-records').onclick = () => { KQ.Audio.play('click'); this.openRecords(game); };
       $('m-settings').onclick = () => { KQ.Audio.play('click'); this.openSettings(game); };
       let taps = 0, tapTimer;
@@ -87,8 +89,9 @@
     allMoons() {
       const cfg = CFG();
       return {
-        planets: cfg.milestones.map((m) => Object.assign({ planetName: m.name, secret: !!m.secret }, m.moon)),
-        secrets: cfg.secretMoons.map((m) => Object.assign({ secret: true }, m)),
+        planets: cfg.milestones.filter((m) => !m.secret).map((m) => Object.assign({ planetName: m.name }, m.moon)),
+        secrets: [...cfg.milestones.filter((m) => m.secret).map((m) => Object.assign({ secret: true, hint: 'הגעת עד ' + m.name + '!' }, m.moon)),
+          ...cfg.secretMoons.map((m) => Object.assign({ secret: true }, m))],
       };
     },
 
@@ -98,8 +101,8 @@
       const have = [...planets, ...secrets].filter((m) => st.hasMoon(m.id)).length;
       const tile = (m, sub) => {
         const ok = st.hasMoon(m.id);
-        return `<button class="moon-tile ${ok ? 'have' : ''}" data-id="${esc(m.id)}">${A().moon(m, { locked: !ok })}
-          <div class="mt-name">${ok ? esc(m.name) : m.secret ? 'סוד!' : '???'}</div><div class="mt-sub">${esc(ok ? sub(m) : m.secret ? 'ירח נסתר' : sub(m))}</div></button>`;
+        return `<button class="moon-tile ${ok ? 'have' : ''} ${m.mega ? 'mega' : ''}" data-id="${esc(m.id)}">${A().moon(m, { locked: !ok })}
+          <div class="mt-name">${ok ? esc(m.name) : m.mega ? 'הסוד הכי גדול!' : m.secret ? 'סוד!' : '???'}</div><div class="mt-sub">${esc(ok ? sub(m) : m.mega ? 'רק לגיבורי עולם' : m.secret ? 'ירח נסתר' : sub(m))}</div></button>`;
       };
       const el = $('collection');
       el.innerHTML = `${stars(60)}<div class="panel-head"><button class="back-btn" id="c-back">${A().ICON.back}</button><h2>אוסף הירחים שלי</h2>

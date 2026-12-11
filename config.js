@@ -131,7 +131,15 @@ window.KOBI_CONFIG = {
     { id: 's-ufo',     name: 'ירח הצלחת המעופפת',    color: '#7dffb0', picture: { art: 'ufo' }, hint: 'תפסת צלחת מעופפת' },
     { id: 's-alien',   name: 'ירח החייזר',           color: '#9bff6b', picture: { art: 'alien' }, hint: 'מצאת חייזר מאחורי כוכב' },
     { id: 's-mystery', name: 'הירח המסתורי',         color: '#c9a6ff', picture: { art: 'mystery' }, hint: 'תפסת ירח מרחף' },
-    { id: 's-world',   name: 'ירח כל העולם',        color: '#4dffea', picture: { map: 'world' }, emblem: 'globe',   hint: 'זיהית את כל המדינות בעולם' },
+    // surprise guests: tap them when they pop up on the map, in space or behind a flag
+    { id: 's-mario',   name: 'הירח של מריו',         color: '#ff4d4d', picture: { sprite: 'assets/chars/mario-cheer.webp' }, hint: 'תפסת את מריו' },
+    { id: 's-astro',   name: 'הירח של אסטרו',        color: '#38e1ff', picture: { sprite: 'assets/chars/astro-big.webp' }, hint: 'תפסת את אסטרו' },
+    { id: 's-sonic',   name: 'הירח של סוניק',        color: '#4f7dff', picture: { sprite: 'assets/chars/sonic-cheer.webp' }, hint: 'תפסת את סוניק' },
+    { id: 's-chase',   name: 'הירח של צ׳ייס',         color: '#5a8cff', picture: { sprite: 'assets/chars/chase-stand.webp' }, hint: 'תפסת את צ׳ייס' },
+    { id: 's-rizzy',   name: 'הירח של ריזי',          color: '#e0a060', picture: { sprite: 'assets/chars/bear.webp' }, hint: 'תפסת את ריזי' },
+    { id: 's-lemming', name: 'ירח הלמינגס',          color: '#38a8ff', picture: { sprite: 'assets/chars/lemming.webp' }, hint: 'תפסת למינג' },
+    { id: 's-basket',  name: 'ירח הסלים',            color: '#ff9a3c', picture: { art: 'hoop' }, hint: '10 סלים בחללית' },
+    { id: 's-world',   name: 'ירח כל העולם',        color: '#4dffea', picture: { map: 'world' }, emblem: 'globe',   hint: 'זיהית את כל המדינות בעולם', mega: true },
   ],
 
   // ---- Surprise celebrations ----------------------------------------------

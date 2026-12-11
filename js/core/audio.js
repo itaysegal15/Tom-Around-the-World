@@ -40,6 +40,9 @@
 
   const SFX = {
     click() { const t = ctx.currentTime; tone(880, t, 0.08, { type: 'triangle', vol: 0.25, slide: 1.5 }); },
+    coin() { const t = ctx.currentTime; tone(N(88), t, 0.07, { type: 'square', vol: 0.07 }); tone(N(95), t + 0.07, 0.22, { type: 'square', vol: 0.07 }); },
+    cash() { const t = ctx.currentTime; [76, 83, 88, 95].forEach((n, i) => tone(N(n), t + i * 0.08, 0.3, { type: 'square', vol: 0.06 })); noise(t + 0.3, 0.4, { vol: 0.05, from: 5000, to: 9000, q: 4 }); },
+    swish() { const t = ctx.currentTime; noise(t, 0.35, { vol: 0.14, from: 900, to: 3800 }); [79, 84, 91].forEach((n, i) => tone(N(n), t + 0.25 + i * 0.09, 0.3, { type: 'triangle', vol: 0.2 })); },
     pop() { const t = ctx.currentTime; tone(520, t, 0.12, { type: 'sine', vol: 0.3, slide: 2.2 }); },
     whoosh() { const t = ctx.currentTime; noise(t, 1.0, { vol: 0.12, from: 300, to: 2600 }); tone(180, t, 0.9, { type: 'sawtooth', vol: 0.03, slide: 2.5 }); },
     correct() {

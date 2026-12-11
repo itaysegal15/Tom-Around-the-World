@@ -8,17 +8,23 @@ for d,_,fs in os.walk(root):
         if p.startswith(('tests','tools','README','sw.js','assets/README','assets/audio/voice/','voice-pack.zip')) or p.endswith('.py'): continue  # voice clips are cached as they play
         files.append('./'+p.replace(os.sep,'/'))
 files.sort()
-sw="""/* Offline support: caches the whole game on first visit (auto-generated file list). */
-const CACHE = 'kobi-atlas-v1';
+import sys
+ver=sys.argv[1] if len(sys.argv)>1 else '1'
+sw="""/* Offline support: caches the whole game on first visit (auto-generated file list).
+   Network first (so a new version shows up right away), the cache is used when offline. */
+const CACHE = 'kobi-atlas-v%s';
 const FILES = %s;
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((r) => r || fetch(e.request).then((res) => {
-    const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); return res;
-  })));
+  const url = new URL(e.request.url);
+  if (url.origin !== location.origin) return;
+  e.respondWith(fetch(e.request).then((res) => {
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
+    return res;
+  }).catch(() => caches.match(e.request, { ignoreSearch: true })));
 });
-""" % json.dumps(['./']+files)
+""" % (ver, json.dumps(['./']+files))
 open('sw.js','w').write(sw)
 print(len(files))
