@@ -1,0 +1,24 @@
+# Downloads real photos of the shop statues from Wikipedia (runs when tools/fetch-photos.py changes).
+name: Fetch statue photos
+on:
+  workflow_dispatch:
+  push:
+    branches: [gh-pages]
+    paths: ['tools/fetch-photos.py']
+permissions:
+  contents: write
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - run: python tools/fetch-photos.py
+      - run: |
+          git config user.name "voice-bot"; git config user.email "voice-bot@users.noreply.github.com"
+          git add assets/photos && git commit -m "Statue photos from Wikipedia" && git pull --rebase && git push
