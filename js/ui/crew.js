@@ -35,6 +35,7 @@
           <div class="floor"><div class="rug"></div>${crew.length ? '' : '<div class="paws"></div>'}</div>
           <div class="statues-row">${statues.map((x) => `<button class="statue-btn ${x.id.startsWith('wd-') ? 'wonder' : ''}" data-id="${x.id}" aria-label="${x.name}">${SA.statue(x)}</button>`).join('')}</div>
           <div class="beds">${P.list().map((p, i) => `<div class="bed bed-${i}"></div>`).join('')}</div>
+          <div class="pet-bed" id="pet-bed"><div class="pb-back"></div><div class="pb-cushion"></div><div class="pb-front"></div></div>
           <div class="crew-pets"></div>
         </div>
         <button class="back-btn crew-back" id="crew-back" aria-label="חזרה">${A.ICON.back}</button>
@@ -58,7 +59,7 @@
         requestAnimationFrame(() => t.style.setProperty('--tex-w', Math.round((t.getBoundingClientRect().height || 200) * tex.ratio) + 'px'));
       }
       $('crew-back').onclick = () => { KQ.Audio.play('click'); this.close(); };
-      this.wheel(el.querySelector('.shelf-moons'), '.shelf-moon', (h) => Math.max(3, Math.floor(h.clientWidth / Math.max(30, h.clientHeight * 0.92))), (b) => {
+      this.wheel(el.querySelector('.shelf-moons'), '.shelf-moon', 6, (b) => {
         const m = secrets.find((x) => x.id === b.dataset.id);
         b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');
         const r = b.getBoundingClientRect();
@@ -67,6 +68,7 @@
       KQ.Screens.show('crew');
       KQ.Audio.music('menu');
       const host = el.querySelector('.crew-pets');
+      this.bed = { el: el.querySelector('#pet-bed'), who: null };
       crew.forEach((p, i) => this.addPet(host, p, i, crew.length));
     },
     close(game) {
@@ -109,6 +111,7 @@
       };
       const move = (e) => {
         if (!drag) return;
+        if (KQ.Crew.stickerLift) { drag = null; return; }
         const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) drag.moved = true;
         if (loop) { vel = e.clientX - drag.last; off = drag.off + dx; place(); }
         drag.last = e.clientX;
@@ -116,6 +119,7 @@
       const up = (e) => {
         removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
         if (!drag) return; const d = drag; drag = null;
+        if (KQ.Crew.stickerLift) return;
         if (d.moved) { if (loop) { KQ.Audio.play('whoosh'); raf = requestAnimationFrame(spin); } return; }
         const b = document.elementsFromPoint(e.clientX, e.clientY).map((x) => x.closest && x.closest(sel)).find((x) => x && host.contains(x));
         if (b) onTap(b);
@@ -139,7 +143,7 @@
     // flag stickers on the wall: Tom can drag them anywhere; tapping one tells its country
     stickers(el, game) {
       const d = game.store.data, host = el.querySelector('.room-stickers');
-      const codes = Object.keys(d.stickers || {}).filter((c) => game.store.owns('sk-' + c));
+      const codes = Object.keys(d.stickers || {}).filter((c) => game.store.owns('sk-' + c)), all = [];
       codes.forEach((code, i) => {
         if (!Array.isArray(d.stickers[code])) d.stickers[code] = [rand(0.22, 0.56), rand(0.18, 0.5)];
         const [fx, fy] = d.stickers[code];
@@ -148,31 +152,43 @@
         s.style.left = fx * 100 + '%'; s.style.top = fy * 100 + '%';
         s.style.setProperty('--r', (((code.charCodeAt(0) * 7 + code.charCodeAt(1) * 3) % 21) - 10) + 'deg');
         host.appendChild(s);
-        let down = null;
-        // a long press lifts the sticker off the wall; then it follows the finger
-        const move = (e) => {
-          if (!down) return;
-          if (!down.lifted) { if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) { clearTimeout(down.timer); down.cancel = true; } return; }
-          const r = host.getBoundingClientRect();
-          const nx = clamp((e.clientX - r.left) / r.width, 0.02, 0.98), ny = clamp((e.clientY - r.top) / r.height, 0.03, 0.97);
-          s.style.left = nx * 100 + '%'; s.style.top = ny * 100 + '%'; d.stickers[code] = [nx, ny];
-        };
-        const up = () => {
-          removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
-          if (!down) return;
-          const dn = down; down = null; clearTimeout(dn.timer); s.classList.remove('lift'); host.classList.remove('lifting');
-          if (dn.lifted) { game.store.save(); KQ.Audio.play('click'); return; }
-          if (dn.cancel) return;
-          KQ.Audio.play('pop');
-          KQ.Free.renderCard($('crew-card'), game.byCode[code], { onClose: () => { $('crew-card').hidden = true; } });
-        };
-        s.addEventListener('pointerdown', (e) => {
-          e.preventDefault(); e.stopPropagation();
-          down = { x: e.clientX, y: e.clientY, lifted: false };
-          down.timer = setTimeout(() => { if (down && !down.cancel) { down.lifted = true; s.classList.add('lift'); host.classList.add('lifting'); KQ.Audio.play('pop'); if (navigator.vibrate) navigator.vibrate(20); } }, 380);
-          addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
-        });
+        all.push({ s, code });
       });
+      // Stickers sit on the wall *behind* the shelf, statues and pets, so they are found by position:
+      // a long press anywhere on a sticker (even behind a moon) lifts it, and then it follows the finger.
+      // A short tap on an uncovered sticker tells its country.
+      let down = null;
+      const room = el.querySelector('.room');
+      const move = (e) => {
+        if (!down) return;
+        if (!down.lifted) { if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) { clearTimeout(down.timer); down.cancel = true; } return; }
+        e.stopPropagation(); e.preventDefault();
+        const r = host.getBoundingClientRect(), { s, code } = down.it;
+        const nx = clamp((e.clientX - r.left) / r.width, 0.02, 0.98), ny = clamp((e.clientY - r.top) / r.height, 0.03, 0.97);
+        s.style.left = nx * 100 + '%'; s.style.top = ny * 100 + '%'; d.stickers[code] = [nx, ny];
+      };
+      const up = (e) => {
+        removeEventListener('pointermove', move, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true);
+        if (!down) return;
+        const dn = down; down = null; clearTimeout(dn.timer); dn.it.s.classList.remove('lift'); host.classList.remove('lifting');
+        if (dn.lifted) { setTimeout(() => { this.stickerLift = false; }, 0); game.store.save(); KQ.Audio.play('click'); return; }
+        if (dn.cancel || dn.covered) return;
+        KQ.Audio.play('pop');
+        KQ.Free.renderCard($('crew-card'), game.byCode[dn.it.code], { onClose: () => { $('crew-card').hidden = true; } });
+      };
+      room.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.crew-pet')) return; // pets are in front of the stickers
+        const it = [...all].reverse().find(({ s }) => { const r = s.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
+        if (!it) return;
+        down = { x: e.clientX, y: e.clientY, it, lifted: false, covered: !it.s.contains(e.target) };
+        down.timer = setTimeout(() => {
+          if (!down || down.cancel) return;
+          down.lifted = true; this.stickerLift = true; // the shelf/statue wheels ignore this touch now
+          host.appendChild(it.s); it.s.classList.add('lift'); host.classList.add('lifting');
+          KQ.Audio.play('pop'); if (navigator.vibrate) navigator.vibrate(20);
+        }, 380);
+        addEventListener('pointermove', move, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
+      }, true);
       game.store.save();
     },
 
@@ -232,9 +248,7 @@
       if (!this.loopOn) { this.loopOn = true; this.last = performance.now(); requestAnimationFrame((t) => this.loop(t)); }
     },
     bedX(i, n, W) { // start each pet on its own rug
-      const bed = document.querySelector('#crew .bed-' + i);
-      if (bed) { const r = bed.getBoundingClientRect(); if (r.width) return r.left + r.width / 2; }
-      return W * (0.14 + (0.68 * (i + 0.5)) / n);
+      return W * (0.3 + (0.62 * (i + 0.5)) / n); // spread out, clear of the pets' bed
     },
     setPose(st, pose) {
       st.pose = pose;
@@ -257,7 +271,8 @@
       st.el.addEventListener('pointermove', (e) => {
         if (!down) return;
         if (!down.dragging && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) {
-          down.dragging = true; st.mode = 'drag';
+          if (this.bed && this.bed.who === st) { this.bed.who = null; this.bed.el.classList.remove('busy'); st.el.classList.remove('in-bed'); }
+          down.dragging = true; st.mode = 'drag'; st.holdMark = null;
           this.setPose(st, 'happy'); st.el.classList.add('dragging');
           KQ.Audio.play(st.pet.sound === 'bark' ? 'bark' : 'meow');
         }
@@ -276,7 +291,7 @@
           st.vx = a ? clamp(((b.x - a.x) / dt) * 1000, -900, 900) : 0;
           st.vy = a ? clamp((-(b.y - a.y) / dt) * 1000, -600, 1250) : 0;
           st.mode = 'fall'; st.scored = false;
-        } else if (st.mode !== 'react' && st.mode !== 'wild') {
+        } else if (st.mode !== 'react' && st.mode !== 'wild' && st.mode !== 'tobed') {
           this.tap(st, e.clientX, e.clientY);
         }
       };
@@ -355,6 +370,28 @@
       st.mode = 'react'; st.until = performance.now() + 1700; st.partner = null;
       KQ.Pets.react(st.el, st.img, st.pet, pose || st.pose || 'sit', x, y, true); // the room decides what is said
     },
+    /* ---- the pets' bed: the only place they sleep. One pet at a time; a nap lasts 10 seconds.
+       Dropping a pet on the bed puts it to sleep; picking it up wakes it. */
+    bedCenter() { const r = this.bed.el.getBoundingClientRect(); return r.left + r.width / 2; },
+    overBed(x) { if (!this.bed) return false; const r = this.bed.el.getBoundingClientRect(); return x > r.left - 10 && x < r.right + 10; },
+    sleepIn(st) {
+      const r = this.bed.el.getBoundingClientRect(), pr = st.el.getBoundingClientRect();
+      this.bed.who = st; this.bed.el.classList.add('busy');
+      st.mode = 'bed'; st.x = r.left + r.width / 2; st.vx = st.vy = 0; st.partner = null;
+      // lift the pet so its feet rest on the cushion (pr.bottom + st.y is its floor line)
+      this.bedLift = Math.max(0, (pr.bottom + st.y) - (r.bottom - r.height * 0.42));
+      st.el.classList.add('in-bed');
+      this.setPose(st, 'nap'); st.until = performance.now() + 10000;
+      KQ.Audio.play('pop');
+    },
+    wake(st) {
+      if (this.bed.who === st) { this.bed.who = null; this.bed.el.classList.remove('busy'); }
+      st.el.classList.remove('in-bed');
+      st.y = 0; st.mode = 'walk'; this.setPose(st, 'walk');
+      const r = this.bed.el.getBoundingClientRect();
+      st.target = r.right + rand(40, 140); // hops out and walks off
+      st.body.animate([{ transform: 'scale(1, .9)' }, { transform: 'translateY(-26px) scale(1.05)' }, { transform: 'none' }], { duration: 420 });
+    },
     pick(st) { // choose what to do next
       const now = performance.now(), W = innerWidth;
       const r = Math.random();
@@ -368,8 +405,8 @@
         this.setPose(st, 'walk'); this.setPose(o, 'walk');
         return;
       }
-      if (r < 0.62) { st.mode = 'walk'; st.target = rand(W * 0.1, W * 0.88); this.setPose(st, 'walk'); return; }
-      if (r < 0.8) { st.mode = 'idle'; this.setPose(st, 'nap'); st.until = now + rand(5000, 9000); return; }
+      if (r < 0.62) { st.mode = 'walk'; st.target = rand(W * 0.24, W * 0.9); this.setPose(st, 'walk'); return; }
+      if (r < 0.8 && this.bed && !this.bed.who) { st.mode = 'tobed'; st.target = this.bedCenter(); this.bed.who = st; this.setPose(st, 'walk'); return; }
       st.mode = 'idle'; this.setPose(st, Math.random() < 0.5 ? 'sit' : 'play'); st.until = now + rand(2200, 4200);
     },
     loop(now) {
@@ -380,11 +417,13 @@
         if (!st.el.isConnected) continue;
         if (st.mode === 'idle' && now > st.until) this.pick(st);
         if (st.mode === 'react' && now > st.until) { st.mode = 'idle'; this.setPose(st, 'sit'); st.until = now + rand(800, 2000); }
-        if (st.mode === 'walk' || st.mode === 'meet') {
+        if (st.mode === 'bed' && now > st.until) this.wake(st);
+        if (st.mode === 'walk' || st.mode === 'meet' || st.mode === 'tobed') {
           const d = st.target - st.x;
           st.dir = d >= 0 ? 1 : -1;
           if (Math.abs(d) < 4) {
-            if (st.mode === 'walk') { st.mode = 'idle'; this.setPose(st, 'sit'); st.until = now + rand(1500, 3000); }
+            if (st.mode === 'tobed') this.sleepIn(st);
+            else if (st.mode === 'walk') { st.mode = 'idle'; this.setPose(st, 'sit'); st.until = now + rand(1500, 3000); }
             else { st.mode = 'waiting'; this.setPose(st, 'sit'); this.tryPlay(st, now); }
           } else {
             st.x += st.dir * 95 * dt;
@@ -418,11 +457,13 @@
               st.vy = 0; st.vx = 0;
               const r = st.el.getBoundingClientRect();
               st.body.animate([{ transform: 'scale(1.25, .7)' }, { transform: 'scale(.95, 1.08)' }, { transform: 'none' }], { duration: 380 });
+              if (this.overBed(st.x) && (!this.bed.who || this.bed.who === st)) { this.sleepIn(st); continue; }
               this.setPose(st, 'sit');
               this.react(st, r.left + r.width / 2, r.top + r.height / 3, 'sit');
             }
           }
         }
+        if (st.mode === 'bed') st.y = this.bedLift || 0;
         st.el.style.transform = `translate(${st.x}px, ${-st.y}px)`;
         st.el.style.zIndex = st.mode === 'drag' || st.mode === 'fall' ? 5 : 2;
       }

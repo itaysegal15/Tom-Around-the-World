@@ -11,12 +11,12 @@
   const seq = (n, k) => Array.from({ length: k }, (_, i) => n + i);
   // frames cut from the sprite sheets Tom's dad chose; every pose is an animation
   const GUESTS = [
-    { id: 'mario', face: [0.5, 0.24, 0.52, 0.533], name: 'מריו', moon: 's-mario', h: 62, pixel: true, faceLeft: true, stand: ['mario-walk1'], walk: seq('mario-walk', 4), fly: seq('mario-fly', 4), cheer: ['mario-cheer0', 'mario-walk1'] },
-    { id: 'astro', face: [0.55, 0.25, 0.5, 0.571], name: 'אסטרו בוט', moon: 's-astro', h: 56, pixel: true, stand: ['astro-stand0'], walk: seq('astro-walk', 6), fly: seq('astro-fly', 2), cheer: ['astro-cheer0', 'astro-stand0'] },
+    { id: 'mario', face: [0.5, 0.3, 0.6, 0.556], faceFrame: 'mario-cheer0', name: 'מריו', moon: 's-mario', h: 62, pixel: true, faceLeft: true, stand: ['mario-walk1'], walk: seq('mario-walk', 4), fly: seq('mario-fly', 4), cheer: ['mario-cheer0', 'mario-walk1'] },
+    { id: 'astro', face: [0.55, 0.22, 0.42, 0.652], name: 'אסטרו בוט', moon: 's-astro', h: 70, hop: true, stand: ['astro-big'], walk: ['astro-big'], fly: ['astro-big'], cheer: ['astro-big'] }, // the sharp big picture; it bounces along
     { id: 'sonic', face: [0.55, 0.3, 0.6, 0.703], name: 'סוניק', moon: 's-sonic', h: 54, pixel: true, stand: ['sonic-stand0'], walk: seq('sonic-walk', 4), fly: seq('sonic-fly', 4), cheer: ['sonic-cheer0'], fast: true },
-    { id: 'chase', face: [0.62, 0.27, 0.6, 0.925], name: 'צ׳ייס', moon: 's-chase', h: 54, pixel: true, stand: ['chase-stand0'], walk: seq('chase-walk', 4), fly: seq('chase-fly', 2), cheer: ['chase-cheer0', 'chase-stand0'] },
-    { id: 'rizzy', face: [0.5, 0.13, 0.3, 0.452], name: 'גריזי', moon: 's-rizzy', h: 76, pixel: true, stand: ['bear-walk0'], walk: seq('bear-walk', 4), fly: seq('bear-walk', 4), cheer: seq('bear-walk', 4) },
-    { id: 'lemming', face: [0.5, 0.32, 0.62, 0.75], name: 'הלמינגס', moon: 's-lemming', h: 38, pixel: true, stand: ['lemming-walk0'], walk: seq('lemming-walk', 4), fly: seq('lemming-walk', 4), cheer: seq('lemming-walk', 4), group: 3 },
+    { id: 'chase', face: [0.66, 0.3, 0.62, 0.925], name: 'צ׳ייס', moon: 's-chase', h: 54, pixel: true, stand: ['chase-stand0'], walk: seq('chase-walk', 4), fly: seq('chase-fly', 2), cheer: ['chase-cheer0', 'chase-stand0'] },
+    { id: 'rizzy', face: [0.5, 0.2, 0.45, 0.452], name: 'גריזי', moon: 's-rizzy', h: 76, pixel: true, stand: ['bear-walk0'], walk: seq('bear-walk', 4), fly: seq('bear-walk', 4), cheer: seq('bear-walk', 4) },
+    { id: 'lemming', face: [0.5, 0.45, 0.95, 0.75], name: 'הלמינגס', moon: 's-lemming', h: 38, pixel: true, stand: ['lemming-walk0'], walk: seq('lemming-walk', 4), fly: seq('lemming-walk', 4), cheer: seq('lemming-walk', 4), group: 3 },
   ];
   // seq('x-walk', 4) -> ['x-walk0', ... 'x-walk3']
 
@@ -106,7 +106,7 @@
     // a flying heart (one per planet leg): catching it gives Tom one more heart
     heartAvailable() {
       const run = game.run;
-      return !!(run && game.mode !== 'free' && run.heartSeg !== Math.floor(run.score / window.KOBI_CONFIG.milestoneEvery));
+      return !!(run && game.mode !== 'free' && run.hearts < window.KOBI_CONFIG.lives && run.heartSeg !== Math.floor(run.score / window.KOBI_CONFIG.milestoneEvery));
     },
     heart() {
       const run = game.run, z = KQ.Pets.zone(), ltr = Math.random() < 0.5;
@@ -126,7 +126,7 @@
         if (el.dataset.tapped || game.run !== run) return; el.dataset.tapped = 1;
         a.pause();
         run.heartSeg = Math.floor(run.score / window.KOBI_CONFIG.milestoneEvery);
-        run.hearts++; game.refreshHud();
+        run.hearts = Math.min(window.KOBI_CONFIG.lives, run.hearts + 1); game.refreshHud(); // never more than full
         KQ.Audio.play('heart'); KQ.Audio.play('sparkle'); KQ.FX.burst(e.clientX, e.clientY, '#ff5f8a', 30);
         const talk = KQ.TALK && KQ.TALK.guests['g-heart'] ? this.play(KQ.TALK.guests['g-heart']) : KQ.Voice.say('לב נוסף!');
         el.animate([{ scale: 1 }, { scale: 1.5 }], { duration: 300, fill: 'forwards' });
