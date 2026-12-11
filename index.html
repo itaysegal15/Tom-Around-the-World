@@ -70,7 +70,7 @@
 <!-- parent settings -->
 <script src="config.js"></script>
 <!-- optional generated voice pack (tools/make-voice.py); safe to be missing -->
-<script src="assets/audio/voice-pack.js" onerror="this.remove()"></script>
+<script src="assets/audio/voice-pack.js" onerror="this.remove();var s=document.createElement('script');window.KOBI_VOICE_BASE='https://itaysegal15.github.io/Tom-Around-the-World/';s.src=KOBI_VOICE_BASE+'assets/audio/voice-pack.js';document.head.appendChild(s)"></script>
 <!-- libraries (bundled locally, work offline) -->
 <script src="js/vendor/d3-array.min.js"></script>
 <script src="js/vendor/d3-geo.min.js"></script>

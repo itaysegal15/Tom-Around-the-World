@@ -40,7 +40,7 @@
       const packed = item.audio || (window.KOBI_VOICE_PACK || {})[item.text];
       const spoken = item.say || item.text; // `say`: the same words with niqqud, so the voice pronounces them right
       if (packed) {
-        const a = new Audio(packed);
+        const a = new Audio(/^https?:/.test(packed) ? packed : (window.KOBI_VOICE_BASE || '') + packed);
         currentAudio = a;
         a.onended = done; a.onerror = () => { currentAudio = null; ttsSpeak(spoken, done, myToken); };
         a.play().catch(() => ttsSpeak(spoken, done, myToken));
@@ -96,13 +96,31 @@
     async sequence(items, onEach, opts = {}) {
       stop();
       const t = token;
+      const pack = window.KOBI_VOICE_PACK || {};
+      // the phone's own voice waits a long moment before every new sentence, so when any part
+      // has no recorded clip, everything is said as ONE sentence and the highlights follow by timing
+      if (items.some((it) => !it.audio && !pack[it.text])) {
+        const parts = items.map((it) => String(it.say || it.text || '').trim());
+        const text = parts.map((p) => (/[.!?,]$/.test(p) ? p : p + ',')).join(' ');
+        rateOverride = opts.rate || null; pitchOverride = opts.pitch || null;
+        const rate = rateOverride || cfg().rate || 1;
+        const total = parts.reduce((n, p) => n + p.length, 0) || 1;
+        const timers = [];
+        if (onEach) {
+          let at = 0;
+          parts.forEach((p, i) => { timers.push(setTimeout(() => t === token && onEach(i), at)); at += (p.length * 78 + 260) / rate; });
+        }
+        await speakOne({ text, say: text }, t);
+        timers.forEach(clearTimeout);
+        rateOverride = pitchOverride = null;
+        if (t === token) onEach && onEach(-1);
+        return total;
+      }
       for (let i = 0; i < items.length; i++) {
         if (t !== token) return;
         onEach && onEach(i);
-        rateOverride = opts.rate || null; pitchOverride = opts.pitch || null;
         await speakOne(items[i], t);
-        rateOverride = pitchOverride = null;
-        await new Promise((r) => setTimeout(r, opts.pause || 180));
+        if (i < items.length - 1) await new Promise((r) => setTimeout(r, opts.pause != null ? Math.min(opts.pause, 250) : 60));
       }
       if (t === token) onEach && onEach(-1);
     },

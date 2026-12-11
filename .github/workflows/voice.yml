@@ -21,6 +21,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install edge-tts
+      - run: which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
       - run: python tools/make-voice.py
       - name: Add the clips to the game
         run: |
