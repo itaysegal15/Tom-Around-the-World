@@ -234,9 +234,13 @@ def gemini_batch(items, name_for):
     hdr = {'x-goog-api-key': GM_KEY}
     def call(url, data=None, headers=None, method=None, raw=False):
         req = urllib.request.Request(url, data=data, method=method or ('POST' if data is not None else 'GET'), headers={**hdr, **(headers or {})})
-        with urllib.request.urlopen(req, timeout=300) as r:
-            body = r.read()
-            return (body, r.headers) if raw else json.loads(body or b'{}')
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                body = r.read()
+                return (body, r.headers) if raw else json.loads(body or b'{}')
+        except urllib.error.HTTPError as e:
+            print('batch: HTTP', e.code, url.split('?')[0], e.read().decode('utf-8', 'replace')[:1500], flush=True)
+            raise
     todo = []
     for t, sy, st in items:
         name = name_for(sy, st, 'gemini')
