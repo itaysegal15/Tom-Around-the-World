@@ -1214,3 +1214,25 @@ body.lt-journey .space { z-index: 70; }
 .fc-player .fc-look img.g-img.pixel { height: 100%; object-fit: contain; width: 100%; object-position: 50% 100%; }
 .fc-player .fc-look img.g-img:not(.pixel) { height: 100%; width: 100%; object-fit: contain; object-position: 50% 100%; }
 .fc-player.small .fc-look img.g-img { height: 55%; }
+
+/* Tom walks like a real little astronaut: each leg (with its boot) lifts and steps in turn, arms swing */
+.tom-body .limb { transform-box: fill-box; transform-origin: 50% 0; }
+.walking .tom-body .limb.l { animation: tomStepA .36s ease-in-out infinite; }
+.walking .tom-body .limb.r { animation: tomStepB .36s ease-in-out infinite; }
+@keyframes tomStepA { 0%, 100% { transform: translateY(0) scaleY(1); } 25% { transform: translateY(-9px) scaleY(.82); } 50% { transform: translateY(0) scaleY(1); } }
+@keyframes tomStepB { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(0) scaleY(1); } 75% { transform: translateY(-9px) scaleY(.82); } }
+.walking .tom-body .arm.l, .walking .tom-body .arm.r { animation: none; }
+.walking .tom-body .arm.l { animation: tomArmA .36s ease-in-out infinite; }
+.walking .tom-body .arm.r { animation: tomArmB .36s ease-in-out infinite; }
+@keyframes tomArmA { 0%, 50%, 100% { rotate: 0deg; } 25% { rotate: -14deg; } 75% { rotate: 10deg; } }
+@keyframes tomArmB { 0%, 50%, 100% { rotate: 0deg; } 25% { rotate: -10deg; } 75% { rotate: 14deg; } }
+.walking .tom-char { animation: tomBob .18s ease-in-out infinite alternate; }
+@keyframes tomBob { to { translate: 0 -3px; } }
+
+.guest.extra-guitar .note { animation: noteUp 1.6s ease-in-out infinite; transform-box: fill-box; }
+.guest.extra-guitar .note.n2 { animation-delay: -.8s; }
+@keyframes noteUp { 0% { transform: translateY(8px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-14px) rotate(12deg); opacity: 0; } }
+.guest.extra-guitar .strum { transform-box: view-box; transform-origin: 76px 70px; animation: strum .18s ease-in-out infinite alternate; }
+@keyframes strum { from { rotate: -8deg; } to { rotate: 10deg; } }
+.guest.extra-guitar .guitar { transform-box: view-box; transform-origin: 58px 88px; animation: guitarRock .5s ease-in-out infinite alternate; }
+@keyframes guitarRock { from { rotate: -3deg; } to { rotate: 3deg; } }

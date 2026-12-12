@@ -53,13 +53,28 @@
         <path d="M48 54q7 6 14 0" fill="none"/><circle cx="90" cy="34" r="3" fill="#39d98a"/>
         <path class="paper" d="M30 66h50v22H30z" fill="#fff"/>
         <path class="leg l" d="M30 74v26h-8" stroke-width="5" fill="none"/><path class="leg r" d="M80 74v26h8" stroke-width="5" fill="none"/></g></svg>` },
-    { id: 'guitar', name: 'מוזיקאי', h: 90, walk: true, sound: 'g-guitar', svg: `<svg viewBox="0 0 100 150"><g ${O}>
-        <path class="leg l" d="M42 100 38 140h-8" stroke="#2f4ea8" stroke-width="9" fill="none"/><path class="leg r" d="M56 100 60 140h8" stroke="#2f4ea8" stroke-width="9" fill="none"/>
-        <rect x="32" y="50" width="34" height="54" rx="12" fill="#ff5f6b"/>
-        <circle cx="49" cy="32" r="17" fill="#f1c7a0"/><path d="M32 28q0-18 17-18t17 16q-8-6-17-4t-17 6z" fill="#5a3a1a"/>
-        <circle cx="55" cy="32" r="2.2" fill="#1b2466"/><path d="M50 40q5 4 10 0" fill="none"/>
-        <g class="guitar"><path d="M50 74 92 52" stroke="#8a5a2a" stroke-width="5"/><ellipse cx="44" cy="80" rx="15" ry="12" fill="#e89a3a" transform="rotate(-28 44 80)"/><circle cx="46" cy="78" r="4" fill="#5a3a1a"/></g>
-        <path class="arm strum" d="M60 58 50 80" stroke="#f1c7a0" stroke-width="7"/></g></svg>` },
+    { id: 'guitar', name: 'מוזיקאי', h: 96, walk: true, sound: 'g-guitar', svg: `<svg viewBox="0 0 120 160"><g ${O}>
+        <g class="note n1"><path d="M96 20v14" stroke-width="2.5"/><ellipse cx="92" cy="35" rx="5" ry="4" fill="#ffd23f"/><path d="M96 20l8 3" stroke-width="3"/></g>
+        <g class="note n2"><path d="M18 30v12" stroke-width="2.5"/><ellipse cx="14" cy="43" rx="4.5" ry="3.5" fill="#5ad8ff"/></g>
+        <g class="leg l"><path d="M50 112 46 146" stroke="#2f4ea8" stroke-width="11" fill="none"/><path d="M36 146h16q4 0 4 6H34q-2-6 2-6z" fill="#3a2a1a"/></g>
+        <g class="leg r"><path d="M66 112 70 146" stroke="#2f4ea8" stroke-width="11" fill="none"/><path d="M64 146h16q4 0 4 6H62q-2-6 2-6z" fill="#3a2a1a"/></g>
+        <path d="M40 64q18-8 36 0l4 50H36z" fill="#ff5f6b"/><path d="M46 64l12 16 12-16" fill="#fff" stroke-width="2"/>
+        <rect x="50" y="52" width="16" height="12" rx="4" fill="#f1c7a0"/>
+        <circle cx="58" cy="36" r="20" fill="#f1c7a0"/>
+        <path d="M37 34q-2-24 21-24t22 22q-6-9-15-10-4 6-14 7-8 0-14 5z" fill="#5a3a1a"/>
+        <circle cx="38" cy="40" r="4" fill="#f1c7a0"/><circle cx="78" cy="40" r="4" fill="#f1c7a0"/>
+        <ellipse cx="51" cy="38" rx="2.6" ry="3.2" fill="#1b2466" stroke="none"/><ellipse cx="66" cy="38" rx="2.6" ry="3.2" fill="#1b2466" stroke="none"/>
+        <circle cx="46" cy="46" r="3.5" fill="#ff9aa8" stroke="none" opacity=".7"/><circle cx="71" cy="46" r="3.5" fill="#ff9aa8" stroke="none" opacity=".7"/>
+        <path d="M51 47q7 7 15 0" fill="#fff" stroke-width="2.5"/>
+        <path class="arm" d="M42 70q-10 14 4 26" stroke="#ff5f6b" stroke-width="9" fill="none"/>
+        <g class="guitar">
+          <path d="M60 86 112 52" stroke="#8a5a2a" stroke-width="7"/><path d="M106 50l10-8 3 5-9 8z" fill="#5a3a1a"/>
+          <path d="M108 47h0M112 44h0" stroke-width="4"/>
+          <path d="M30 96q-6-16 8-24 10-6 18 0 10-6 18 2 8 10-2 22 2 14-14 18-12 4-20-4-10 4-10-14z" fill="#e89a3a"/>
+          <circle cx="52" cy="92" r="5" fill="#5a3a1a"/><path d="M40 100 68 82" stroke="#fff3d6" stroke-width="1.5"/>
+        </g>
+        <path class="arm strum" d="M76 70q12 12-6 24" stroke="#ff5f6b" stroke-width="9" fill="none"/><circle class="strum" cx="68" cy="95" r="5" fill="#f1c7a0"/>
+      </g></svg>` },
   ];
   function make(g, pose, parent) {
     const el = document.createElement('div');

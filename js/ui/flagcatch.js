@@ -16,8 +16,8 @@
   // Tom: his own face on a little astronaut suit; legs swing while he moves
   const TOM = `<div class="tom-char"><svg class="tom-body" viewBox="0 0 100 120">
       <g stroke="#1b2466" stroke-width="3" stroke-linejoin="round">
-        <rect class="leg l" x="30" y="78" width="16" height="34" rx="7" fill="#eef2fb"/><rect class="leg r" x="54" y="78" width="16" height="34" rx="7" fill="#eef2fb"/>
-        <path class="boot l" d="M27 106h22v10H25z" fill="#2f6de8"/><path class="boot r" d="M51 106h22v10H51z" fill="#2f6de8"/>
+        <g class="limb l"><rect x="30" y="78" width="16" height="34" rx="7" fill="#eef2fb"/><path d="M27 106h22v10H25z" fill="#2f6de8"/></g>
+        <g class="limb r"><rect x="54" y="78" width="16" height="34" rx="7" fill="#eef2fb"/><path d="M51 106h22v10H51z" fill="#2f6de8"/></g>
         <rect x="22" y="30" width="56" height="56" rx="20" fill="#f4f6fd"/>
         <path d="M34 32v52M66 32v52" stroke="#ff8c2a" stroke-width="6"/>
         <rect x="40" y="48" width="20" height="14" rx="4" fill="#2f6de8"/><circle cx="50" cy="55" r="4" fill="#ffd23f" stroke="none"/>
