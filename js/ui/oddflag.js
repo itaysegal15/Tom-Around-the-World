@@ -1,6 +1,6 @@
-/* Find the Odd Flag (מצא את היוצא דופן): the screen fills with 20–30 copies of one country's flag.
+/* Find the Odd Flag (מצא את היוצא דופן): the screen fills with 18 copies (6 × 3) of one country's flag.
    One of them is very slightly different (a touch of colour, a stripe a bit wider, the picture moved
-   or turned). 10 seconds to tap it. One tap only: right = 1 point + 2 coins; wrong (or time up) =
+   or turned). 15 seconds to tap it. One tap only: right = 1 point + 2 coins; wrong (or time up) =
    a heart lost, no point. Either way Tom's spaceship shoots in from off the screen and smashes the odd
    flag into 6 pieces, the name is said again, the flags fade away and new ones come.
    Every 10 points: the journey to the next planet (it starts at the Sun), with this game's own moons. */
@@ -10,7 +10,7 @@
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const CFG = () => window.KOBI_CONFIG;
-  const PER_PLANET = 10, COINS = 2, SECONDS = 10;
+  const PER_PLANET = 10, COINS = 2, SECONDS = 15;
   let game, el, run = null, timers = [];
 
   // ------------------------------------------------------------------ the small differences
@@ -68,14 +68,9 @@
   }
 
   // ------------------------------------------------------------------ the grid
-  function layout(W, H) { // 20-30 flags in full rows, as big as they fit
-    let best = null;
-    for (let cols = 4; cols <= 10; cols++) for (let rows = 2; rows <= 7; rows++) {
-      const n = cols * rows; if (n < 20 || n > 30) continue;
-      const g = 8, w = Math.min((W - (cols - 1) * g) / cols, ((H - (rows - 1) * g) / rows) * 1.5);
-      if (!best || w > best.w + 0.5 || (Math.abs(w - best.w) <= 0.5 && n > best.n)) best = { cols, rows, n, w, g };
-    }
-    return best;
+  function layout(W, H) { // always 18 flags: 6 across, 3 rows, as big as they fit
+    const cols = 6, rows = 3, g = 10, w = Math.min((W - (cols - 1) * g) / cols, ((H - (rows - 1) * g) / rows) * 1.5);
+    return { cols, rows, n: cols * rows, w, g };
   }
 
   const Odd = {
