@@ -58,6 +58,10 @@
         if (!bg) { bg = document.createElement('div'); bg.className = 'crew-tools-bg'; $('crew').appendChild(bg); }
         const b = $('crew-back').getBoundingClientRect(), p = pb.getBoundingClientRect();
         Object.assign(bg.style, { left: (b.left - 6) + 'px', top: (b.top - 5) + 'px', width: (p.right - b.left + 12) + 'px', height: (Math.max(b.height, r.height, p.height) + 10) + 'px' });
+        // stickers placed there before: move them down out from behind the buttons
+        const t = bg.getBoundingClientRect(), host = document.querySelector('#crew .room-stickers'), hr = host && host.getBoundingClientRect();
+        if (host) host.querySelectorAll('[data-c]').forEach((st) => { const sr = st.getBoundingClientRect();
+          if (sr.right > t.left && sr.left < t.right && sr.top < t.bottom + 4) { const ny = (t.bottom + 6 + sr.height / 2 - hr.top) / hr.height; st.style.top = ny * 100 + '%'; const dd = game.store.data.stickers; if (dd && dd[st.dataset.c]) dd[st.dataset.c][1] = ny; } });
       };
       requestAnimationFrame(besideShop); clearTimeout(this.passT); this.passT = setTimeout(besideShop, 400);
       this.besideShop = besideShop; if (!this.passResize) { this.passResize = true; addEventListener('resize', () => { if ($('crew-pass') && this.besideShop) this.besideShop(); }); }
@@ -157,7 +161,7 @@
         if (!Array.isArray(d.stickers[code])) d.stickers[code] = [rand(0.22, 0.56), rand(0.18, 0.5)];
         const [fx, fy] = d.stickers[code];
         const s = document.createElement('div');
-        s.className = 'wall-sticker'; s.innerHTML = KQ.ShopArt.sticker(code);
+        s.className = 'wall-sticker'; s.dataset.c = code; s.innerHTML = KQ.ShopArt.sticker(code);
         s.style.left = fx * 100 + '%'; s.style.top = fy * 100 + '%';
         s.style.setProperty('--r', (((code.charCodeAt(0) * 7 + code.charCodeAt(1) * 3) % 21) - 10) + 'deg');
         host.appendChild(s);
@@ -173,8 +177,13 @@
         if (!down.lifted) { if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) { clearTimeout(down.timer); down.cancel = true; } return; }
         e.stopPropagation(); e.preventDefault();
         const r = host.getBoundingClientRect(), { s, code } = down.it;
-        const nx = clamp((e.clientX - r.left) / r.width, 0.02, 0.98), ny = clamp((e.clientY - r.top) / r.height, 0.03, 0.97);
-        s.style.left = nx * 100 + '%'; s.style.top = ny * 100 + '%'; d.stickers[code] = [nx, ny];
+        const nx = clamp((e.clientX - r.left) / r.width, 0.02, 0.98); let ny = clamp((e.clientY - r.top) / r.height, 0.03, 0.97);
+        s.style.left = nx * 100 + '%'; s.style.top = ny * 100 + '%';
+        // never behind the top buttons (back / shop / passport): keep it just below their panel
+        const tb = document.querySelector('#crew .crew-tools-bg'), sr = s.getBoundingClientRect();
+        if (tb) { const t = tb.getBoundingClientRect();
+          if (sr.right > t.left && sr.left < t.right && sr.top < t.bottom + 4) { ny = clamp((t.bottom + 6 + sr.height / 2 - r.top) / r.height, 0.03, 0.97); s.style.top = ny * 100 + '%'; } }
+        d.stickers[code] = [nx, ny];
       };
       const up = (e) => {
         removeEventListener('pointermove', move, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true);

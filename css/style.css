@@ -1236,3 +1236,6 @@ body.lt-journey .space { z-index: 70; }
 @keyframes strum { from { rotate: -8deg; } to { rotate: 10deg; } }
 .guest.extra-guitar .guitar { transform-box: view-box; transform-origin: 58px 88px; animation: guitarRock .5s ease-in-out infinite alternate; }
 @keyframes guitarRock { from { rotate: -3deg; } to { rotate: 3deg; } }
+
+.guest.dazed::after { content: '★ ★'; position: absolute; left: 50%; top: -14px; translate: -50% 0; color: #ffd23f; font-size: 14px; letter-spacing: 4px; text-shadow: 0 0 4px #000; animation: dizzy .6s linear infinite; }
+@keyframes dizzy { from { transform: rotate(0deg) translateX(6px) rotate(0deg); } to { transform: rotate(360deg) translateX(6px) rotate(-360deg); } }
