@@ -37,9 +37,13 @@
       const shown = total - n, count = Math.min(10, n);
       let landed = 0;
       // the "+n" pops at the place it was earned
+      // two gains close together: the second "+n" goes on its own line, a little later (never on top of each other)
+      const now = performance.now(), live = (this.plusAt || []).filter((q) => now - q.t < 1100 && Math.abs(q.x - p.x) < 140 && Math.abs(q.y - p.y) < 90);
+      const row = live.length, delay = row ? 350 * row : 0;
+      this.plusAt = (this.plusAt || []).filter((q) => now - q.t < 1100).concat([{ t: now + delay, x: p.x, y: p.y }]);
       const plus = document.createElement('div'); plus.className = 'coin-plus'; plus.textContent = '+' + n;
-      plus.style.left = p.x + 'px'; plus.style.top = p.y + 'px';
-      document.getElementById('app').appendChild(plus); setTimeout(() => plus.remove(), 1100);
+      plus.style.left = p.x + 'px'; plus.style.top = (p.y + row * 42) + 'px';
+      setTimeout(() => { document.getElementById('app').appendChild(plus); setTimeout(() => plus.remove(), 1100); }, delay);
       for (let i = 0; i < count; i++) {
         const c = document.createElement('div'); c.className = 'coin-fly'; c.innerHTML = KQ.ShopArt.coin();
         c.style.left = p.x + 'px'; c.style.top = p.y + 'px';

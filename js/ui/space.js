@@ -73,7 +73,7 @@
     journey(ms, alreadyHad, flyTargetEl) {
       return new Promise((resolve) => {
         const A = KQ.Audio, V = KQ.Voice, FX = KQ.FX;
-        const saturn = ms.planet === 'saturn', pluto = ms.planet === 'pluto';
+        const saturn = ms.planet === 'saturn', pluto = !!ms.secret; // the last, secret stop
         const L = saturn ? 1.25 : 1;
         const W = innerWidth, H = innerHeight;
         const C = { x: W / 2, y: H * 0.56 };
@@ -120,8 +120,7 @@
         // sometimes a friend (or a tiny alien) peeks out from behind the planet
         at(2900 * L, () => {
           const roll = Math.random(), pl = $('.space-planet', root);
-          if (roll < 0.35) KQ.Pets.behindPlanet(root, pl);
-          else if (roll < 0.55) KQ.Eggs.alienBehindPlanet(root, pl);
+          if (roll < 0.3) KQ.Eggs.alienBehindPlanet(root, pl);
         });
         at(3000 * L, () => {
           root.classList.add('title-in'); A.play('sparkle');

@@ -5,6 +5,7 @@
    TYPE: Secular One (titles) + Varela Round (UI), Hebrew RTL */
 @font-face { font-family: 'Secular One'; src: url('../fonts/secular-one-hebrew-400-normal.woff2') format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; font-display: swap; }
 @font-face { font-family: 'Secular One'; src: url('../fonts/secular-one-latin-400-normal.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Rubik Bubbles'; src: url('../fonts/rubik-bubbles-hebrew-400-normal.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Varela Round'; src: url('../fonts/varela-round-hebrew-400-normal.woff2') format('woff2'); unicode-range: U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; font-display: swap; }
 @font-face { font-family: 'Varela Round'; src: url('../fonts/varela-round-latin-400-normal.woff2') format('woff2'); font-display: swap; }
 
@@ -1030,3 +1031,66 @@ img.g-img.pixel, .fc-player img.pixel { image-rendering: pixelated; }
 /* moon shelf a little higher; the window a little to the left */
 .crew .shelf { top: calc(var(--sat) + 66px); }
 .crew .porthole { right: 4%; }
+
+.crew .stickers-top { z-index: 8; pointer-events: none; }
+.crew .pet-bed { aspect-ratio: 2.6; }
+.crew .pb-back { height: 100%; }
+.crew .pb-cushion { top: 14%; height: 66%; }
+
+/* while a new moon is being shown: no surprise characters anywhere */
+body.moon-on #pets, body.moon-on #chars, body.moon-on .ufo, body.moon-on .shooting, body.moon-on .mystery-moon, body.moon-on .peek-alien, body.moon-on .crew-pets, body.moon-on .guest { visibility: hidden; }
+/* answers: compact cards hugging their flags, centred; recentre on one side, read-aloud on the other */
+:root { --bar-h: clamp(88px, 27dvh, 170px); }
+#bar .cards { flex: 0 1 auto; margin: 0 auto; }
+#bar .card { flex: 0 0 auto; width: clamp(118px, calc((var(--bar-h) - 46px) * 1.55), 210px); max-width: none; padding: 6px 6px 4px; }
+#bar .center-btn, #bar #btn-speak { top: auto; bottom: calc(var(--sab) + 10px); width: clamp(44px, 14dvh, 58px); height: clamp(44px, 14dvh, 58px); }
+#bar .center-btn { right: calc(var(--sar) + 14px); left: auto; }
+#bar #btn-speak { left: calc(var(--sal) + 14px); right: auto; }
+
+#dev .dev-fold { min-width: 28px; background: #ff5fa2; color: #fff; }
+#dev.folded > :not(.dev-fold) { display: none; }
+#dev.folded { padding: 3px; }
+/* pause: the card hugs its buttons */
+.pause-card { width: auto; min-width: 0; padding-inline: clamp(18px, 4vw, 28px); }
+.pause-card .modal-actions { justify-content: center; }
+.pause-card #p-go { width: 100%; }
+
+.space.planet-earth { background: radial-gradient(ellipse at 50% 55%, #0d4a8a 0%, #061a40 55%, #02040f 100%); }
+.space.planet-haumea { background: radial-gradient(ellipse at 50% 55%, #3a4a7a 0%, #121a3a 55%, #02030f 100%); }
+.space.planet-makemake { background: radial-gradient(ellipse at 50% 55%, #6a2a1a 0%, #2a1010 55%, #080404 100%); }
+.space.planet-eris { background: radial-gradient(ellipse at 50% 55%, #4a3a8a 0%, #1a1240 55%, #04030f 100%); }
+/* every moon list: rows of 6 */
+.moon-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+
+/* shop button: a shop icon and the coins (same on the home screen and in the spaceship) */
+.shop-btn .sb-ico { width: 34px; height: 34px; display: grid; place-items: center; }
+.shop-btn .sb-ico svg { width: 100%; height: 100%; }
+/* home: big bubbly title across the top, my moons and records stand out */
+#menu .logo.one-line { position: absolute; top: calc(var(--sat) + 4px); right: calc(var(--sar) + 14px); left: calc(var(--sal) + 250px); text-align: center; z-index: 3; }
+#menu .logo.one-line .l1 { font-family: 'Rubik Bubbles', var(--display); font-size: clamp(34px, 15dvh, 84px); line-height: 1.05; white-space: nowrap; -webkit-text-stroke: 0; filter: drop-shadow(0 3px 0 #7a3a00) drop-shadow(0 6px 0 #2a1460) drop-shadow(0 0 22px rgba(255,210,63,.5)); }
+#menu .menu-side { padding-top: clamp(52px, 20dvh, 110px); justify-content: center; }
+#menu .menu-saturn { left: 31%; top: 22%; width: 22dvh; }
+#menu .hero { bottom: 3dvh; }
+#menu .btn.big-ico .bi { width: clamp(30px, 9.5dvh, 44px); height: clamp(30px, 9.5dvh, 44px); display: grid; place-items: center; margin-inline-start: -6px; filter: drop-shadow(0 2px 0 rgba(0,0,0,.3)); animation: icoBob 2.4s ease-in-out infinite; }
+#menu .btn.big-ico .bi svg { width: 100%; height: 100%; }
+#menu #m-moons { box-shadow: 0 6px 0 #4a1a9a, 0 0 18px rgba(179,136,255,.6), inset 0 3px 0 rgba(255,255,255,.4); }
+#menu #m-records { box-shadow: 0 6px 0 #0a3a9a, 0 0 18px rgba(90,176,255,.6), inset 0 3px 0 rgba(255,255,255,.4); }
+#menu #m-records .bi { animation-delay: -1.2s; }
+@keyframes icoBob { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-3px) rotate(6deg); } }
+
+#menu .menu-saturn { left: 1%; top: 17%; width: 20dvh; }
+#menu .btn-row .btn.small { white-space: nowrap; padding: 0 12px; gap: 6px; font-size: clamp(13px, 4.4dvh, 21px); }
+#menu .logo.one-line { animation: none; }
+#menu .logo.one-line .l1 { animation: logoFloat 3s ease-in-out infinite; }
+
+/* home: "continue" beside a mode when a journey was left in the middle */
+.mode-row { display: flex; gap: 8px; width: 100%; }
+.mode-row .mode-btn { flex: 1; min-width: 0; }
+.mode-cont { flex: none; width: clamp(64px, 20dvh, 92px); border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; color: #fff; font: 400 clamp(11px, 3.6dvh, 16px)/1 var(--display); text-shadow: 0 2px 0 rgba(0,0,0,.25); position: relative; }
+.mode-cont.adventure { background: linear-gradient(#7cf2a8, #1fbf6a); box-shadow: 0 5px 0 #0f7a40, inset 0 3px 0 rgba(255,255,255,.4); }
+.mode-cont.catchgame { background: linear-gradient(#ffb15e, #ff7a1a); box-shadow: 0 5px 0 #a84800, inset 0 3px 0 rgba(255,255,255,.4); }
+.mode-cont > svg { width: 42%; }
+.mode-cont b { display: flex; align-items: center; gap: 2px; font-weight: 400; }
+.mode-cont b svg { width: 1em; }
+.mode-cont:active { transform: translateY(3px); }
+.fpanel { z-index: 6; } /* above the country card and its close button */

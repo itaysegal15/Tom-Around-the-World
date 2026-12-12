@@ -21,7 +21,7 @@
       onClose = closeCb;
       const B = KQ.SOLAR, A = KQ.Art, at = this.shipIndex(score);
       const el = $('solar');
-      const size = (id) => ({ sun: 1.5, jupiter: 1.25, saturn: 1.15, uranus: 0.95, neptune: 0.95, earth: 0.8, venus: 0.75, mars: 0.7, mercury: 0.6, pluto: 0.5 }[id] || 0.8);
+      const size = (id) => ({ sun: 1.5, jupiter: 1.25, saturn: 1.15, uranus: 0.95, neptune: 0.95, earth: 0.8, venus: 0.75, mars: 0.7, mercury: 0.6, pluto: 0.5, haumea: 0.5, makemake: 0.5, eris: 0.5 }[id] || 0.8);
       el.innerHTML = `<div class="starfield"></div>
         <div class="panel-head solar-head"><button class="back-btn" id="so-back" aria-label="חזרה">${A.ICON.back}</button><h2>המסע שלי בחלל</h2></div>
         <div class="solar-track" id="so-track"><div class="solar-row">

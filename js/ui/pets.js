@@ -60,13 +60,8 @@
       if (current) return;
       const pet = petId ? this.byId(petId) : pick(this.list());
       if (!pet) return;
-      let ways = ['walk', 'peekEdge', 'behindShip', 'corner', 'nap']; // never from the top: the HUD would hide them
-      if (game.mode === 'free') {
-        ways = ['walk', 'peekEdge', 'corner', 'behindShip'];
-        if (game.map.mode === 'globe' && game.map.R() < Math.min(innerWidth, innerHeight) * 0.62) ways.push('behindGlobe', 'behindGlobe');
-        if (KQ.Free.current() && game.map.countryScreen(KQ.Free.current())[2]) ways.push('nearCountry', 'nearCountry');
-        if (KQ.Free.landmarks().length) ways.push('behindLandmark', 'behindLandmark');
-      }
+      // only two ways in: walking across above the answers, or peeking round the side of the screen
+      const ways = ['walk', 'peekEdge'];
       const b = behavior || pick(ways);
       this[b](pet);
     },

@@ -83,7 +83,7 @@
   // ------------------------------------------------------------------ projection helpers
   M.R = function (k) { return this.baseR * (k == null ? this.g.k : k); };
   M.setupGlobe = function (g = this.g) {
-    return this.globeProj.rotate([-g.lon, -g.lat, 0]).scale(this.R(g.k)).translate([this.vp.cx, this.vp.cy]);
+    return this.globeProj.rotate([-g.lon, -g.lat, this.roll || 0]).scale(this.R(g.k)).translate([this.vp.cx, this.vp.cy]);
   };
   M.atlasK = function (a = this.a) { return this.vp.w / a.w; };
   // screen position of a lon/lat; visible=false when on the far side of the globe
@@ -158,7 +158,7 @@
       this.inertia = null;
       let step, dur;
       if (this.mode === 'globe') {
-        const from = Object.assign({}, this.g), a = [from.lon, from.lat], b = [to.lon, to.lat];
+        const from = Object.assign({}, this.g), a = [from.lon, from.lat], b = [to.lon, to.lat], roll0 = this.roll || 0;
         const gi = d3.geoInterpolate(a, b), dist = d3.geoDistance(a, b);
         const k0 = from.k, k1 = to.k || 1;
         const kMid = Math.min(k0, k1, Math.max(1, 1.3 / (dist + 0.12)));
@@ -168,6 +168,7 @@
         step = (e) => {
           const p = gi(e);
           this.g = { lon: p[0], lat: p[1], k: Math.exp((1 - e) * (1 - e) * L0 + 2 * (1 - e) * e * C + e * e * L1) };
+          this.roll = roll0 * (1 - e); // turn the globe back upright on the way
         };
       } else {
         const from = this.a, iz = interpolateZoom([from.x, from.y, from.w], [to.x, to.y, to.w]);
@@ -443,6 +444,10 @@
   M.panBy = function (dx, dy) {
     if (this.mode === 'globe') {
       const R = this.R(), s = R2D / R;
+      if (this.roll) { // the globe is turned: drag along the turned axes
+        const c = Math.cos(this.roll / R2D), n = Math.sin(this.roll / R2D);
+        [dx, dy] = [dx * c - dy * n, dx * n + dy * c];
+      }
       this.g.lon = ((this.g.lon - dx * s + 540) % 360) - 180;
       this.g.lat = clamp(this.g.lat + dy * s, -80, 80);
     } else {
@@ -479,7 +484,7 @@
     const snap = () => {
       const a = [...pts.values()];
       if (a.length === 1) return { x: a[0].x, y: a[0].y, d: 0 };
-      return { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2, d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) };
+      return { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2, d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), ang: Math.atan2(a[1].y - a[0].y, a[1].x - a[0].x) * R2D };
     };
     host.addEventListener('pointerdown', (e) => {
       if (!this.interactive) return;
@@ -498,6 +503,10 @@
         moved += Math.hypot(dx, dy);
         this.panBy(dx, dy);
         if (pts.size === 2 && last.d > 0 && now.d > 0) this.zoomBy(now.d / last.d, now.x, now.y);
+        if (pts.size === 2 && this.mode === 'globe' && last.ang != null && now.ang != null) {
+          const da = ((now.ang - last.ang + 540) % 360) - 180;
+          this.roll = (((this.roll || 0) - da + 540) % 360) - 180; this.dirty = true; // turns with the fingers
+        }
         if (pts.size === 1) { hist.push({ t: performance.now(), dx, dy }); if (hist.length > 6) hist.shift(); }
         this.userMoved = true;
       }

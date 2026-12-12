@@ -87,6 +87,12 @@
 
     // ---------------------------------------------------------------- the game
     // leaving in the middle keeps the game, so it can be continued later
+    // from the home screen: straight back into the saved game
+    continueSaved() {
+      const sv = game.store.data.catchSave; if (!sv) return this.open();
+      this.open(); const c = this.chars().find((x) => x.id === sv.id);
+      if (c) this.start(c, sv);
+    },
     keep() {
       const r = run; if (!r || r.dead || r.hearts <= 0) return;
       game.store.data.catchSave = { id: r.c.id, score: r.score, hearts: r.hearts, used: [...r.used] }; game.store.save();

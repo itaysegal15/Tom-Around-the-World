@@ -112,6 +112,9 @@
           uranus: () => add({ kind: 'flake', x: rnd(0, W), y: -10, vx: rnd(-0.6, 0.6), vy: rnd(1.2, 2.6), s: rnd(3, 7), color: '#dfffff', life: 4200 }),
           neptune: () => add({ kind: 'streak', x: W + 20, y: rnd(0, H), vx: rnd(-12, -7), vy: 0, s: rnd(5, 10), color: pick(['#9fd0ff', '#4f7dff', '#ffffff']), life: 1600 }),
           pluto: () => add({ kind: 'heart', x: rnd(0, W), y: H + 10, vx: rnd(-0.5, 0.5), vy: rnd(-2, -1), vr: rnd(-0.03, 0.03), s: rnd(7, 12), color: pick(['#ff8fc8', '#ffd1e8', '#ff5fa2']), life: 3200, fade: true }),
+          haumea: () => add({ kind: 'flake', x: rnd(0, W), y: -10, vx: rnd(-0.8, 0.8), vy: rnd(1, 2.2), s: rnd(3, 7), color: '#ffffff', life: 4200 }),
+          makemake: () => add({ kind: 'dot', x: rnd(0, W), y: H + 10, vx: rnd(-0.4, 0.4), vy: rnd(-2.2, -1), s: rnd(4, 8), color: pick(['#e0784a', '#ffd2b0']), life: 2600, fade: true }),
+          eris: () => add({ kind: 'star', x: rnd(0, W), y: rnd(0, H), vx: 0, vy: 0, s: rnd(3, 7), color: pick(['#ffffff', '#cfc8ff']), life: 1400, fade: true }),
         }[kind];
         if (spawn) { spawn(); if (Math.random() < 0.5) spawn(); }
         setTimeout(tick, kind === 'venus' || kind === 'jupiter' ? 220 : 90);

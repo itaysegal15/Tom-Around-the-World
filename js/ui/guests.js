@@ -92,6 +92,8 @@
       });
     },
     init(g) {
+      // load the friends' lines ahead of time, so a tap answers at once
+      if (KQ.TALK) Object.values(KQ.TALK.guests).forEach((u) => { const x = new Audio(); x.preload = 'auto'; x.src = u; });
       game = g; last = performance.now();
       setInterval(() => this.tick(), 1000);
     },
@@ -158,7 +160,7 @@
         KQ.Coins.earn(KQ.SHOP.earn.surprise, x, y);
         if (g.moon && !game.store.hasMoon(g.moon)) setTimeout(() => game.awardSecretAt(g.moon, x, y), 500);
         // it stays (cheering) until its line is over
-        Promise.all([talk, new Promise((r) => setTimeout(r, 1300))]).then(() => this.leave(el));
+        Promise.all([Promise.race([talk, new Promise((r) => setTimeout(r, 2600))]), new Promise((r) => setTimeout(r, 1300))]).then(() => this.leave(el)); // never lingers long
       });
     },
     leave(el) {

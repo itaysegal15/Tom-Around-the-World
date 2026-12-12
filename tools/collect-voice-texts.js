@@ -5,7 +5,7 @@ R('config.js'); R('js/data/world.js'); R('js/data/meta.js'); R('js/data/landmark
 R('js/ui/free.js');
 const C = KOBI_CONFIG, out = new Map();
 // words the voice should say a special way (config.sayWords), e.g. פרו -> פֶּרוּ
-const SAYW = Object.entries(C.sayWords || {});
+const SAYW = Object.entries(C.sayWords || {}).sort((a, b) => b[0].length - a[0].length); // longer names first (גינאה ביסאו before גינאה)
 const fix = (t) => SAYW.reduce((s, [w, n]) => s.replace(new RegExp('(^|[^\\u05d0-\\u05ea])' + w + '(?=$|[^\\u05d0-\\u05ea])', 'g'), '$1' + n), t);
 const add = (text, say, style) => { if (text && !out.has(text)) out.set(text, [text, fix(say || text), style || 'cheer']); };
 Object.values(C.voice.lines).forEach((l) => add(l.text, l.say));
@@ -30,6 +30,7 @@ KQ.SHOP.colors.forEach((c) => { add(c.name + '!'); add('קנית ' + c.name + '!
 KQ.SHOP.wonders.forEach((s) => { add(s.name + '!'); add('נמצא ב' + names.get(s.country) + '.', null, 'info'); add(s.fact, null, 'info'); add('קנית ' + s.name + '!'); });
 KQ.SHOP.shipColors.forEach((c) => { add(c.name + '!'); add('קנית ' + c.name + '!'); });
 add('תפוס את הדגל!');
+['תום מסביב לעולם!', 'החללית של תום!', 'הדרכון של תום!'].forEach((t) => add(t));
 countries.forEach((c) => { const n = 'מדבקה של ' + names.get(c.c); add(n + '!'); add('קנית ' + n + '!'); });
 ['לב נוסף', 'מריו', 'אסטרו בוט', 'סוניק', 'צ׳ייס', 'גריזי', 'הלמינגס'].forEach((n) => add(n + '!'));
 require('fs').writeFileSync(require('path').join(__dirname, 'voice-texts.json'), JSON.stringify([...out.values()], null, 0));

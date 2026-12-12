@@ -35,11 +35,11 @@
           <div class="floor"><div class="rug"></div>${crew.length ? '' : '<div class="paws"></div>'}</div>
           <div class="statues-row">${statues.map((x) => `<button class="statue-btn ${x.id.startsWith('wd-') ? 'wonder' : ''}" data-id="${x.id}" aria-label="${x.name}">${SA.statue(x)}</button>`).join('')}</div>
           <div class="beds">${P.list().map((p, i) => `<div class="bed bed-${i}"></div>`).join('')}</div>
-          <div class="pet-bed" id="pet-bed"><div class="pb-back"></div><div class="pb-cushion"></div><div class="pb-front"></div></div>
+          <div class="pet-bed" id="pet-bed"><div class="pb-back"></div><div class="pb-cushion"></div></div>
           <div class="crew-pets"></div>
         </div>
         <button class="back-btn crew-back" id="crew-back" aria-label="חזרה">${A.ICON.back}</button>
-        <button class="shop-btn room-shop" id="crew-shop" aria-label="חנות"><span class="sb-label">חנות</span>${KQ.Coins.pill()}</button>
+        <button class="shop-btn room-shop" id="crew-shop" aria-label="חנות"><span class="sb-ico">${KQ.Art.ICON.shop}</span>${KQ.Coins.pill()}</button>
         <div class="fpanel crew-panel" id="crew-panel" hidden></div>
         <aside class="fcard crew-card" id="crew-card" hidden></aside>`;
       this.paint(el, d.wall);
@@ -67,6 +67,7 @@
       });
       KQ.Screens.show('crew');
       KQ.Audio.music('menu');
+      if (!keep) KQ.Voice.say('החללית של תום!'); // not when coming back from the shop
       const host = el.querySelector('.crew-pets');
       this.bed = { el: el.querySelector('#pet-bed'), who: null };
       crew.forEach((p, i) => this.addPet(host, p, i, crew.length));
@@ -170,7 +171,7 @@
       const up = (e) => {
         removeEventListener('pointermove', move, true); removeEventListener('pointerup', up, true); removeEventListener('pointercancel', up, true);
         if (!down) return;
-        const dn = down; down = null; clearTimeout(dn.timer); dn.it.s.classList.remove('lift'); host.classList.remove('lifting');
+        const dn = down; down = null; clearTimeout(dn.timer); dn.it.s.classList.remove('lift'); this.liftBack(dn.it.s, host);
         if (dn.lifted) { setTimeout(() => { this.stickerLift = false; }, 0); game.store.save(); KQ.Audio.play('click'); return; }
         if (dn.cancel || dn.covered) return;
         KQ.Audio.play('pop');
@@ -184,7 +185,7 @@
         down.timer = setTimeout(() => {
           if (!down || down.cancel) return;
           down.lifted = true; this.stickerLift = true; // the shelf/statue wheels ignore this touch now
-          host.appendChild(it.s); it.s.classList.add('lift'); host.classList.add('lifting');
+          host.appendChild(it.s); it.s.classList.add('lift'); this.liftOut(it.s, host);
           KQ.Audio.play('pop'); if (navigator.vibrate) navigator.vibrate(20);
         }, 380);
         addEventListener('pointermove', move, true); addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
@@ -192,6 +193,13 @@
       game.store.save();
     },
 
+    // a lifted sticker alone goes to a layer in front of everything (the others stay on the wall behind)
+    liftOut(s, host) {
+      let top = host.parentNode.querySelector('.stickers-top');
+      if (!top) { top = document.createElement('div'); top.className = 'room-stickers stickers-top'; host.parentNode.appendChild(top); }
+      top.appendChild(s);
+    },
+    liftBack(s, host) { if (s.parentNode !== host) host.appendChild(s); },
     // the basket: a pet thrown through the hoop scores; 10 baskets bring a secret moon
     hoopHit(st, prevMid, mid, cx) {
       const hoop = document.getElementById('hoop'); if (!hoop) return false;
@@ -215,7 +223,7 @@
       return game.countries.filter((c) => set.has(c.c)).sort((a, b) => a.he.localeCompare(b.he, 'he'));
     },
     openPassport(game) {
-      KQ.Audio.play('click');
+      KQ.Audio.play('click'); KQ.Voice.say('הדרכון של תום!');
       const list = this.discovered(game), I = KQ.Art.ICON;
       const conts = new Set(list.map((c) => c.r));
       const p = $('crew-panel');

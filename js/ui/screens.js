@@ -39,18 +39,20 @@
 
     renderMenu(game) {
       const cfg = CFG();
+      // a "continue" button beside a mode, only when there is a journey to go back to
+      const cont = (sv, id, cls) => sv ? `<button class="mode-cont ${cls}" id="${id}" aria-label="להמשיך">${A().ICON.play}<b>${A().ICON.star}${sv.score}</b><span>להמשיך</span></button>` : '';
       const el = $('menu');
       el.innerHTML = `${stars(90)}
+        <div class="logo one-line"><div class="l1">${esc(cfg.title.main)} ${esc(cfg.title.sub)}</div></div>
         <div class="menu-side">
-          <div class="logo one-line"><div class="l1">${esc(cfg.title.main)} ${esc(cfg.title.sub)}</div></div>
           <div class="modes">
-            <button class="mode-btn adventure" id="m-play"><span class="mb-ico">${A().ICON.rocket}</span><span class="mb-txt">מסביב לעולם</span></button>
+            <div class="mode-row"><button class="mode-btn adventure" id="m-play"><span class="mb-ico">${A().ICON.rocket}</span><span class="mb-txt">מסביב לעולם</span></button>${cont(game.store.data.savedRun, 'm-play-go', 'adventure')}</div>
             <button class="mode-btn travel" id="m-free"><span class="mb-ico">${A().ICON.globe}</span><span class="mb-txt">טיול חופשי</span></button>
-            <button class="mode-btn catchgame" id="m-catch"><span class="mb-ico">${A().ICON.flag}</span><span class="mb-txt">תפוס את הדגל</span></button>
+            <div class="mode-row"><button class="mode-btn catchgame" id="m-catch"><span class="mb-ico">${A().ICON.flag}</span><span class="mb-txt">תפוס את הדגל</span></button>${cont(game.store.data.catchSave, 'm-catch-go', 'catchgame')}</div>
           </div>
           <div class="btn-row">
-            <button class="btn small purple" id="m-moons"><span>אוסף הירחים שלי</span></button>
-            <button class="btn small blue" id="m-records">${A().ICON.trophy}<span>השיאים שלי</span></button>
+            <button class="btn small purple big-ico" id="m-moons"><span class="bi">${A().ICON.moon}</span><span>אוסף הירחים שלי</span></button>
+            <button class="btn small blue big-ico" id="m-records"><span class="bi">${A().ICON.trophy}</span><span>השיאים שלי</span></button>
           </div>
         </div>
         <div class="menu-art">
@@ -59,7 +61,7 @@
           <div class="hero" id="m-hero" role="button" aria-label="החללית שלי">${cfg.player.homeImage ? `<img src="${esc(KQ.ShipPaint.src('home'))}" alt="" draggable="false">` : A().ship()}<i class="hero-glow"></i></div>
         </div>
         <button class="hud-btn corner-btn" id="m-settings" aria-label="הגדרות">${A().ICON.gear}</button>
-        <button class="shop-btn" id="m-shop" aria-label="חנות"><span class="sb-label">חנות</span>${KQ.Coins.pill()}</button>`;
+        <button class="shop-btn" id="m-shop" aria-label="חנות"><span class="sb-ico">${KQ.Art.ICON.shop}</span>${KQ.Coins.pill()}</button>`;
       // globe texture
       requestAnimationFrame(() => {
         if (!this._tex) this._tex = globeTexture();
@@ -69,6 +71,8 @@
         tex.style.setProperty('--tex-w', Math.round(h * this._tex.ratio) + 'px');
       });
       $('m-play').onclick = () => game.startFromMenu();
+      if ($('m-play-go')) $('m-play-go').onclick = () => game.startFromMenu(true);
+      if ($('m-catch-go')) $('m-catch-go').onclick = () => { KQ.Audio.unlock(); KQ.Catch.continueSaved(); };
       $('m-free').onclick = () => game.startFree();
       $('m-hero').onclick = () => { KQ.Audio.play('pop'); KQ.Crew.open(game); };
       KQ.Eggs.menuVisit();
@@ -89,9 +93,9 @@
     allMoons() {
       const cfg = CFG();
       return {
-        planets: cfg.milestones.filter((m) => !m.secret).map((m) => Object.assign({ planetName: m.name }, m.moon)),
-        secrets: [...cfg.milestones.filter((m) => m.secret).map((m) => Object.assign({ secret: true, hint: 'הגעת עד ' + m.name + '!' }, m.moon)),
-          ...cfg.secretMoons.map((m) => Object.assign({ secret: true }, m))],
+        // all 12 planet stops (2 rows of 6); the last one stays a mystery until it is reached
+        planets: cfg.milestones.map((m) => Object.assign({ planetName: m.secret ? '???' : m.name, hint: 'הגעת עד ' + m.name + '!' }, m.moon)),
+        secrets: cfg.secretMoons.map((m) => Object.assign({ secret: true }, m)),
       };
     },
 
@@ -245,7 +249,7 @@
 
     openPause(game) {
       const el = $('pause');
-      el.innerHTML = `<div class="modal-card"><h2>הפסקה</h2>
+      el.innerHTML = `<div class="modal-card pause-card"><h2>הפסקה</h2>
         <div class="modal-actions"><button class="btn play" id="p-go">${A().ICON.play}<span>ממשיכים!</span></button></div>
         <div class="modal-actions"><button class="btn small blue" id="p-set">${A().ICON.gear}<span>הגדרות</span></button><button class="btn small purple" id="p-menu">${A().ICON.home}<span>לתפריט</span></button></div></div>`;
       $('p-go').onclick = () => { KQ.Audio.play('click'); this.hide('pause'); game.resume(); };
@@ -283,7 +287,7 @@
         el.className = 'moon-show' + (moon.gold ? ' gold' : '');
         el.innerHTML = `<div class="ms-rays"></div><div class="ms-moon">${A_().moon(moon)}</div>
           <div class="ms-text"><div class="ms-new">ירח חדש!</div><div class="ms-name">${esc(moon.name)}</div>${moon.hint ? `<div class="ms-hint">${esc(moon.hint)}</div>` : ''}</div>`;
-        $('app').appendChild(el);
+        $('app').appendChild(el); document.body.classList.add('moon-on'); // no characters while the moon is shown
         const m = el.querySelector('.ms-moon');
         const SPIN = 1900, t0 = performance.now();
         A.buildup(SPIN / 1000 - 0.1); A.play('magic');
@@ -317,7 +321,7 @@
             ? { transform: `translate(${pr.left + pr.width / 2}px, ${pr.top + pr.height / 2}px) translate(-50%,-50%) scale(.15)`, opacity: 0.7 }
             : { transform: `translate(${cx}px, ${cy}px) translate(-50%,-50%) scale(1.6)`, opacity: 0 }],
           { duration: 650, easing: 'cubic-bezier(.6,-0.3,.7,1)', fill: 'forwards' }).onfinish = () => {
-            el.remove(); A.play('sparkle');
+            el.remove(); A.play('sparkle'); if (!document.querySelector('.moon-show')) document.body.classList.remove('moon-on');
             if (pr) { pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); FX.burst(pr.left + pr.width / 2, pr.top + pr.height / 2, moon.color, 18); }
             resolve();
           };

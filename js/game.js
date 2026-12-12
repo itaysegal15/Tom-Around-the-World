@@ -37,6 +37,10 @@
     $('moons-pill').addEventListener('click', () => this.openMoons());
     $('progress').addEventListener('click', () => this.openSolar());
     $('dev-star').innerHTML = I.star; $('dev-heart').innerHTML = I.heart;
+    // the developer bar folds away to one small button (remembered)
+    const fold = (on) => { $('dev').classList.toggle('folded', on); $('dev-fold').textContent = on ? '›' : '‹'; try { localStorage.setItem('kobi-dev-fold', on ? '1' : ''); } catch (e) {} };
+    try { fold(!!localStorage.getItem('kobi-dev-fold')); } catch (e) {}
+    $('dev-fold').addEventListener('click', () => fold(!$('dev').classList.contains('folded')));
     $('dev').querySelectorAll('button[data-d]').forEach((b) => b.addEventListener('click', () => this.devScore(+b.dataset.d)));
     $('dev-win').addEventListener('click', () => { // dev: answer the current country correctly
       const r = this.run; if (!r || this.state !== 'asking') return;
@@ -94,7 +98,7 @@
   };
 
   // ------------------------------------------------------------------ flow
-  G.startFromMenu = function () {
+  G.startFromMenu = function (resume) {
     if (this._starting) return;               // ignore accidental double taps
     this._starting = true; setTimeout(() => (this._starting = false), 1200);
     KQ.Audio.unlock(); KQ.Audio.play('click');
@@ -110,16 +114,22 @@
       }
     }
     KQ.Screens.hide('menu');
-    setTimeout(() => { this.map.resize(); this.start(); }, 120);
+    setTimeout(() => { this.map.resize(); this.start(resume); }, 120);
   };
 
-  G.start = function () {
+  G.start = function (resume) {
     const home = this.byCode.il || this.countries[0];
     this.run = {
       score: 0, hearts: CFG().lives, streak: 0, maxStreak: 0, heartsLost: 0,
       africa: 0, tiny: 0, used: new Set(), moons: [], prevBest: this.store.data.best,
       recordShown: false, answers: 0, last: home, justLost: false,
     };
+    // carry on a journey that was left in the middle (saved when going back to the menu)
+    const sv = this.store.data.savedRun;
+    if (resume && sv) {
+      Object.assign(this.run, sv, { used: new Set(sv.used || []), last: this.byCode[sv.last] || home, justLost: false });
+    }
+    delete this.store.data.savedRun; this.store.save();
     this.unseen = this.store.unseenSet(this.countries.map((c) => c.c));
     KQ.Celebrations.resetRun();
     $('hud').hidden = false; $('bar').hidden = false;
@@ -239,7 +249,7 @@
     this.refreshHud();
     const sn = $('score'); sn.classList.remove('bump'); void sn.offsetWidth; sn.classList.add('bump');
     this.map.showLabel(t.he);
-    const m = rand(cfg.messages.success);
+    const m = this.fresh('success', cfg.messages.success);
     const fx = this.successFx(el, t, m);   // flips while the country is said, then the ship carries the flag home
 
     // ----- secrets & records (conditions for config.secretMoons)
@@ -393,7 +403,7 @@
     if (!god) { r.hearts--; r.heartsLost++; }
     r.streak = 0; r.justLost = !god;
     this.refreshHud(); r.justLost = false;
-    const m = rand(cfg.messages.failure);
+    const m = this.fresh('failure', cfg.messages.failure);
     if (r.hearts <= 0) {
       this.state = 'over';
       this.showMsg('אוי! נגמרו הלבבות', 'bad');
@@ -510,7 +520,21 @@
     setTimeout(() => KQ.Free.enter(), 80);
   };
 
+  // a random line that is neither of the last two said (success / failure kept apart)
+  G.fresh = function (kind, list) {
+    this.recent = this.recent || {}; const last = this.recent[kind] || [];
+    const pool = list.filter((m) => !last.includes(m));
+    const m = rand(pool.length ? pool : list);
+    this.recent[kind] = [m].concat(last).slice(0, 2);
+    return m;
+  };
   G.toMenu = function () {
+    const r = this.run;
+    if (this.mode === 'quiz' && r && r.hearts > 0 && r.answers > 0) { // keep it, to continue later from the menu
+      this.store.data.savedRun = { score: r.score, hearts: r.hearts, streak: r.streak, maxStreak: r.maxStreak, heartsLost: r.heartsLost,
+        africa: r.africa, tiny: r.tiny, used: [...r.used], moons: r.moons, prevBest: r.prevBest, recordShown: r.recordShown, answers: r.answers, last: r.last && r.last.c };
+      this.store.save();
+    }
     if (this.mode === 'free') KQ.Free.exit();
     this.mode = 'menu';
     this.run = null; this.state = 'idle';

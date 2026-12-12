@@ -64,6 +64,10 @@
 </svg>`;
   }
 
+  // a little shop with a striped awning, and a crescent moon (menu buttons)
+  ICON.shop = '<svg viewBox="0 0 48 48" class="ico-shop"><path d="M8 20h32v20a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="#fff" stroke="#1b2466" stroke-width="3" stroke-linejoin="round"/><rect x="19" y="28" width="10" height="15" rx="2" fill="#ff5f8a" stroke="#1b2466" stroke-width="2.5"/><path d="M6 12h36l3 9a5 5 0 0 1-9 2 5 5 0 0 1-9 0 5 5 0 0 1-9 0 5 5 0 0 1-9 0 5 5 0 0 1-9-2z" fill="#ff5f8a" stroke="#1b2466" stroke-width="3" stroke-linejoin="round"/><path d="M15 12l-2 11M24 12v11M33 12l2 11" stroke="#fff" stroke-width="4"/><path d="M8 6h32l2 6H6z" fill="#ffd23f" stroke="#1b2466" stroke-width="3" stroke-linejoin="round"/></svg>';
+  ICON.moon = '<svg viewBox="0 0 48 48" class="ico-moon"><path d="M30 5a20 20 0 1 0 13 30A16 16 0 0 1 30 5z" fill="#ffd23f" stroke="#7a4a00" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="22" r="3.5" fill="#e8a800"/><circle cx="24" cy="33" r="2.5" fill="#e8a800"/><circle cx="14" cy="32" r="2" fill="#e8a800"/><path d="M40 8l1.4 3 3 1.4-3 1.4-1.4 3-1.4-3-3-1.4 3-1.4z" fill="#fff"/></svg>';
+
   // ---------------------------------------------------------------- planets
   const P = {
     mercury: { a: '#d9d3cb', b: '#8c857d', c: '#6b645d' },
@@ -75,6 +79,9 @@
     neptune: { a: '#8fc1ff', b: '#3d6af0', c: '#1a2b9e' },
     pluto: { a: '#f6e0c6', b: '#c79a75', c: '#7d5a40' },
     earth: { a: '#9be7ff', b: '#2f8df0', c: '#0d3c9e' },
+    haumea: { a: '#ffffff', b: '#dfe8f7', c: '#8f9fc4' },   // icy white, egg-shaped
+    makemake: { a: '#ffd2b0', b: '#d9774c', c: '#8a3a20' }, // reddish-brown
+    eris: { a: '#ffffff', b: '#d9d4ee', c: '#8a84b0' },     // pale and frosty
   };
   function planet(id) {
     const p = P[id] || P.mercury;
@@ -106,6 +113,17 @@
       details = `<path d="M${cx - 60} ${cy - 30}q20-25 45-10t20 25q-10 20-35 15t-30-30Z" fill="#5fd068"/><path d="M${cx + 10} ${cy + 5}q25-10 40 10t-5 40q-20 5-30-15t-5-35Z" fill="#4cc27a"/>
         <path d="M${cx - 30} ${cy + 35}q15-5 25 10t-10 20q-15-5-15-30Z" fill="#8ee05a"/><ellipse cx="${cx}" cy="${cy - 74}" rx="30" ry="8" fill="#fff" opacity=".85"/>
         <path d="M${cx - 70} ${cy + 10}q40-10 80 0M${cx - 20} ${cy - 50}q40-8 70 4" stroke="#fff" stroke-width="6" fill="none" opacity=".5" stroke-linecap="round"/>`;
+    } else if (id === 'haumea') {
+      details = `<ellipse cx="${cx + 22}" cy="${cy + 10}" rx="22" ry="16" fill="#c94a4a" opacity=".55"/>
+        <path d="M${cx - 70} ${cy - 20}q40-12 90 0M${cx - 60} ${cy + 30}q50 10 100-4" stroke="#fff" stroke-width="6" fill="none" opacity=".6" stroke-linecap="round"/>`;
+    } else if (id === 'makemake') {
+      details = [[-30, -25, 16], [28, 18, 20], [-12, 40, 11], [40, -30, 9]].map(([x, y, s]) =>
+        `<circle cx="${cx + x}" cy="${cy + y}" r="${s}" fill="${p.c}" opacity=".45"/>`).join('') +
+        `<ellipse cx="${cx - 5}" cy="${cy - 60}" rx="40" ry="12" fill="#fff0e4" opacity=".6"/>`;
+    } else if (id === 'eris') {
+      details = [[-35, -10, 12], [20, 30, 15], [30, -35, 8], [-10, 45, 7]].map(([x, y, s]) =>
+        `<circle cx="${cx + x}" cy="${cy + y}" r="${s}" fill="${p.c}" opacity=".35"/>`).join('') +
+        `<path d="M${cx - 60} ${cy + 5}q30-15 60 0t60 0" stroke="#fff" stroke-width="7" fill="none" opacity=".7" stroke-linecap="round"/>`;
     } else if (id === 'pluto') {
       details = `<path d="M${cx + 10} ${cy + 55} C${cx - 40} ${cy + 20} ${cx - 45} ${cy - 15} ${cx - 20} ${cy - 22} C${cx - 5} ${cy - 26} ${cx + 5} ${cy - 15} ${cx + 10} ${cy - 5} C${cx + 15} ${cy - 15} ${cx + 25} ${cy - 26} ${cx + 40} ${cy - 22} C${cx + 65} ${cy - 15} ${cx + 60} ${cy + 20} ${cx + 10} ${cy + 55}Z" fill="#fff6ea" opacity=".9"/>
         <circle cx="${cx - 45}" cy="${cy + 40}" r="9" fill="${p.c}" opacity=".5"/>`;
@@ -140,12 +158,12 @@
 <clipPath id="${clip}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>
 </defs>
 <circle cx="${cx}" cy="${cy}" r="${r * 1.32}" fill="url(#${glow})"/>
-${ringBack ? ringEl('back') : ''}
+${ringBack ? ringEl('back') : ''}${id === 'haumea' ? `<g transform="translate(${cx} ${cy}) scale(1.25 .78) translate(${-cx} ${-cy})">` : '<g>'}
 <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${base})"/>
 <g clip-path="url(#${clip})">${details}</g>
 <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${shade})"/>
 <path d="M${cx - 52} ${cy - 50} A${r - 12} ${r - 12} 0 0 1 ${cx - 5} ${cy - r + 14}" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".45"/>
-${ringBack ? ringEl('front') : ''}
+</g>${ringBack ? ringEl('front') : ''}
 </svg>`;
   }
 
