@@ -1527,3 +1527,10 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 .settings-card .parents .toggle-row { flex: 1; border: 0; gap: 8px; }
 .settings-card .parents .p-title { flex: none; }
 .settings-card .btn.small { padding-top: 6px; padding-bottom: 6px; }
+/* animal bubble: close (X) and read-again buttons */
+.lm-bubble { padding-top: 12px; }
+.lm-bubble .lmb-x, .lm-bubble .lmb-say { position: absolute; top: -12px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; padding: 0; border: 0; box-shadow: 0 3px 0 rgba(0,0,0,.3); }
+.lm-bubble .lmb-x { left: -10px; background: #ff6b8b; }
+.lm-bubble .lmb-say { left: 30px; background: #38a8ff; }
+.lm-bubble .lmb-x svg, .lm-bubble .lmb-say svg { width: 58%; height: 58%; }
+.lm-bubble .lmb-say svg path { fill: #fff; }

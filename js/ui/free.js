@@ -223,7 +223,8 @@
       const r = el.getBoundingClientRect();
       const b = document.createElement('div');
       b.className = 'lm-bubble';
-      b.innerHTML = `<b>${esc(l.name)}</b>${l.kind ? `<i>${esc(l.kind)}</i>` : ''}<span>${esc(l.fact)}</span>`;
+      b.innerHTML = `<button class="lmb-x" aria-label="סגירה">${KQ.Art.ICON.close}</button><button class="lmb-say" aria-label="להקריא שוב">${KQ.Art.ICON.speaker}</button>
+        <b>${esc(l.name)}</b>${l.kind ? `<i>${esc(l.kind)}</i>` : ''}<span>${esc(l.fact)}</span>`;
       $('app').appendChild(b);
       // always fully on the screen and below the top toolbar: above the animal if it fits, else below it
       const bar = $('f-pass') ? Math.max(...['f-home', 'f-pass', 'f-paint'].map((id) => $(id) ? $(id).getBoundingClientRect().bottom : 0)) : 0;
@@ -234,11 +235,13 @@
       if (top < minTop) top = r.bottom + 10;                       // no room: below
       top = Math.max(minTop, Math.min(innerHeight - bh - 10, top));
       b.style.top = top + 'px';
-      b.addEventListener('pointerdown', () => b.remove());
-      setTimeout(() => b.remove(), 9000);
+      // it stays open until the X, or until another animal / country is chosen
+      b.addEventListener('pointerdown', (e) => e.stopPropagation());
+      b.querySelector('.lmb-x').onclick = () => { KQ.Audio.play('click'); KQ.Voice.stop(); b.remove(); };
+      b.querySelector('.lmb-say').onclick = () => { KQ.Audio.play('click'); read(); };
       KQ.FX.burst(r.left + r.width / 2, r.top + r.height / 2, '#ffd23f', 16);
-      KQ.Voice.stop();
-      KQ.Voice.sequence([{ text: l.name + '!' }, ...(l.kind ? [{ text: l.kind + '.' }] : []), { text: l.fact }], null, { rate: 0.88, pause: 350 });
+      const read = () => { KQ.Voice.stop(); KQ.Voice.sequence([{ text: l.name + '!' }, ...(l.kind ? [{ text: l.kind + '.' }] : []), { text: l.fact }], null, { rate: 0.88, pause: 350 }); };
+      read();
     },
 
     // ------------------------------------------------------------------ panels: search & passport
