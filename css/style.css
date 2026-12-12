@@ -1395,3 +1395,9 @@ body.answer-lock #bar { pointer-events: none; }
 .fc-lanes i:first-child { border-top: 0; }
 .fc-stop { width: 18px; margin-left: -6px; border-radius: 2px; background: repeating-conic-gradient(#111 0 25%, #fff 0 50%) 0 0 / 9px 9px; box-shadow: 0 0 0 2px rgba(0,0,0,.35); }
 .catch .fc-ask { text-shadow: 0 2px 0 #1b2466, 0 0 10px rgba(0,0,0,.5); }
+/* catch the flag uses the shared top bar while playing */
+body.catch-on #hud, body.catch-on #dev { z-index: 67; }
+body.catch-on #collection, body.catch-on #solar { z-index: 68; }
+.catch.playing { padding-top: calc(var(--hud-h) + var(--sat) + 4px); }
+.catch.playing.dev { padding-top: calc(var(--hud-h) + var(--sat) + 40px); }
+.catch.playing .fc-ask { position: relative; top: auto; z-index: 3; margin: 0 0 2px; font-size: clamp(16px, 5.6dvh, 28px); }

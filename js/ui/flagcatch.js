@@ -59,7 +59,7 @@
 
     // ---------------------------------------------------------------- choose a character
     open() {
-      KQ.Audio.play('click'); KQ.Voice.stop();
+      KQ.Audio.play('click'); KQ.Voice.stop(); this.leaveHud();
       const A = KQ.Art, list = this.chars();
       el.innerHTML = `<div class="starfield"></div>
         <div class="panel-head"><button class="back-btn" id="fc-back" aria-label="חזרה">${A.ICON.back}</button><h2>תפוס את הדגל</h2>${KQ.Coins.pill('big')}</div>
@@ -82,8 +82,41 @@
       KQ.Audio.music('menu');
       KQ.Voice.say('תפוס את הדגל!');
     },
-    close() { this.stop(); KQ.Audio.play('click'); KQ.Voice.stop(); KQ.Screens.hide('catch'); KQ.Screens.renderMenu(game); KQ.Audio.music('menu'); },
+    close() { this.stop(); this.leaveHud(); KQ.Audio.play('click'); KQ.Voice.stop(); KQ.Screens.hide('catch'); KQ.Screens.renderMenu(game); KQ.Audio.music('menu'); },
     playing() { return !!run && !run.dead; },
+    // the shared top bar (hearts, stars, planets, moons, coins, sound, pause) while playing
+    useHud() {
+      game.mode = 'catch'; game.run = run; game.state = 'asking';
+      document.body.classList.add('catch-on'); el.classList.add('playing');
+      $('hud').hidden = false; $('bar').hidden = true; game.applySettings(); game.refreshHud();
+      el.classList.toggle('dev', !$('dev').hidden);
+    },
+    leaveHud() {
+      document.body.classList.remove('catch-on', 'lt-journey'); el.classList.remove('playing');
+      if (game.mode === 'catch') { game.mode = 'menu'; game.run = null; game.state = 'idle'; $('hud').hidden = true; game.applySettings(); }
+    },
+    halted(r) { return r.paused || game.state === 'paused' || document.body.classList.contains('moon-on'); },
+    sync() { if (run) game.refreshHud(); },
+    devWin() { if (run && run.target) { const i = run.opts.indexOf(run.target.c); run.y = [1, 3, 5][i] / 6; const p = $('fc-player'); if (p) p.style.top = run.y * 100 + '%'; } },
+    // this game's own moons: one per planet, every 15 flags (it starts at the Sun)
+    moons() {
+      return CFG().milestones.map((m) => ({ id: 'c-' + m.planet, name: `ירח המרוץ של ${m.name}`, color: m.moon.color, picture: { planet: m.planet, rings: m.planet === 'saturn' }, emblem: m.moon.emblem, planetName: m.name, catchMoon: true }));
+    },
+    async reachPlanet(n) {
+      const r = run, list = CFG().milestones;
+      if (n > list.length) return;   // the whole solar system is done: keep playing for the record
+      const moon = this.moons()[n - 1], ms = Object.assign({}, list[n - 1], { moon });
+      const had = game.store.hasMoon(moon.id);
+      KQ.Coins.earn(KQ.SHOP.earn.milestone);
+      game.store.addMoon(moon.id);
+      if (!had) r.moons.push(moon);
+      document.body.classList.add('lt-journey');
+      game.state = 'busy';
+      await KQ.Space.journey(ms, had, $('moons-pill'));
+      document.body.classList.remove('lt-journey');
+      if (run !== r) return;
+      game.state = 'asking'; game.refreshHud();
+    },
     stop() { if (run) { run.dead = true; cancelAnimationFrame(run.raf); clearInterval(run.walkIv); } run = null; },
 
     // ---------------------------------------------------------------- the game
@@ -96,36 +129,28 @@
     },
     keep() {
       const r = run; if (!r || r.dead || r.hearts <= 0) return;
-      game.store.data.catchSave = { id: r.c.id, score: r.score, hearts: r.hearts, used: [...r.used] }; game.store.save();
+      game.store.data.catchSave = { id: r.c.id, score: r.score, hearts: r.hearts, used: [...r.used], moons: r.moons }; game.store.save();
     },
     start(c, resume) {
       this.stop();
       if (game.store.data.catchSave) { delete game.store.data.catchSave; game.store.save(); }
       const A = KQ.Art, lives = CFG().lives;
       el.innerHTML = `<div class="fc-sky"><div class="starfield"></div></div>
-        <div class="fc-hud"><button class="back-btn" id="fc-quit" aria-label="יציאה">${A.ICON.back}</button><button class="hud-btn" id="fc-pause" aria-label="הפסקה">${A.ICON.pause}</button>
-          <div class="pill" id="fc-hearts"></div><div class="pill"><span class="ico">${A.ICON.star}</span><b id="fc-score">0</b></div>${KQ.Coins.pill()}</div>
         <div class="fc-ask" id="fc-ask"></div>
         <div class="fc-field" id="fc-field"><div class="fc-lanes"><i></i><i></i><i></i></div>
           <div class="fc-stop" id="fc-stop"></div>
           <div class="fc-player${c.g && c.g.small ? ' small' : ''}" id="fc-player"><div class="fc-look">${this.look(c, 'stand')}</div></div></div>
         <div class="fc-msg" id="fc-msg"></div>`;
       if (!resume) KQ.Ach.mark('catchChars', c.id, 1);   // games played with each character
-      run = { c, score: resume ? resume.score : 0, hearts: resume ? resume.hearts : lives, used: new Set(resume ? resume.used : []), y: 0.5, moving: 0, raf: 0, dead: false };
-      $('fc-score').textContent = run.score;
-      $('fc-quit').onclick = () => { this.keep(); this.stop(); this.open(); };
-      $('fc-pause').onclick = () => this.pause();
-      this.hearts();
+      run = { c, score: resume ? resume.score : 0, hearts: resume ? resume.hearts : lives, used: new Set(resume ? resume.used : []), moons: (resume && resume.moons) || [], y: 0.5, moving: 0, raf: 0, dead: false };
+      this.useHud();
       $('fc-player').style.top = '50%';
       requestAnimationFrame(() => { const f = $('fc-field').getBoundingClientRect(); $('fc-stop').style.left = ($('fc-player').getBoundingClientRect().right + 12 - f.left) + 'px'; });
       KQ.Audio.music('game');
       this.walkLoop();
       setTimeout(() => this.round(), 600);
     },
-    hearts() {
-      const lives = CFG().lives, I = KQ.Art.ICON;
-      $('fc-hearts').innerHTML = Array.from({ length: Math.max(lives, run.hearts) }, (_, i) => `<span>${i < run.hearts ? I.heart : I.heartEmpty}</span>`).join('');
-    },
+    hearts() { run.justLost = true; game.refreshHud(); run.justLost = false; },
     lanes() { // y (px, centre) of the 3 lanes inside the field
       const f = $('fc-field').getBoundingClientRect();
       return [1 / 6, 3 / 6, 5 / 6].map((k) => f.top + f.height * k);
@@ -174,7 +199,7 @@
         if (performance.now() - t0 > 400 && left != null && left <= 1000) break;
         await sleep(50);
       }
-      while (r.paused && !r.dead) await sleep(200);
+      while (this.halted(r) && !r.dead) await sleep(200);
       if (r.dead || run !== r) return;
       this.fly(flags);
     },
@@ -187,7 +212,7 @@
       let t0 = performance.now(), last = t0;
       const step = (now) => {
         if (r.dead || run !== r) return;
-        if (r.paused) { t0 += now - last; last = now; r.raf = requestAnimationFrame(step); return; }
+        if (this.halted(r)) { t0 += now - last; last = now; r.raf = requestAnimationFrame(step); return; }
         last = now;
         const t = Math.min(1, (now - t0) / TRAVEL), k = t * t * t;   // slow start, faster and faster
         flags.forEach((d) => (d.style.transform = `translate(${x0 + (x1 - x0) * k}px, -50%)`));
@@ -204,7 +229,7 @@
       const pr = $('fc-player').getBoundingClientRect(), cx = pr.left + pr.width / 2, cy = pr.top + pr.height / 2;
       const msgs = CFG().messages;
       if (ok) {
-        r.score++; $('fc-score').textContent = r.score; r.streak = (r.streak || 0) + 1;
+        r.score++; game.refreshHud(); r.streak = (r.streak || 0) + 1;
         if (r.streak === 10) KQ.Ach.give('s-cstreak10'); if (r.streak === 20) KQ.Ach.give('s-cstreak20');
         KQ.Ach.bump('catchTotal');
         got.classList.add('caught');
@@ -216,6 +241,7 @@
         const m = rand(msgs.success); this.msg(m.text, 'good');
         await KQ.Voice.say(m);
         await sleep(400);
+        if (run === r && r.score % 15 === 0) await this.reachPlanet(r.score / 15);   // every 15 flags: on to the next planet
         if (run === r) await KQ.Ach.flush(cx, cy);   // moons earned just now
       } else {
         r.hearts--; this.hearts(); r.streak = 0;
@@ -249,10 +275,11 @@
     over() {
       const r = run, d = game.store.data, best = d.catchBest || 0, rec = r.score > best;
       if (rec) { d.catchBest = r.score; game.store.save(); }
-      this.stop();
+      this.stop(); game.state = 'over';
+      const A = KQ.Art;
       const box = document.createElement('div'); box.className = 'fc-over';
       box.innerHTML = `<div class="modal-card"><h2>${rec && r.score ? 'שיא חדש!' : 'כל הכבוד!'}</h2>
-        <div class="fc-final"><span class="ico">${KQ.Art.ICON.star}</span><b>${r.score}</b></div><div class="go-line">השיא שלי: ${Math.max(best, r.score)}</div>
+        <div class="fc-final"><span class="ico">${KQ.Art.ICON.star}</span><b>${r.score}</b></div><div class="go-line">השיא שלי: ${Math.max(best, r.score)}</div>${r.moons.length ? `<div class="go-moons">${r.moons.map((m) => A.moon(m)).join('')}</div>` : ''}
         <div class="modal-actions"><button class="btn small" id="fc-again">${KQ.Art.ICON.play}<span>שוב!</span></button><button class="btn small blue" id="fc-chars">דמויות</button><button class="btn small purple" id="fc-home">${KQ.Art.ICON.home}<span>בית</span></button></div></div>`;
       el.appendChild(box);
       if (rec && r.score) { KQ.Audio.play('record'); KQ.FX.confetti(innerWidth / 2, innerHeight * 0.4, 90, 1.3); KQ.Voice.line('newRecord'); } else KQ.Voice.line('gameOver');
