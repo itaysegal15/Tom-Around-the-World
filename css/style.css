@@ -1294,3 +1294,41 @@ body.letters-on #collection, body.letters-on #solar { z-index: 68; }
 .crew .crew-tool:active { transform: translateY(3px); }
 body.from-crew #collection, body.from-crew #records { z-index: 75; }
 .progress .from.lt-from { background: none; box-shadow: none; width: 26px; height: 26px; display: grid; place-items: center; } .progress .from.lt-from svg { width: 100%; height: 100%; }
+/* ---- find the odd flag ---- */
+.screen.odd { z-index: 66; background: radial-gradient(ellipse at 30% 30%, #1f2f6e 0%, #0d123a 45%, #04030f 100%); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+body.odd-on #hud, body.odd-on #dev { z-index: 67; }
+body.odd-on #collection, body.odd-on #solar { z-index: 68; }
+body.lt-journey .space { z-index: 70; }
+.od-grid { position: absolute; left: calc(var(--sal, 0px) + 10px); right: calc(var(--sar, 0px) + 10px); top: calc(var(--hud-h) + var(--sat) + 10px); bottom: 20px; display: grid; grid-template-columns: repeat(var(--cols), var(--w)); gap: var(--g); justify-content: center; align-content: center; z-index: 2; }
+.odd.dev .od-grid { top: calc(var(--hud-h) + var(--sat) + 44px); }
+.od-flag { position: relative; width: var(--w); aspect-ratio: 3 / 2; padding: 0; border: 0; border-radius: 6px; background: none; opacity: 0; scale: .6; }
+.od-in { position: absolute; inset: 0; border-radius: 6px; overflow: hidden; box-shadow: 0 3px 8px rgba(0,0,0,.45), 0 0 0 2px rgba(255,255,255,.75); background: #fff; }
+.od-in img { width: 100%; height: 100%; object-fit: fill; display: block; }
+.od-grid.in .od-flag { animation: odIn .45s cubic-bezier(.3,1.5,.5,1) var(--d) forwards; }
+.od-grid.out .od-flag { opacity: 1; scale: 1; animation: odOut .5s ease-in var(--d) forwards; }
+.od-flag.smashed { visibility: hidden; }
+@keyframes odIn { to { opacity: 1; scale: 1; } }
+@keyframes odOut { to { opacity: 0; scale: .4; rotate: 25deg; } }
+.od-flag:active .od-in { transform: scale(.94); }
+.od-mark { position: absolute; inset: 0; display: grid; place-items: center; font: 400 calc(var(--w) * .5)/1 var(--display); z-index: 2; text-shadow: 0 3px 0 rgba(0,0,0,.4); animation: scopePop .4s cubic-bezier(.3,1.8,.5,1); }
+.od-flag.right .od-mark { color: #3ddc84; } .od-flag.wrong .od-mark { color: #ff4d6d; }
+.od-flag.right .od-in { box-shadow: 0 0 0 4px #3ddc84, 0 0 18px #3ddc84; } .od-flag.wrong .od-in { box-shadow: 0 0 0 4px #ff4d6d; }
+.od-timer { position: absolute; left: 20%; right: 20%; bottom: 6px; height: 9px; border-radius: 9px; background: rgba(255,255,255,.15); z-index: 3; opacity: 0; transition: opacity .3s; }
+.od-timer.on { opacity: 1; }
+.od-timer i { position: absolute; right: 0; top: 0; bottom: 0; width: 100%; border-radius: 9px; background: linear-gradient(90deg, #ffd23f, #3ddc84); }
+.od-timer.low i { background: #ff4d6d; animation: odBlink .5s steps(2) infinite; }
+@keyframes odBlink { 50% { opacity: .4; } }
+.od-ship { position: fixed; left: 0; top: 0; width: clamp(92px, 28dvh, 150px); z-index: 69; pointer-events: none; display: none; }
+.od-ship.go { display: block; }
+.od-ship .ship-svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); position: relative; z-index: 2; }
+.od-ship.to-left .ship-svg { transform: scaleX(-1); }
+.od-ship .flame { position: absolute; left: -10%; top: 46%; width: 26%; height: 22%; z-index: 1; }
+.od-ship.to-left .flame { left: auto; right: -10%; transform: scaleX(-1); }
+.od-piece { position: fixed; z-index: 68; overflow: hidden; pointer-events: none; border: 1.5px solid rgba(255,255,255,.8); }
+.od-piece > span { position: absolute; overflow: hidden; display: block; }
+.od-piece img { width: 100%; height: 100%; object-fit: fill; display: block; }
+.mode-btn.oddgame { background: linear-gradient(#5fe0d0, #14a39a); box-shadow: 0 6px 0 #0b6660, 0 10px 20px rgba(0,0,0,.35), inset 0 3px 0 rgba(255,255,255,.4); }
+.mode-cont.oddgame { background: linear-gradient(#5fe0d0, #14a39a); box-shadow: 0 5px 0 #0b6660, inset 0 3px 0 rgba(255,255,255,.4); }
+#menu .modes .mode-btn { height: clamp(34px, 10.2dvh, 60px); font-size: clamp(15px, 4.8dvh, 26px); }
+#menu .modes { gap: clamp(5px, 1.6dvh, 10px); }
+.od-ship .flame i { position: absolute; inset: 0; border-radius: 50% 0 0 50%; background: radial-gradient(ellipse at 100% 50%, #fff 0, #ffd23f 30%, #ff6b2a 60%, transparent 75%); animation: glowBeat .12s ease-in-out infinite alternate; scale: 1.6 1.2; }

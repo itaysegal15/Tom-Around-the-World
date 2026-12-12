@@ -66,7 +66,7 @@
     // a game is going on: wait for a calm moment (the mode calls flush); otherwise show now
     busy() {
       const m = game.mode;
-      if ((m === 'quiz' || m === 'letters') && game.run) return true;
+      if ((m === 'quiz' || m === 'letters' || m === 'odd') && game.run) return true;
       if (KQ.Catch && KQ.Catch.playing()) return true;
       return document.body.classList.contains('moon-on') || !!document.querySelector('.space.on, .scope-view');
     },

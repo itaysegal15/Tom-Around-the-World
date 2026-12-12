@@ -44,6 +44,7 @@
     $('dev').querySelectorAll('button[data-d]').forEach((b) => b.addEventListener('click', () => this.devScore(+b.dataset.d)));
     $('dev-win').addEventListener('click', () => { // dev: answer the current country correctly
       if (this.mode === 'letters') return KQ.Letters.devWin();
+      if (this.mode === 'odd') return KQ.Odd.devWin();
       const r = this.run; if (!r || this.state !== 'asking') return;
       this.answer(r.target.c, $('cards').querySelector(`[data-c="${r.target.c}"]`));
     });
@@ -79,7 +80,7 @@
   };
   G.moonCount = function () {
     const cfg = CFG();
-    const ids = [...cfg.milestones.map((m) => m.moon.id), ...cfg.secretMoons.map((m) => m.id), ...KQ.Letters.moons().map((m) => m.id)];
+    const ids = [...cfg.milestones.map((m) => m.moon.id), ...cfg.secretMoons.map((m) => m.id), ...KQ.Letters.moons().map((m) => m.id), ...KQ.Odd.moons().map((m) => m.id)];
     return ids.filter((id) => this.store.hasMoon(id)).length;
   };
   G.refreshHud = function () {
@@ -88,11 +89,12 @@
     $('hearts').innerHTML = Array.from({ length: Math.max(lives, hearts) }, (_, i) => `<span class="${i === hearts && r && r.justLost ? 'lost' : ''}">${i < hearts ? KQ.Art.ICON.heart : KQ.Art.ICON.heartEmpty}</span>`).join('');
     $('score').textContent = r ? r.score : 0;
     $('moons').textContent = this.moonCount();
+    const fromSun = this.mode === 'letters' || this.mode === 'odd';   // these games start at the Sun
     const every = this.mode === 'letters' ? 5 : CFG().milestoneEvery, score = r ? r.score : 0;
     $('progress-fill').style.width = ((score % every) / every) * 100 + '%';
-    const ms = this.mode === 'letters' ? CFG().milestones[Math.min(11, Math.floor(score / every))] : this.milestoneFor(Math.floor(score / every) + 1);
+    const ms = fromSun ? CFG().milestones[Math.min(11, Math.floor(score / every))] : this.milestoneFor(Math.floor(score / every) + 1);
     { // letters: the bar starts from where Tom is now (the Sun, then each planet he reached)
-      const from = $('progress').querySelector('.from'), lt = this.mode === 'letters', n = Math.floor(score / every), L = CFG().milestones;
+      const from = $('progress').querySelector('.from'), lt = fromSun, n = Math.floor(score / every), L = CFG().milestones;
       from.classList.toggle('lt-from', lt);
       from.innerHTML = lt ? (n === 0 ? KQ.Art.sun() : KQ.Art.planet(L[Math.min(L.length, n) - 1].planet)) : '';
     }
@@ -395,6 +397,7 @@
     KQ.Audio.play('click');
     this.refreshHud();
     if (this.mode === 'letters') KQ.Letters.sync();
+    if (this.mode === 'odd') KQ.Odd.sync();
   };
 
   G.devHearts = function (delta) {
@@ -547,6 +550,7 @@
     }
     if (this.mode === 'free') KQ.Free.exit();
     if (this.mode === 'letters') { KQ.Letters.save(); KQ.Letters.leave(); }
+    if (this.mode === 'odd') { KQ.Odd.save(); KQ.Odd.leave(); }
     this.mode = 'menu';
     this.run = null; this.state = 'idle';
     KQ.Voice.stop();

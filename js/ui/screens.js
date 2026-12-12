@@ -48,6 +48,7 @@
           <div class="modes">
             <div class="mode-row"><button class="mode-btn adventure" id="m-play"><span class="mb-ico">${A().ICON.rocket}</span><span class="mb-txt">מסביב לעולם</span></button>${cont(game.store.data.savedRun, 'm-play-go', 'adventure')}</div>
             <div class="mode-row"><button class="mode-btn letters" id="m-letters"><span class="mb-ico">${A().ICON.letters}</span><span class="mb-txt">מסע האותיות בחלל</span></button>${cont(game.store.data.savedLetters, 'm-letters-go', 'letters')}</div>
+            <div class="mode-row"><button class="mode-btn oddgame" id="m-odd"><span class="mb-ico">${A().ICON.odd}</span><span class="mb-txt">מצא את היוצא דופן</span></button>${cont(game.store.data.savedOdd, 'm-odd-go', 'oddgame')}</div>
             <button class="mode-btn travel" id="m-free"><span class="mb-ico">${A().ICON.globe}</span><span class="mb-txt">טיול חופשי</span></button>
             <div class="mode-row"><button class="mode-btn catchgame" id="m-catch"><span class="mb-ico">${A().ICON.flag}</span><span class="mb-txt">תפוס את הדגל</span></button>${cont(game.store.data.catchSave, 'm-catch-go', 'catchgame')}</div>
           </div>
@@ -82,6 +83,8 @@
       $('m-catch').onclick = () => { KQ.Audio.unlock(); KQ.Catch.open(); };
       $('m-letters').onclick = () => KQ.Letters.open();
       if ($('m-letters-go')) $('m-letters-go').onclick = () => KQ.Letters.open(true);
+      $('m-odd').onclick = () => KQ.Odd.open();
+      if ($('m-odd-go')) $('m-odd-go').onclick = () => KQ.Odd.open(true);
       $('m-records').onclick = () => { KQ.Audio.play('click'); this.openRecords(game); };
       $('m-settings').onclick = () => { KQ.Audio.play('click'); this.openSettings(game); };
       let taps = 0, tapTimer;
@@ -100,13 +103,14 @@
         planets: cfg.milestones.map((m) => Object.assign({ planetName: m.secret ? '???' : m.name, hint: 'הגעת עד ' + m.name + '!' }, m.moon)),
         secrets: cfg.secretMoons.map((m) => Object.assign({ secret: true }, m)),
         letters: KQ.Letters.moons().map((m) => Object.assign({ hint: 'הגעת עד ' + m.planetName + ' במסע האותיות!' }, m)),
+        odd: KQ.Odd.moons().map((m) => Object.assign({ hint: 'הגעת עד ' + m.planetName + ' במצא את היוצא דופן!' }, m)),
       };
     },
 
     openCollection(game, onClose) {
-      const st = game.store, { planets, secrets, letters } = this.allMoons();
-      const total = planets.length + secrets.length + letters.length;
-      const have = [...planets, ...secrets, ...letters].filter((m) => st.hasMoon(m.id)).length;
+      const st = game.store, { planets, secrets, letters, odd } = this.allMoons();
+      const total = planets.length + secrets.length + letters.length + odd.length;
+      const have = [...planets, ...secrets, ...letters, ...odd].filter((m) => st.hasMoon(m.id)).length;
       const tile = (m, sub) => {
         const ok = st.hasMoon(m.id);
         return `<button class="moon-tile ${ok ? 'have' : ''} ${m.mega ? 'mega' : ''}" data-id="${esc(m.id)}">${A().moon(m, { locked: !ok })}
@@ -118,14 +122,15 @@
         <div class="panel-body">
           <div class="moon-section"><h3>ירחי הכוכבים</h3><div class="moon-grid">${planets.map((m) => tile(m, (x) => x.planetName)).join('')}</div></div>
           <div class="moon-section"><h3>ירחי האותיות</h3><div class="moon-grid">${letters.map((m) => tile(m, (x) => x.planetName)).join('')}</div></div>
+          <div class="moon-section"><h3>ירחי העין החדה</h3><div class="moon-grid">${odd.map((m) => tile(m, (x) => x.planetName)).join('')}</div></div>
           <div class="moon-section"><h3>ירחים סודיים</h3><div class="moon-grid">${secrets.map((m) => tile(m, (x) => x.hint)).join('')}</div></div>
         </div>`;
       el.querySelectorAll('.moon-tile.have').forEach((b) => b.addEventListener('click', () => {
         b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');
-        const m = [...planets, ...secrets].find((x) => x.id === b.dataset.id);
+        const m = [...planets, ...secrets, ...letters, ...odd].find((x) => x.id === b.dataset.id);
         KQ.Audio.play('sparkle');
         const r = b.getBoundingClientRect(); KQ.FX.burst(r.left + r.width / 2, r.top + r.height / 2, m.color, 20);
-        KQ.Voice.say(m.name);
+        KQ.Voice.say(m.say ? { text: m.name, say: m.say } : m.name);
       }));
       // developer mode: tapping a hidden moon peeks at it (red frame = not ours yet); tap again hides it
       el.querySelectorAll('.moon-tile:not(.have)').forEach((b) => {
@@ -133,7 +138,7 @@
         b.addEventListener('click', () => {
           KQ.Audio.play('pop');
           if (!st.data.settings.dev) return;
-          const m = [...planets, ...secrets].find((x) => x.id === b.dataset.id);
+          const m = [...planets, ...secrets, ...letters, ...odd].find((x) => x.id === b.dataset.id);
           const open = !b.classList.contains('peek');
           b.classList.toggle('peek', open);
           b.innerHTML = open ? `${A().moon(m)}<div class="mt-name">${esc(m.name)}</div><div class="mt-sub">${esc(m.hint || m.planetName || '')}</div>` : closed;
