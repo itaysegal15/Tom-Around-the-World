@@ -72,10 +72,12 @@
       const m = modes.getBoundingClientRect(); if (!m.width) return;
       const l1 = logo.querySelector('.l1') || logo;
       // a big title: centred over the buttons, may be wider than them (up to the screen edge) and may sit over the top bar
-      const cx = m.left + m.width / 2, W = Math.min(m.width * 1.6, 2 * (innerWidth - cx) - 12, 2 * cx - 12);
+      const bar = document.querySelector('#menu .menu-top'), barR = bar ? bar.getBoundingClientRect().right + 14 : 0;
+      // never on the top bar: the title starts to the right of it
+      const cx = m.left + m.width / 2, W = Math.min(m.width * 1.6, 2 * (innerWidth - cx) - 12, 2 * (cx - barR));
       Object.assign(logo.style, { left: cx - W / 2 + 'px', right: 'auto', width: W + 'px', top: '0px', transform: 'none' });
       let fs = Math.min(110, innerHeight * 0.2); l1.style.fontSize = fs + 'px';
-      for (let k = 0; k < 40 && (logo.scrollWidth > W + 2 || logo.offsetHeight > m.top - 2); k++) { fs *= 0.95; l1.style.fontSize = fs + 'px'; }
+      for (let k = 0; k < 40 && (logo.scrollWidth > W + 2 || logo.offsetHeight > m.top - 12); k++) { fs *= 0.95; l1.style.fontSize = fs + 'px'; }
       logo.style.top = Math.max(0, (m.top - logo.offsetHeight) / 2) + 'px';
     },
     renderMenu(game) {

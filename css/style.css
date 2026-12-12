@@ -1579,3 +1579,10 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 .set2 .parents { margin: 0; padding: clamp(5px, 1.6dvh, 10px) 12px; gap: 12px; justify-content: flex-start; }
 .set2 .parents .p-title { flex: 1; }
 .set2 .parents .btn.small { flex: none; height: clamp(34px, 10dvh, 44px); padding: 0 18px; font-size: clamp(14px, 4.3dvh, 19px); box-shadow: 0 4px 0 rgba(0,0,0,.3); }
+/* home: games list at 95% of the v71 size */
+#menu .menu-side { padding-top: clamp(56px, 19dvh, 150px); }
+#menu .modes { gap: clamp(6px, 2.4dvh, 15px); width: min(100%, 323px); }
+#menu .modes .mode-btn, #menu .modes .mode-cont { height: clamp(34px, 13.3dvh, 76px); }
+#menu .modes .mode-btn { font-size: clamp(15px, 5.3dvh, 28px); }
+#menu .modes .mode-btn .mb-ico { width: clamp(28px, 10.4dvh, 59px); height: clamp(28px, 10.4dvh, 59px); }
+#menu .menu-saturn { left: 38%; top: 15%; width: 30dvh; }   /* ×1.5, kept clear of the games list */

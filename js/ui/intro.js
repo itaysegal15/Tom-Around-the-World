@@ -223,9 +223,9 @@
         const hero = $('m-hero'); hero.classList.add('flying-in');
         hero.animate([
           { transform: 'translate(-110vw, 12vh) rotate(-8deg) scale(.7)' },
-          { transform: 'translate(-40vw, -10vh) rotate(-10deg) scale(.85)', offset: 0.4 },
-          { transform: 'translate(-10vw, -16vh) rotate(-370deg) scale(.95)', offset: 0.75 },
-          { transform: 'none' },
+          { transform: 'translate(-40vw, -10vh) rotate(-20deg) scale(.85)', offset: 0.4 },
+          { transform: 'translate(-10vw, -16vh) rotate(-300deg) scale(.95)', offset: 0.75 },
+          { transform: 'translate(0, 0) rotate(-360deg) scale(1)' },   // one way only: ends a full turn round = upright
         ], { duration: SHIP, easing: 'cubic-bezier(.3,.6,.4,1)' });
         KQ.Audio.play('whoosh');
         later(() => { const r = hero.getBoundingClientRect(); KQ.FX.confetti(r.left + r.width / 2, r.top + r.height / 2, 50, 1.2); KQ.Audio.play('yay'); }, SHIP - 150);
