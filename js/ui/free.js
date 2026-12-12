@@ -223,9 +223,16 @@
       const b = document.createElement('div');
       b.className = 'lm-bubble';
       b.innerHTML = `<b>${esc(l.name)}</b>${l.kind ? `<i>${esc(l.kind)}</i>` : ''}<span>${esc(l.fact)}</span>`;
-      b.style.left = Math.max(10, Math.min(innerWidth - 270, r.left + r.width / 2 - 130)) + 'px';
-      b.style.top = Math.max(10, r.top - 10) + 'px';
       $('app').appendChild(b);
+      // always fully on the screen and below the top toolbar: above the animal if it fits, else below it
+      const bar = $('f-pass') ? Math.max(...['f-home', 'f-pass', 'f-paint'].map((id) => $(id) ? $(id).getBoundingClientRect().bottom : 0)) : 0;
+      const minTop = bar + 8, bh = b.offsetHeight, bw = b.offsetWidth;
+      b.style.translate = '0 0';
+      b.style.left = Math.max(10, Math.min(innerWidth - bw - 10, r.left + r.width / 2 - bw / 2)) + 'px';
+      let top = r.top - 10 - bh;                                   // above
+      if (top < minTop) top = r.bottom + 10;                       // no room: below
+      top = Math.max(minTop, Math.min(innerHeight - bh - 10, top));
+      b.style.top = top + 'px';
       b.addEventListener('pointerdown', () => b.remove());
       setTimeout(() => b.remove(), 9000);
       KQ.FX.burst(r.left + r.width / 2, r.top + r.height / 2, '#ffd23f', 16);
