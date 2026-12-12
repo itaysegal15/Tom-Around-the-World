@@ -20,6 +20,7 @@ C.milestones.forEach((m) => { add('הגעת אל ' + m.name + '!'); add(m.moon.n
 C.secretMoons.forEach((m) => add(m.name));
 (C.pets || []).forEach((p) => add(p.name + '!'));
 add('כבר יש לך את הירח הזה!');
+['אירופה!', 'אסיה!', 'אפריקה!', 'צפון אמריקה!', 'דרום אמריקה!', 'אוקיאניה!', 'הטלסקופ!'].forEach((t) => add(t, null, 'cheer')); // the room's telescope
 KQ.LANDMARKS.forEach((l) => { add(l.name + '!'); add(l.fact, null, 'info'); });
 KQ.SOLAR.forEach((b) => { add(b.name + '!'); b.facts.forEach((f) => add(f, null, 'info')); });
 // shop, spaceship room and surprise guests

@@ -17,7 +17,7 @@
 
   const Crew = {
     open(game, keep) {
-      stopAll();
+      KQ.CrewToys.unmount(); stopAll();
       if (!keep) { game.store.data.baskets = 0; game.store.save(); this.named = new Set(); } // the basket count starts over on every visit
       const el = $('crew'), A = KQ.Art, P = KQ.Pets;
       const crew = P.list().filter((p) => game.store.data.crew[p.id]);
@@ -27,7 +27,9 @@
       el.innerHTML = `
         <div class="room">
           <div class="hull"></div>
-          <div class="porthole"><div class="ph-space"></div><div class="globe ph-earth"><div class="tex"></div></div><div class="ph-glass"></div></div>
+          <div class="porthole"><div class="ph-space"></div><canvas class="ph-canvas"></canvas><div class="ph-glass"></div></div>
+          <button class="scope" id="scope" aria-label="טלסקופ"><svg viewBox="0 0 80 90"><g stroke="#3a2a55" stroke-width="3" stroke-linejoin="round"><path d="M40 52 L22 88 M40 52 L58 88 M40 52 L40 88" fill="none" stroke="#6b4d2e" stroke-width="5" stroke-linecap="round"/><g transform="rotate(-28 40 46)"><rect x="8" y="36" width="56" height="18" rx="6" fill="#ffcf4a"/><rect x="56" y="31" width="16" height="28" rx="5" fill="#5fb8ff"/><rect x="2" y="39" width="10" height="12" rx="3" fill="#ff8fd0"/><rect x="26" y="36" width="6" height="18" fill="#ff9b42"/></g><circle cx="40" cy="52" r="5" fill="#3a2a55"/></g></svg></button>
+          <button class="speaker" id="speaker" aria-label="רמקול"><span class="sp-box"><i class="sp-cone big"></i><i class="sp-cone"></i></span><span class="sp-name"></span><span class="sp-notes"><b>♪</b><b>♫</b><b>♪</b></span></button>
           <div class="shelf"><div class="shelf-moons">${secrets.map((m) => `<button class="shelf-moon" data-id="${m.id}">${A.moon(m)}</button>`).join('')}</div><div class="shelf-board"></div></div>
           <div class="room-stickers"></div>
           <div class="hoop" id="hoop"><div class="hoop-board"><span>סלים</span><b id="hoop-score">${d.baskets || 0}</b></div><div class="hoop-net"></div><div class="hoop-rim"></div></div>
@@ -37,6 +39,7 @@
           <div class="beds">${P.list().map((p, i) => `<div class="bed bed-${i}"></div>`).join('')}</div>
           <div class="pet-bed" id="pet-bed"><div class="pb-back"></div><div class="pb-cushion"></div></div>
           <div class="crew-pets"></div>
+          <div class="room-ball" id="ball"></div>
         </div>
         <button class="back-btn crew-back" id="crew-back" aria-label="חזרה">${A.ICON.back}</button>
         <button class="shop-btn room-shop" id="crew-shop" aria-label="חנות"><span class="sb-ico">${KQ.Art.ICON.shop}</span>${KQ.Coins.pill()}</button>
@@ -65,26 +68,6 @@
       };
       requestAnimationFrame(besideShop); clearTimeout(this.passT); this.passT = setTimeout(besideShop, 400);
       this.besideShop = besideShop; if (!this.passResize) { this.passResize = true; addEventListener('resize', () => { if ($('crew-pass') && this.besideShop) this.besideShop(); }); }
-      const tex = KQ.Screens._tex;
-      if (tex) {
-        const t = el.querySelector('.ph-earth .tex'); t.style.backgroundImage = `url(${tex.url})`;
-        requestAnimationFrame(() => t.style.setProperty('--tex-w', Math.round((t.getBoundingClientRect().height || 200) * tex.ratio) + 'px'));
-      }
-      // swipe the Earth in the window to spin it fast (it slows back down by itself)
-      { const ph = el.querySelector('.porthole'), t = el.querySelector('.ph-earth .tex');
-        let last = null, rate = 1, raf = 0;
-        const anim = () => t.getAnimations()[0];
-        const settle = () => { const a = anim(); if (!a) return; rate += (1 - rate) * 0.04; if (Math.abs(rate - 1) < 0.05) rate = 1; a.playbackRate = rate; if (rate !== 1 && !last) raf = requestAnimationFrame(settle); };
-        ph.style.touchAction = 'none'; ph.style.pointerEvents = 'auto';
-        ph.addEventListener('pointerdown', (e) => { e.stopPropagation(); last = { x: e.clientX, t: performance.now() }; ph.setPointerCapture(e.pointerId); cancelAnimationFrame(raf); });
-        ph.addEventListener('pointermove', (e) => {
-          if (!last) return; const a = anim(); if (!a) return;
-          const now = performance.now(), v = (e.clientX - last.x) / Math.max(8, now - last.t);   // px per ms
-          rate = Math.max(-60, Math.min(60, v * 40)); a.playbackRate = rate || 1;               // the globe follows the finger
-          last = { x: e.clientX, t: now };
-        });
-        const up = () => { if (!last) return; last = null; if (Math.abs(rate) > 4) { KQ.Audio.play('whoosh'); } raf = requestAnimationFrame(settle); };
-        ph.addEventListener('pointerup', up); ph.addEventListener('pointercancel', up); }
       $('crew-back').onclick = () => { KQ.Audio.play('click'); this.close(); };
       this.wheel(el.querySelector('.shelf-moons'), '.shelf-moon', 6, (b) => {
         const m = secrets.find((x) => x.id === b.dataset.id);
@@ -98,9 +81,11 @@
       const host = el.querySelector('.crew-pets');
       this.bed = { el: el.querySelector('#pet-bed'), who: null };
       crew.forEach((p, i) => this.addPet(host, p, i, crew.length));
+      KQ.CrewToys.mount(el.querySelector('.room'), game);
     },
+    list() { return pets; },
     close(game) {
-      stopAll(); KQ.Voice.stop(); KQ.Screens.hide('crew');
+      KQ.CrewToys.unmount(); stopAll(); KQ.Voice.stop(); KQ.Screens.hide('crew');
       const g = game || KQ.game; g.store.data.baskets = 0; g.store.save(); // the basket count starts over on every visit
     },
 
@@ -331,7 +316,7 @@
           st.vx = a ? clamp(((b.x - a.x) / dt) * 1000, -900, 900) : 0;
           st.vy = a ? clamp((-(b.y - a.y) / dt) * 1000, -600, 1250) : 0;
           st.mode = 'fall'; st.scored = false;
-        } else if (st.mode !== 'react' && st.mode !== 'wild' && st.mode !== 'tobed') {
+        } else if (!['react', 'wild', 'tobed', 'dance', 'carry'].includes(st.mode)) {
           this.tap(st, e.clientX, e.clientY);
         }
       };
@@ -434,6 +419,7 @@
     },
     pick(st) { // choose what to do next
       const now = performance.now(), W = innerWidth;
+      if (KQ.CrewToys.dancing()) { st.mode = 'dance'; st.baseX = st.x; st.danceSeed = Math.random() * 4; return; } // the music is on: dance!
       const r = Math.random();
       const others = pets.filter((o) => o !== st && o.mode === 'idle');
       if (others.length && r < 0.3) { // play together
@@ -503,6 +489,8 @@
             }
           }
         }
+        if (st.mode === 'fetch' || st.mode === 'carry' || st.mode === 'dance') KQ.CrewToys.step(st, now, dt);
+        else if (st.body.style.rotate) st.body.style.rotate = '';
         if (st.mode === 'bed') st.y = this.bedLift || 0;
         st.el.style.transform = `translate(${st.x}px, ${-st.y}px)`;
         st.el.style.zIndex = st.mode === 'drag' || st.mode === 'fall' ? 5 : 2;

@@ -171,19 +171,23 @@
           if (saturn) { at(1200, () => { FX.rain(70); FX.fireworks(W / 2, H * 0.4, '#ffe29a'); }); }
           const r0 = pose.moon.r, r1 = Math.ceil(r0 / 360) * 360; // finish the spin upright
           tween(500, (p) => { const e = easeOut(p); pose.moon.r = r0 + (r1 - r0) * e; pose.moon.x = C.x; pose.moon.y = C.y - 10 * e; pose.moon.s = 0.9 + 0.45 * e; pose.ship.x = C.x - (W * 0.16) * e; pose.ship.y = C.y + (H * 0.12) * e; pose.ship.a = -12 * e; });
-          at(1300, () => { if (!alreadyHad) V.line('moonCollected'); }); // a moon he already has: only the caption says so
+          // a named moon (the letters game) is read out; the moon only flies away once its name was said
+          at(1300, () => {
+            const said = ms.moon.say ? V.say({ text: ms.moon.name, say: ms.moon.say }) : (!alreadyHad ? V.line('moonCollected') : null);
+            const wait = new Promise((r) => at(1300, r));
+            (ms.moon.say ? Promise.all([said, wait]) : wait).then(() => { if (alive()) flyAway(); });
+          });
         });
 
         // 4) the moon flies into the collection counter
-        at(catchAt + 2600, () => {
-          if (!alive()) return;
+        const flyAway = () => {
           const r = flyTargetEl ? flyTargetEl.getBoundingClientRect() : { left: W - 60, top: 10, width: 30, height: 30 };
           const tx = r.left + r.width / 2, ty = r.top + r.height / 2;
           const x0 = pose.moon.x, y0 = pose.moon.y, s0 = pose.moon.s, r0f = Math.round(pose.moon.r / 360) * 360; // one full turn, landing upright
           root.classList.add('moon-fly'); A.play('sparkle');
           tween(850, (p) => { const e = p * p; pose.moon.x = x0 + (tx - x0) * e; pose.moon.y = y0 + (ty - y0) * e - Math.sin(p * Math.PI) * 60; pose.moon.s = s0 + (0.12 - s0) * e; pose.moon.r = r0f + 360 * e; });
-        });
-        at(catchAt + 3600, () => finish(false));
+          at(1000, () => finish(false));
+        };
       });
     },
     skip() { finish && finish(true); },

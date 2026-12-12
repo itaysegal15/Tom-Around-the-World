@@ -538,7 +538,7 @@
       this.store.save();
     }
     if (this.mode === 'free') KQ.Free.exit();
-    if (this.mode === 'letters') KQ.Letters.leave();
+    if (this.mode === 'letters') { KQ.Letters.save(); KQ.Letters.leave(); }
     this.mode = 'menu';
     this.run = null; this.state = 'idle';
     KQ.Voice.stop();

@@ -173,6 +173,7 @@
 
   const Audio = {
     unlock() { ensure(); },
+    raw() { return ensure() ? { ctx, out: master } : null; },   // for the room's speaker songs
     buildup(sec) { if (state.sfx && ensure()) try { buildup(sec); } catch (e) {} },
     play(name) {
       if (!state.sfx || !ensure() || !SFX[name]) return;

@@ -47,7 +47,7 @@
         <div class="menu-side">
           <div class="modes">
             <div class="mode-row"><button class="mode-btn adventure" id="m-play"><span class="mb-ico">${A().ICON.rocket}</span><span class="mb-txt">מסביב לעולם</span></button>${cont(game.store.data.savedRun, 'm-play-go', 'adventure')}</div>
-            <button class="mode-btn letters" id="m-letters"><span class="mb-ico">${A().ICON.letters}</span><span class="mb-txt">מסע האותיות בחלל</span></button>
+            <div class="mode-row"><button class="mode-btn letters" id="m-letters"><span class="mb-ico">${A().ICON.letters}</span><span class="mb-txt">מסע האותיות בחלל</span></button>${cont(game.store.data.savedLetters, 'm-letters-go', 'letters')}</div>
             <button class="mode-btn travel" id="m-free"><span class="mb-ico">${A().ICON.globe}</span><span class="mb-txt">טיול חופשי</span></button>
             <div class="mode-row"><button class="mode-btn catchgame" id="m-catch"><span class="mb-ico">${A().ICON.flag}</span><span class="mb-txt">תפוס את הדגל</span></button>${cont(game.store.data.catchSave, 'm-catch-go', 'catchgame')}</div>
           </div>
@@ -81,6 +81,7 @@
       $('m-shop').onclick = () => KQ.Shop.open(game);
       $('m-catch').onclick = () => { KQ.Audio.unlock(); KQ.Catch.open(); };
       $('m-letters').onclick = () => KQ.Letters.open();
+      if ($('m-letters-go')) $('m-letters-go').onclick = () => KQ.Letters.open(true);
       $('m-records').onclick = () => { KQ.Audio.play('click'); this.openRecords(game); };
       $('m-settings').onclick = () => { KQ.Audio.play('click'); this.openSettings(game); };
       let taps = 0, tapTimer;

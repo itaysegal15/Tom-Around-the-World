@@ -83,26 +83,31 @@
     later(fn, ms) { const t = setTimeout(fn, ms); timers.push(t); return t; },
     clearTimers() { timers.forEach(clearTimeout); timers = []; },
 
-    open() {
+    open(resume) {
       KQ.Audio.unlock(); KQ.Audio.play('click'); KQ.Voice.stop();
-      this.start();
+      this.start(resume);
     },
-    start() {
+    start(resume) {
       this.stop();
       run = { score: 0, hearts: CFG().lives, used: new Set(), tiers: tiers(), busy: false, dead: false, moons: [], token: {} };
+      // carry on a journey left in the middle (saved when going back to the menu)
+      const sv = game.store.data.savedLetters;
+      if (resume && sv) Object.assign(run, { score: sv.score, hearts: sv.hearts, used: new Set(sv.used || []), moons: sv.moons || [] });
+      delete game.store.data.savedLetters; game.store.save();
       // the same top bar as the flag quiz (hearts, stars, planet bar, moons, coins, sound, pause, dev)
       game.mode = 'letters'; game.run = run; game.state = 'asking';
       document.body.classList.add('letters-on'); $('hud').hidden = false; $('bar').hidden = true; game.applySettings();
       const A = KQ.Art;
       el.innerHTML = `<div class="lt-sky"><div class="lt-stars s1"></div><div class="lt-stars s2"></div><div class="lt-stars s3"></div></div>
         <div class="lt-planet" id="lt-planet"></div>
-        <div class="lt-q"><div class="lt-flag" id="lt-flag"></div><div class="lt-word" id="lt-word" dir="rtl"></div>
+        <div class="lt-q waiting" id="lt-qbox"><div class="lt-flag" id="lt-flag"></div><div class="lt-word" id="lt-word" dir="rtl"></div>
           <button class="lt-speak" id="lt-speak" aria-label="להקשיב">${A.ICON.speaker}</button></div>
         <div class="lt-bubbles" id="lt-bubbles"></div>
         <div class="lt-ship" id="lt-ship"><div class="lt-beam"></div><div class="flame"><i></i><i></i></div>${A.ship()}</div>
         <div class="lt-over" id="lt-over" hidden></div>`;
-      $('lt-speak').onclick = () => { if (run && run.q) { KQ.Audio.play('click'); KQ.Voice.say(run.q.c.he); } };
+      $('lt-speak').onclick = () => { if (run && run.q && !KQ.Voice.busy()) { KQ.Audio.play('click'); KQ.Voice.say(run.q.c.he); } };
       KQ.Screens.show('letters');
+      timers.push(setInterval(() => { const b = $('lt-speak'); if (b) b.classList.toggle('busy', KQ.Voice.busy()); }, 200)); // greyed out while the narrator talks
       KQ.Audio.music('game');
       this.drawPlanet(); this.drawHud();
       this.parkShip(true);
@@ -113,7 +118,12 @@
       if (run) { run.dead = true; run.token = {}; }
       run = null;
     },
-    close() { game.toMenu(); },          // back to the home screen (game.toMenu calls leave())
+    close() { game.toMenu(); },
+    save() {   // keep an unfinished journey, to continue later from the menu
+      const r = run; if (!r || r.dead || r.hearts <= 0 || r.score <= 0 || game.state === 'over') return;
+      game.store.data.savedLetters = { score: r.score, hearts: r.hearts, used: [...r.used], moons: r.moons };
+      game.store.save();
+    },          // back to the home screen (game.toMenu calls leave())
     leave() {
       this.stop(); KQ.Voice.stop();
       document.body.classList.remove('letters-on');
@@ -125,7 +135,7 @@
     moons() {
       return CFG().milestones.map((m) => {
         const ch = [...m.name].find(isLetter);
-        return { id: 'l-' + m.planet, name: `ירח ה־${ch}׳ של ${m.name}`, color: m.moon.color, picture: { letter: ch }, emblem: m.moon.emblem, planetName: m.name, letterMoon: true };
+        return { id: 'l-' + m.planet, name: `ירח ה־${ch}׳ של ${m.name}`, color: m.moon.color, say: `יָרֵחַ הָאוֹת ${NAMES[ch]} שֶׁל ${m.name}`, picture: { letter: ch }, emblem: m.moon.emblem, planetName: m.name, letterMoon: true };
       });
     },
 
@@ -165,6 +175,7 @@
       if (!run || run.dead) return;
       const q = run.q = makeQuestion(nextCountry());
       run.busy = false;
+      $('lt-qbox').classList.remove('waiting');
       $('lt-flag').innerHTML = `<img src="flags/${q.c.c}.svg" alt="">`;
       $('lt-flag').classList.remove('in'); void $('lt-flag').offsetWidth; $('lt-flag').classList.add('in');
       $('lt-word').className = 'lt-word';

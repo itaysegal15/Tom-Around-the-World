@@ -175,10 +175,7 @@ window.KOBI_CONFIG = {
     // weight: higher = appears more often. rare: true = special rare surprise.
     // image: null = built-in original art, or your own transparent image path.
     characters: [
-      { id: 'robot',  name: 'בוטי',     art: 'robot',  image: null, animation: 'dance',  weight: 4 },
-      { id: 'alien',  name: 'גלגלון',   art: 'alien',  image: null, animation: 'bounce', weight: 4 },
       { id: 'cats',   name: 'cats',     art: 'catsShip', image: null, animation: 'ride', weight: 1, rare: true, catchable: true },
-      { id: 'parade', name: 'מצעד',     art: 'parade', image: null, animation: 'parade', weight: 0.6, rare: true },
       { id: 'gold',   name: 'גשם כוכבים', art: 'starRain', image: null, animation: 'rain', weight: 0.8, rare: true },
       // Surprise slots for your own character pictures (transparent PNG in assets/characters).
       // They only appear once `image` is set.
