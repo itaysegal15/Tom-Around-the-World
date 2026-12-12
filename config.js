@@ -13,6 +13,10 @@ window.KOBI_CONFIG = {
   // Game title on the home screen
   title: { main: 'תום', sub: 'מסביב לעולם' },
 
+  // Google Drive backup: the OAuth client id (Google Cloud console → Credentials → OAuth client ID, type Web,
+  // authorised JavaScript origin https://itaysegal15.github.io). It is public, not a secret. Empty = off.
+  cloud: { clientId: '' },
+
   player: {
     nickname: 'תום',
     // Big picture on the home screen (transparent PNG/WebP). null = built-in spaceship.

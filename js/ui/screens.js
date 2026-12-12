@@ -266,6 +266,7 @@
         <div class="note voice-status">${nVoice ? `קול: הקלטות טבעיות (${nVoice} משפטים) ✓` : 'קול: הקול של הטלפון – ההקלטות הטבעיות לא נטענו. סגור ופתח את המשחק שוב.'}${hasHe ? '' : ' · הקול של הטלפון לא הצליח לדבר.'}</div>
         <div class="toggle-row"><span>שמירה: <b>${esc((game.store.data.profile || {}).name || 'תום')}</b></span><button class="btn small blue" id="s-slots">החלפת שמירה</button></div>
         <div class="parents"><span class="p-title">להורים 🔒</span>
+          <div class="toggle-row"><span>גיבוי השמירות</span><button class="btn small blue" id="s-backup">גיבוי ושחזור</button></div>
           <div class="toggle-row"><span>מצב מפתח</span><button class="switch ${s.dev ? 'on' : ''}" id="s-dev" aria-label="מצב מפתח"></button></div></div></div>`;
       $('s-dev').onclick = () => {
         KQ.Audio.play('click');
@@ -285,11 +286,33 @@
       }));
       $('s-test').onclick = () => { KQ.Audio.play('click'); KQ.Voice.line('welcome'); };
       $('s-close').onclick = () => { KQ.Audio.play('click'); this.hide('settings'); };
+      $('s-backup').onclick = () => { KQ.Audio.play('click'); this.password().then((ok) => ok && this.openBackup(game)); };
       $('s-slots').onclick = () => { KQ.Audio.play('click'); this.hide('settings'); this.hide('pause'); if (game.run || game.mode !== 'menu') game.toMenu(); KQ.Intro.open({ slots: true }); };
       this.show('settings');
     },
 
     // parents' code (1234) before developer mode or a reset
+    // backups: Google Drive (automatic) and a backup file
+    openBackup(game) {
+      const C = KQ.Cloud, el = $('confirm');
+      const ago = (t) => { if (!t) return 'עוד לא'; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'עכשיו' : m < 60 ? `לפני ${m} דק׳` : m < 1440 ? `לפני ${Math.round(m / 60)} שע׳` : `לפני ${Math.round(m / 1440)} ימים`; };
+      const draw = (msg) => {
+        el.innerHTML = `<div class="modal-card backup-card"><button class="fc-close" id="b-close" aria-label="סגור">${A().ICON.close}</button><h2>גיבוי השמירות</h2>
+          <div class="b-sec"><b>גוגל דרייב – אוטומטי</b>
+            ${!C.on() ? '<p>עוד לא הוגדר (חסר מזהה של גוגל במשחק).</p>'
+              : C.linked() ? `<p>מחובר ✓ · גיבוי אחרון: ${ago(C.lastSync())}</p><div class="b-row"><button class="btn small" id="b-sync">לגבות עכשיו</button><button class="btn small purple" id="b-off">ניתוק</button></div>`
+              : '<p>כל השמירות יישמרו בגוגל דרייב שלך ויתעדכנו לבד. בכל מכשיר שמחובר לאותו חשבון יהיו אותן שמירות.</p><div class="b-row"><button class="btn small" id="b-on">חיבור לגוגל דרייב</button></div>'}</div>
+          <div class="b-sec"><b>קובץ גיבוי</b><div class="b-row"><button class="btn small blue" id="b-down">הורדת קובץ גיבוי</button><button class="btn small blue" id="b-up">טעינת קובץ גיבוי</button></div></div>
+          ${msg ? `<p class="b-msg">${esc(msg)}</p>` : ''}</div>`;
+        $('b-close').onclick = () => { KQ.Audio.play('click'); this.hide('confirm'); };
+        if ($('b-on')) $('b-on').onclick = () => C.connect(false).then((ok) => (ok ? C.sync().then((ch) => { if (ch) { this.renderMenu(game); KQ.Coins.refresh(); } draw('מחובר! השמירות גובו.'); }) : draw('החיבור לא הצליח.')));
+        if ($('b-sync')) $('b-sync').onclick = () => C.connect(true).then((ok) => (ok ? C.sync().then((ch) => { if (ch) { this.renderMenu(game); KQ.Coins.refresh(); } draw('גובה עכשיו ✓'); }) : draw('לא הצלחתי להתחבר לגוגל.')));
+        if ($('b-off')) $('b-off').onclick = () => { C.disconnect(); draw('נותק. השמירות נשארות גם בטלפון וגם בדרייב.'); };
+        $('b-down').onclick = () => { C.exportFile(); draw('הקובץ ירד – כדאי לשמור אותו בדרייב או בוואטסאפ.'); };
+        $('b-up').onclick = () => this.confirm('לטעון קובץ גיבוי?', 'השמירות בטלפון יוחלפו בשמירות מהקובץ.', 'כן', 'לא').then((yes) => yes && C.importFile().then((ok) => { if (ok) { this.renderMenu(game); KQ.Coins.refresh(); } this.show('confirm'); draw(ok ? 'השמירות נטענו ✓' : 'הקובץ לא נטען.'); }));
+      };
+      draw(); this.show('confirm');
+    },
     password() {
       return new Promise((resolve) => {
         const el = $('confirm');

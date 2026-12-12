@@ -31,6 +31,7 @@
   KQ.Letters.init(game);
   KQ.Odd.init(game);
   KQ.Ach.init(game);
+  KQ.Cloud.init(game);
   KQ.Intro.init(game);
   KQ.Screens.renderMenu(game);
   KQ.Screens.hide('loading');

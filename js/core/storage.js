@@ -45,7 +45,9 @@
     this.data = load(this.storage);
   }
   Store.prototype.save = function () {
+    this.data.updatedAt = Date.now();   // (the cloud backup keeps the newest copy of each save)
     try { this.storage && this.storage.setItem(KEY, JSON.stringify(this.data)); } catch (e) { /* storage full or blocked */ }
+    if (Store.onSave) Store.onSave();
   };
   Store.prototype.reset = function () {
     const settings = this.data.settings;
@@ -63,9 +65,16 @@
   Store.create = function (i, name, color, settings) {
     const d = defaults(); d.profile = { name, color, created: Date.now() };
     if (settings) d.settings = Object.assign(d.settings, settings, { dev: false });
-    try { ls().setItem(slotKey(i), JSON.stringify(d)); } catch (e) { /* full */ }
+    d.updatedAt = Date.now(); Store.put(i, d); if (Store.onSave) Store.onSave();
   };
-  Store.remove = function (i) { try { ls().removeItem(slotKey(i)); } catch (e) { /* blocked */ } };
+  Store.remove = function (i) {
+    try { ls().removeItem(slotKey(i)); ls().setItem(slotKey(i) + '-deleted', String(Date.now())); } catch (e) { /* blocked */ }
+    if (Store.onSave) Store.onSave();
+  };
+  Store.deletedAt = function (i) { try { return +(ls().getItem(slotKey(i) + '-deleted') || 0); } catch (e) { return 0; } };
+  // write a whole save (from the cloud or a backup file)
+  Store.put = function (i, data) { try { ls().setItem(slotKey(i), JSON.stringify(data)); ls().removeItem(slotKey(i) + '-deleted'); } catch (e) { /* full */ } };
+  Store.prototype.reload = function () { this.data = load(this.storage); };
   // play with another save right now (no reload)
   Store.prototype.switchTo = function (i) { Store.setActive(i); KEY = slotKey(i); this.data = load(this.storage); };
   // the save that is open now was deleted: start it over in memory (nothing written until something happens)

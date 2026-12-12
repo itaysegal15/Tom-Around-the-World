@@ -37,6 +37,8 @@
         KQ.Audio.unlock(); KQ.Audio.play('fanfare'); KQ.Audio.music('menu');
         KQ.FX.burst(innerWidth / 2, innerHeight / 2, '#ffd23f', 24);
         el.classList.remove('title'); this.slots();
+        // the newest saves from Google Drive (when this phone is linked); the cards update when they arrive
+        KQ.Cloud.onStart().then((changed) => { if (changed && el.classList.contains('picking')) this.slots(); });
       };
     },
     // the flight to the Earth and into the games menu
