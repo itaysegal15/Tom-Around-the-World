@@ -1,0 +1,304 @@
+/* Space Letter Adventure (מסע האותיות בחלל): a Hebrew-letters game in outer space.
+   A flag and the country's name with one letter missing; three letters float in bubbles. Tom's
+   spaceship flies to the right one, beams it up, carries it to the empty slot and the name lights up.
+   3 strikes per run (a wrong letter only disables that bubble). Every 5 correct answers the ship
+   travels on to the next of the 12 planet stops (the same milestones, journeys and moons as the
+   flag quiz). Each correct answer: 1 point + 2 coins. */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const CFG = () => window.KOBI_CONFIG;
+  const PER_PLANET = 5, COINS = 2;
+
+  // ------------------------------------------------------------------ Hebrew letters
+  const LETTERS = 'אבגדהוזחטיכלמנסעפצקרשת'.split('');
+  const FINALS = 'ךםןףץ'.split('');
+  const isLetter = (ch) => /[א-ת]/.test(ch);
+  // how each letter is said ("the letter bet!")
+  const NAMES = {
+    'א': 'אָלֶף', 'ב': 'בֵּית', 'ג': 'גִּימֶל', 'ד': 'דָּלֶת', 'ה': 'הֵא', 'ו': 'וָו', 'ז': 'זַיִן', 'ח': 'חֵית', 'ט': 'טֵית', 'י': 'יוֹד',
+    'כ': 'כָּף', 'ל': 'לָמֶד', 'מ': 'מֵם', 'נ': 'נוּן', 'ס': 'סָמֶךְ', 'ע': 'עַיִן', 'פ': 'פֵּא', 'צ': 'צָדִי', 'ק': 'קוֹף', 'ר': 'רֵישׁ',
+    'ש': 'שִׁין', 'ת': 'תָּו', 'ך': 'כָף סוֹפִית', 'ם': 'מֵם סוֹפִית', 'ן': 'נוּן סוֹפִית', 'ף': 'פֵא סוֹפִית', 'ץ': 'צָדִי סוֹפִית',
+  };
+  const letterLine = (ch) => ({ text: 'האות ' + ch + '!', say: 'הָאוֹת ' + NAMES[ch] + '!' });
+  // letters that look or sound alike – used more and more as the journey goes on
+  const SIMILAR = {
+    'ד': 'רך', 'ר': 'דך', 'ב': 'כפ', 'כ': 'בקפ', 'פ': 'בכ', 'ה': 'חת', 'ח': 'הת', 'ת': 'טחה', 'ט': 'תמ', 'ק': 'כ',
+    'ו': 'זןי', 'ז': 'וג', 'י': 'ו', 'ס': 'םש', 'ש': 'ס', 'א': 'ע', 'ע': 'אצ', 'צ': 'עז', 'ג': 'נז', 'נ': 'גכ', 'מ': 'ט', 'ל': 'ק',
+    'ם': 'סן', 'ן': 'וך', 'ך': 'רן', 'ף': 'ץך', 'ץ': 'ף',
+  };
+
+  // ------------------------------------------------------------------ which countries, when
+  const FAMOUS = ['il', 'jp', 'cn', 'gr', 'in', 'fr', 'es', 'it', 'ca', 'br', 'eg', 'ru', 'jo', 'pe', 'cu', 'tr', 'nl', 'gb', 'us', 'kr', 'ch', 'th', 'ir', 'iq', 'lb'];
+  let game, el, run = null, timers = [];
+
+  function tiers() {
+    const all = game.countries.filter((c) => c.he && [...c.he].some(isLetter));
+    const t1 = all.filter((c) => FAMOUS.includes(c.c));
+    const t2 = all.filter((c) => c.t === 1 && !FAMOUS.includes(c.c));
+    const big2 = all.filter((c) => c.t === 2);
+    const t3 = big2.filter((c) => c.area >= 300), t4 = big2.filter((c) => c.area < 300).concat(all.filter((c) => c.t === 3));
+    return [t1, t2, t3, t4];
+  }
+  const stageOf = (score) => Math.min(11, Math.floor(score / PER_PLANET));      // 0..11
+  const tierOf = (stage) => Math.min(3, Math.floor(stage / 3));                 // 4 tiers of 3 planets
+  function nextCountry() {
+    const stage = stageOf(run.score), T = run.tiers;
+    let tier = tierOf(stage), pool = [];
+    for (let k = tier; k >= 0 && !pool.length; k--) pool = T[k].filter((c) => !run.used.has(c.c));
+    if (!pool.length) { run.used.clear(); pool = T[tier]; }
+    // shorter names first: early in each tier only the shorter half
+    const within = (stage % 3) / 2;  // 0, .5, 1
+    pool = pool.slice().sort((a, b) => a.he.length - b.he.length);
+    const n = Math.max(3, Math.ceil(pool.length * (0.45 + 0.55 * within)));
+    const c = pick(pool.slice(0, n));
+    run.used.add(c.c);
+    return c;
+  }
+  function makeQuestion(c) {
+    const chars = [...c.he];
+    const slots = chars.map((ch, i) => i).filter((i) => isLetter(chars[i]));
+    const miss = pick(slots), right = chars[miss];
+    const stage = stageOf(run.score), final = FINALS.includes(right);
+    const base = final ? FINALS.concat('סדוכ'.split('')) : LETTERS;
+    const sim = (SIMILAR[right] || '').split('').filter((x) => x !== right);
+    const opts = new Set([right]);
+    const pSim = 0.1 + stage * 0.075;   // look-alike letters show up more as the journey goes on
+    while (opts.size < 3) {
+      const useSim = sim.length && Math.random() < pSim;
+      const x = useSim ? pick(sim) : pick(base);
+      if (x !== right && !(useSim === false && sim.includes(x) && stage < 3)) opts.add(x);
+    }
+    const options = [...opts].sort(() => Math.random() - 0.5);
+    return { c, chars, miss, right, options };
+  }
+
+  // ------------------------------------------------------------------ the screen
+  const Letters = {
+    init(g) { game = g; el = $('letters'); },
+    isOn() { return !!run && !run.dead; },
+    later(fn, ms) { const t = setTimeout(fn, ms); timers.push(t); return t; },
+    clearTimers() { timers.forEach(clearTimeout); timers = []; },
+
+    open() {
+      KQ.Audio.unlock(); KQ.Audio.play('click'); KQ.Voice.stop();
+      this.start();
+    },
+    start() {
+      this.stop();
+      run = { score: 0, hearts: CFG().lives, used: new Set(), tiers: tiers(), busy: false, dead: false, moons: [], token: {} };
+      const A = KQ.Art;
+      el.innerHTML = `<div class="lt-sky"><div class="lt-stars s1"></div><div class="lt-stars s2"></div><div class="lt-stars s3"></div></div>
+        <div class="lt-planet" id="lt-planet"></div>
+        <div class="lt-hud">
+          <button class="hud-btn" id="lt-pause" aria-label="הפסקה">${A.ICON.pause}</button>
+          <div class="hearts" id="lt-hearts"></div>
+          <div class="lt-score">${A.ICON.star}<b id="lt-score">0</b></div>
+          ${KQ.Coins.pill()}
+          <div class="lt-track" id="lt-track"></div>
+        </div>
+        <div class="lt-flagbox"><button class="lt-speak" id="lt-speak" aria-label="להקשיב">${A.ICON.speaker}</button><div class="lt-flag" id="lt-flag"></div></div>
+        <div class="lt-word" id="lt-word" dir="rtl"></div>
+        <div class="lt-bubbles" id="lt-bubbles"></div>
+        <div class="lt-ship" id="lt-ship"><div class="lt-beam"></div><div class="flame"><i></i><i></i></div>${A.ship()}</div>
+        <div class="lt-over" id="lt-over" hidden></div>`;
+      $('lt-pause').onclick = () => this.pause();
+      $('lt-speak').onclick = () => { if (run && run.q) { KQ.Audio.play('click'); KQ.Voice.say(run.q.c.he); } };
+      KQ.Screens.show('letters');
+      KQ.Audio.music('game');
+      this.drawPlanet(); this.drawHud();
+      this.parkShip(true);
+      KQ.Voice.say('מסע האותיות בחלל!').then(() => { if (run && !run.dead) this.ask(); });
+    },
+    stop() {
+      this.clearTimers(); document.body.classList.remove('lt-journey'); KQ.Space.skip();
+      if (run) { run.dead = true; run.token = {}; }
+      run = null;
+    },
+    close() {
+      this.stop(); KQ.Voice.stop();
+      KQ.Screens.hide('letters'); el.innerHTML = '';
+      KQ.Screens.renderMenu(game); KQ.Audio.music('menu');
+    },
+
+    // the planet of the current stage, big behind everything
+    drawPlanet() {
+      const ms = CFG().milestones[stageOf(run.score)];
+      const p = $('lt-planet');
+      p.className = 'lt-planet planet-' + ms.planet;
+      p.innerHTML = KQ.Art.planet(ms.planet);
+    },
+    // hearts, score and the 12 planets: done ones lit, the current one big, a bar to the next
+    drawHud() {
+      const A = KQ.Art, r = run, ms = CFG().milestones;
+      $('lt-hearts').innerHTML = Array.from({ length: CFG().lives }, (_, i) => `<span class="${i < r.hearts ? '' : 'lost'}">${A.ICON.heart}</span>`).join('');
+      $('lt-score').textContent = r.score;
+      const st = stageOf(r.score), into = r.score - st * PER_PLANET;
+      $('lt-track').innerHTML = ms.map((m, i) => {
+        const cls = i < st ? 'done' : i === st ? 'now' : 'next';
+        const bar = i === st && i < 11 ? `<i class="lt-prog"><i style="width:${(into / PER_PLANET) * 100}%"></i></i>` : '';
+        return `<span class="lt-stop ${cls}" title="${esc(m.name)}"><i class="pl" style="--c:${m.moon.color}"></i></span>${i < 11 ? `<span class="lt-link ${i < st ? 'done' : ''}">${bar}</span>` : ''}`;
+      }).join('');
+    },
+
+    // Tom's ship waits low on the side
+    shipHome() { return { x: innerWidth * 0.1, y: innerHeight * 0.62 }; },
+    setShip(x, y, a = 0) { const s = $('lt-ship'); s.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${a}deg)`; run.ship = { x, y }; },
+    parkShip(now) { const h = this.shipHome(); this.setShip(h.x, h.y, 0); if (now) $('lt-ship').classList.add('idle'); },
+    flyShip(x, y, ms) {
+      return new Promise((res) => {
+        const s = $('lt-ship'), from = run.ship, t0 = performance.now(), tok = run.token;
+        s.classList.remove('idle'); s.classList.add('flying');
+        const a = Math.max(-25, Math.min(25, Math.atan2(y - from.y, Math.abs(x - from.x) + 1) * 57));
+        const step = (now) => {
+          if (!run || run.token !== tok) return res();
+          const p = Math.min(1, (now - t0) / ms), e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+          const cx = from.x + (x - from.x) * e, cy = from.y + (y - from.y) * e - Math.sin(p * Math.PI) * 30;
+          s.classList.toggle('to-left', x < from.x);
+          this.setShip(cx, cy, a * (1 - p));
+          if (p < 1) requestAnimationFrame(step); else { s.classList.remove('flying'); res(); }
+        };
+        requestAnimationFrame(step);
+      });
+    },
+
+    // ------------------------------------------------------------------ a question
+    ask() {
+      if (!run || run.dead) return;
+      const q = run.q = makeQuestion(nextCountry());
+      run.busy = false;
+      $('lt-flag').innerHTML = `<img src="flags/${q.c.c}.svg" alt="">`;
+      $('lt-flag').classList.remove('in'); void $('lt-flag').offsetWidth; $('lt-flag').classList.add('in');
+      $('lt-word').className = 'lt-word';
+      $('lt-word').innerHTML = q.chars.map((ch, i) => ch === ' ' ? '<span class="lt-gap"></span>'
+        : !isLetter(ch) ? `<span class="lt-punct">${esc(ch)}</span>`
+        : i === q.miss ? '<span class="lt-slot missing" id="lt-hole"><i>?</i></span>'
+        : `<span class="lt-slot">${ch}</span>`).join('');
+      // three bubbles at spread-out heights, gently floating
+      const B = $('lt-bubbles');
+      B.innerHTML = q.options.map((ch, i) => `<button class="lt-bubble b${i}" data-ch="${ch}" style="--d:${(-i * 0.9).toFixed(1)}s;--dy:${Math.round(rand(-14, 14))}px"><span>${ch}</span></button>`).join('');
+      B.querySelectorAll('.lt-bubble').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.tap(b); }));
+      KQ.Audio.play('whoosh');
+      this.later(() => { if (run && run.q === q && !run.busy) KQ.Voice.say(q.c.he); }, 350);
+    },
+
+    tap(b) {
+      const r = run; if (!r || r.dead || r.busy || b.disabled) return;
+      const q = r.q, ch = b.dataset.ch;
+      if (ch === q.right) return this.correct(b);
+      // wrong: shakes red, can't be chosen again, a heart is lost, the question stays
+      b.disabled = true; b.classList.add('wrong');
+      KQ.Audio.play('wrong'); if (navigator.vibrate) navigator.vibrate(60);
+      r.hearts--; this.drawHud();
+      const m = game.fresh('failure', CFG().messages.failure);
+      const said = KQ.Voice.say(m);
+      if (r.hearts <= 0) { r.busy = true; said.then(() => this.later(() => this.gameOver(), 300)); }
+    },
+
+    async correct(b) {
+      const r = run, q = r.q, tok = r.token; r.busy = true;
+      const alive = () => run === r && r.token === tok && !r.dead;
+      $('lt-bubbles').querySelectorAll('.lt-bubble').forEach((x) => { if (x !== b) x.classList.add('fade'); });
+      b.classList.add('chosen');
+      KQ.Audio.play('correct');
+      // 1) the ship flies over the letter…
+      const br = b.getBoundingClientRect(), bx = br.left + br.width / 2, by = br.top + br.height / 2;
+      await this.flyShip(bx, Math.max(60, by - br.height * 1.05), 650);
+      if (!alive()) return;
+      // 2) …and beams it up
+      const ship = $('lt-ship'); ship.classList.add('beaming');
+      KQ.Audio.play('sparkle');
+      const carry = document.createElement('div'); carry.className = 'lt-carry'; carry.textContent = q.right;
+      ship.appendChild(carry);
+      b.classList.add('beamed');
+      KQ.Voice.say(letterLine(q.right));
+      await sleep(700); if (!alive()) return;
+      ship.classList.remove('beaming'); b.style.visibility = 'hidden';
+      // 3) carries it to the empty slot
+      const hole = $('lt-hole'), hr = hole.getBoundingClientRect();
+      await this.flyShip(hr.left + hr.width / 2, hr.top - hr.height * 0.95, 800);
+      if (!alive()) return;
+      // 4) drops it in: it snaps into place
+      carry.classList.add('drop'); KQ.Audio.play('pop');
+      await sleep(330); if (!alive()) return;
+      carry.remove();
+      hole.classList.remove('missing'); hole.classList.add('filled'); hole.innerHTML = q.right;
+      // 5) the whole name glows green, with sparkles
+      $('lt-word').classList.add('win');
+      const wr = $('lt-word').getBoundingClientRect();
+      KQ.FX.burst(wr.left + wr.width / 2, wr.top + wr.height / 2, '#39d98a', 34);
+      KQ.FX.confetti(wr.left + wr.width / 2, wr.top, 30, 0.8);
+      r.score++; this.drawHud();
+      KQ.Coins.earn(COINS, hr.left + hr.width / 2, hr.top);
+      this.flyShip(this.shipHome().x, this.shipHome().y, 900).then(() => { if (alive()) $('lt-ship').classList.add('idle'); });
+      // 6) the name, then a happy line – one after the other, never on top of each other
+      const t0 = performance.now();
+      await KQ.Voice.say(q.c.he + '!'); if (!alive()) return;
+      await KQ.Voice.say(game.fresh('success', CFG().messages.success)); if (!alive()) return;
+      await sleep(Math.max(250, 1600 - (performance.now() - t0))); if (!alive()) return; // a moment to enjoy it, even with the voice off
+      if (r.score % PER_PLANET === 0) await this.reachPlanet(r.score / PER_PLANET);
+      if (alive()) this.ask();
+    },
+
+    // every 5 letters: the same journey to the next planet as in the flag quiz (with its moon)
+    async reachPlanet(n) {   // n = planets passed (score / 5); arrive at planet n (0 = Mercury, where it starts)
+      const r = run, list = CFG().milestones;
+      if (n >= list.length) { // 60 letters: the whole solar system is done!
+        KQ.FX.fireworks(innerWidth / 2, innerHeight * 0.35); KQ.FX.confetti(innerWidth / 2, innerHeight * 0.3, 120, 1.4); KQ.Audio.play('record');
+        await KQ.Voice.say('סיימת את מסע האותיות! כל הכבוד!');
+        return this.gameOver(true);
+      }
+      const ms = list[n];
+      const had = game.store.hasMoon(ms.moon.id);
+      KQ.Coins.earn(KQ.SHOP.earn.milestone);
+      game.store.addMoon(ms.moon.id);
+      if (!had) r.moons.push(ms.moon);
+      document.body.classList.add('lt-journey');   // the space journey shows above this screen
+      await KQ.Space.journey(ms, had, null);
+      document.body.classList.remove('lt-journey');
+      if (run !== r) return;
+      this.drawPlanet(); this.drawHud();
+    },
+
+    // ------------------------------------------------------------------ pause & game over
+    pause() {
+      if (!run || run.dead) return;
+      KQ.Audio.play('click');
+      const o = $('lt-over'), A = KQ.Art;
+      o.innerHTML = `<div class="modal-card pause-card"><h2>הפסקה</h2><div class="modal-actions">
+        <button class="btn play" id="lt-go">${A.ICON.play}<span>להמשיך</span></button>
+        <button class="btn small purple" id="lt-menu">${A.ICON.home}<span>תפריט</span></button></div></div>`;
+      o.hidden = false;
+      $('lt-go').onclick = () => { KQ.Audio.play('click'); o.hidden = true; };
+      $('lt-menu').onclick = () => { KQ.Audio.play('click'); o.hidden = true; this.close(); };
+    },
+    gameOver(finished) {
+      const r = run; if (!r) return;
+      r.busy = true;
+      const d = game.store.data, best = d.lettersBest || 0, rec = r.score > best && r.score > 0;
+      if (rec) d.lettersBest = r.score;
+      game.store.save();
+      if (rec) { KQ.Audio.play('record'); KQ.FX.confetti(innerWidth / 2, innerHeight * 0.3, 100, 1.3); KQ.Voice.line('newRecord'); }
+      else if (!finished) KQ.Voice.line('gameOver');
+      const A = KQ.Art, o = $('lt-over');
+      o.innerHTML = `<div class="modal-card"><h2>${finished ? 'סיימת את כל המסע!' : r.score >= 15 ? 'איזה מסע מטורף!' : 'המסע הסתיים!'}</h2>
+        <div class="go-score">${A.ICON.star}<span>${r.score}</span></div>
+        ${rec ? '<div class="go-line rec">שיא חדש!</div>' : `<div class="go-line">השיא שלי: ${d.lettersBest || 0}</div>`}
+        <div class="go-line">אספת ${r.score} אותיות</div>
+        <div class="go-moons">${r.moons.map((m) => A.moon(m)).join('')}</div>
+        <div class="modal-actions"><button class="btn play" id="lt-again">${A.ICON.play}<span>שוב!</span></button>
+        <button class="btn small purple" id="lt-home">${A.ICON.home}<span>תפריט</span></button></div></div>`;
+      o.hidden = false;
+      $('lt-again').onclick = () => { KQ.Audio.play('click'); this.start(); };
+      $('lt-home').onclick = () => { KQ.Audio.play('click'); this.close(); };
+    },
+    _q() { return run && run.q; },
+    _run() { return run; },
+    letterLines() { return [...LETTERS, ...FINALS].map(letterLine); }, // for the voice recordings
+  };
+  window.KQ = window.KQ || {};
+  window.KQ.Letters = Letters;
+})();

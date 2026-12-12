@@ -107,7 +107,7 @@
         <div class="fc-ask" id="fc-ask"></div>
         <div class="fc-field" id="fc-field"><div class="fc-lanes"><i></i><i></i><i></i></div>
           <div class="fc-stop" id="fc-stop"></div>
-          <div class="fc-player" id="fc-player"><div class="fc-look">${this.look(c, 'stand')}</div></div></div>
+          <div class="fc-player${c.g && c.g.small ? ' small' : ''}" id="fc-player"><div class="fc-look">${this.look(c, 'stand')}</div></div></div>
         <div class="fc-msg" id="fc-msg"></div>`;
       run = { c, score: resume ? resume.score : 0, hearts: resume ? resume.hearts : lives, used: new Set(resume ? resume.used : []), y: 0.5, moving: 0, raf: 0, dead: false };
       $('fc-score').textContent = run.score;

@@ -20,9 +20,9 @@
     { id: 'sponge', name: 'בובספוג', moon: 's-sponge', h: 60, pixel: true, act: 'walk', face: [0.5, 0.32, 0.6, 0.627], stand: ['sponge-stand0'], walk: seq('sponge-walk', 10), fly: ['sponge-fly0'], cheer: ['sponge-cheer0', 'sponge-stand0'] },
     { id: 'spyro', name: 'ספיירו', moon: 's-spyro', h: 58, pixel: true, act: 'walk', face: [0.7, 0.3, 0.55, 0.703], stand: ['spyro-stand0'], walk: seq('spyro-walk', 8), fly: ['spyro-fly0'], cheer: ['spyro-cheer0', 'spyro-stand0'] },
     { id: 'crash', name: 'קראש', moon: 's-crash', h: 64, pixel: true, act: 'walk', speed: 150, face: [0.55, 0.22, 0.42, 0.543], stand: ['crash-stand0'], walk: seq('crash-walk', 8), fly: ['crash-fly0'], cheer: ['crash-cheer0', 'crash-stand0'] },
-    { id: 'jerry', name: 'ג׳רי', moon: 's-jerry', h: 40, pixel: true, act: 'pair', chaser: 'tomcat', face: [0.5, 0.3, 0.6, 0.683], stand: ['jerry-stand0'], walk: seq('jerry-walk', 8), fly: ['jerry-fly0'], cheer: ['jerry-cheer0', 'jerry-stand0'] },
+    { id: 'jerry', small: true, name: 'ג׳רי', moon: 's-jerry', h: 34, pixel: true, act: 'pair', chaser: 'tomcat', face: [0.5, 0.3, 0.6, 0.683], stand: ['jerry-stand0'], walk: seq('jerry-walk', 8), fly: ['jerry-fly0'], cheer: ['jerry-cheer0', 'jerry-stand0'] },
     { id: 'tomcat', name: 'טום', moon: 's-tomcat', h: 62, act: 'chaser', faceLeft: true, face: [0.3, 0.58, 0.55, 0.886], stand: ['tomcat-stand0'], walk: seq('tomcat-walk', 7), fly: ['tomcat-fly0'], cheer: ['tomcat-cheer0'] },
-    { id: 'lemming', name: 'הלמינגס', moon: 's-lemming', h: 46, act: 'pair', chaser: 'rizzy', group: 3, faceLeft: true, face: [0.5, 0.35, 0.65, 0.845], faceFrame: 'lemming-stand0', stand: ['lemming-stand0'], walk: seq('lemming-run', 4), fly: ['lemming-fly0'], cheer: ['lemming-cheer0'] },
+    { id: 'lemming', small: true, name: 'הלמינגס', moon: 's-lemming', h: 34, act: 'pair', chaser: 'rizzy', group: 3, faceLeft: true, face: [0.5, 0.35, 0.65, 0.845], faceFrame: 'lemming-stand0', stand: ['lemming-stand0'], walk: seq('lemming-run', 4), fly: ['lemming-fly0'], cheer: ['lemming-cheer0'] },
     { id: 'rizzy', name: 'גריזי', moon: 's-rizzy', h: 104, act: 'chaser', face: [0.5, 0.5, 1, 0.833], faceFrame: 'grizzy-face0', stand: ['grizzy-stand0'], walk: seq('grizzy-walk', 4), fly: ['grizzy-fly0'], cheer: ['grizzy-cheer0'] },
   ];
   const byId = (id) => GUESTS.find((g) => g.id === id);
