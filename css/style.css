@@ -1513,3 +1513,17 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 .backup-card h2 { margin: 0; }
 .backup-card .fc-close { position: absolute; top: 8px; left: 8px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #ff6b8b; box-shadow: 0 3px 0 #a3144f; }
 .backup-card .fc-close svg { width: 60%; height: 60%; }
+.crew .crew-pets { z-index: 4; } .crew .room-ball { z-index: 5; } /* pets in front of the figurines */
+/* intro canvas + arriving home screen */
+.intro .in-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.intro .in-slot .edit { position: absolute; bottom: 8px; right: 8px; font-style: normal; font-size: clamp(16px, 5.5dvh, 24px); width: 1.7em; height: 1.7em; display: grid; place-items: center; border-radius: 50%; background: rgba(0,0,0,.25); }
+.intro .in-slot .st { gap: 6px; }
+#menu.arriving .menu-top, #menu.arriving .logo, #menu.arriving .modes, #menu.arriving .menu-saturn, #menu.arriving .hero:not(.flying-in) { opacity: 0; }
+/* settings fit without scrolling: the save and the parents' corner share compact rows */
+.settings-card { overflow: hidden; padding-top: 6px; padding-bottom: 6px; }
+.settings-card .toggle-row { padding-top: 2px; padding-bottom: 2px; }
+.settings-card .voice-status { font-size: 11px; margin: 0; opacity: .75; }
+.settings-card .parents { display: flex; align-items: center; gap: 10px; padding: 4px 10px; margin-top: 4px; flex-wrap: nowrap; }
+.settings-card .parents .toggle-row { flex: 1; border: 0; gap: 8px; }
+.settings-card .parents .p-title { flex: none; }
+.settings-card .btn.small { padding-top: 6px; padding-bottom: 6px; }
