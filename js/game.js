@@ -329,15 +329,15 @@
     const fly = (x0, y0, x1, y1, ms, lift) => fl.animate([
       { left: x0 + 'px', top: y0 + 'px' },
       { left: (x0 + x1) / 2 + 'px', top: Math.min(y0, y1) - lift + 'px', offset: 0.5 },
-      { left: x1 + 'px', top: y1 + 'px' }], { duration: ms, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => {});
+      { left: x1 + 'px', top: y1 + 'px' }], { duration: ms, easing: 'cubic-bezier(.4,0,.4,1)', fill: 'forwards' }).finished.catch(() => {}); // calm glide, no dash
     fl.style.transform = 'translate(-50%,-50%)';
-    await fly(sx, sy, fx, fy, 600, 40);
+    await fly(sx, sy, fx, fy, 950, 30);
     if (this.run !== r) return done();
     const flag = document.createElement('img');
     flag.src = img.src; flag.className = 'carried-flag'; fl.appendChild(flag);
     img.style.visibility = 'hidden'; A.play('pop');
     const [tx, ty] = map.countryScreen(c);
-    await fly(fx, fy, tx, ty - rr.height * 0.45, 850, 70);
+    await fly(fx, fy, tx, ty - rr.height * 0.45, 1250, 50);
     if (this.run !== r) return done();
     // drop the flag on the country
     flag.animate([{ transform: 'translate(-50%,0) scale(1)', opacity: 1 }, { transform: 'translate(-50%,60%) scale(.2)', opacity: 0 }], { duration: 380, fill: 'forwards' });

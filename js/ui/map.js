@@ -180,7 +180,7 @@
       if (shipOn) this.parked = null;
       const fromC = opts.fromCountry, toC = opts.toCountry;
       const start = performance.now();
-      const fromSide = this.parkSide || 1;
+      const fromSide = this.parkSide || 1; let off0 = null;
       const tick = (now) => {
         if (token !== this.flightToken) { this.animating = false; return resolve(); }
         const t = Math.min(1, (now - start) / dur), e = ease(t);
@@ -197,11 +197,14 @@
               this.shipAngle += ((((target - this.shipAngle) + 540) % 360) - 180) * 0.15;
             }
           }
-          let sx = cx, sy = cy;
-          if (fromC && t < 0.18) { const p = this.parkPos(fromC, fromSide), q = ease(t / 0.18); sx = p[0] + (cx - p[0]) * q; sy = p[1] + (cy - p[1]) * q; }
-          else if (toC && t > 0.82) {
-            const p = this.parkPos(toC), q = ease((t - 0.82) / 0.18);
-            sx = cx + (p[0] - cx) * q; sy = cy + (p[1] - cy) * q;
+          // the ship keeps a steady offset from the middle of the view the whole way (no dash to the middle and back)
+          if (!off0) off0 = fromC ? (() => { const p = this.parkPos(fromC, fromSide); return [p[0] - cx, p[1] - cy]; })() : [0, 0];
+          const offMid = [off0[0] * 0.5, off0[1] * 0.5];
+          let ox = off0[0] + (offMid[0] - off0[0]) * ease(Math.min(1, t / 0.5)), oy = off0[1] + (offMid[1] - off0[1]) * ease(Math.min(1, t / 0.5));
+          let sx = cx + ox, sy = cy + oy;
+          if (toC && t > 0.6) {
+            const p = this.parkPos(toC), q = ease((t - 0.6) / 0.4);
+            sx = cx + offMid[0] + (p[0] - cx - offMid[0]) * q; sy = cy + offMid[1] + (p[1] - cy - offMid[1]) * q;
             this.shipAngle += ((((p[2] - this.shipAngle) + 540) % 360) - 180) * q * 0.12;
           }
           this.setShip(sx, sy, this.shipAngle, t > 0.05 && t < 0.95);

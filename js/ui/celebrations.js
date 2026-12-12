@@ -46,7 +46,7 @@
       return;
     }
     if (ch.animation === 'parade') {
-      const ids = ['robot', 'alien', 'pup', 'cat0'];
+      const ids = ['robot', 'alien', 'cat0'];
       const all = C().celebrations.characters;
       ids.forEach((id, i) => {
         const c = all.find((x) => x.id === id) || { art: id, animation: 'run' };

@@ -177,7 +177,6 @@ window.KOBI_CONFIG = {
     characters: [
       { id: 'robot',  name: 'בוטי',     art: 'robot',  image: null, animation: 'dance',  weight: 4 },
       { id: 'alien',  name: 'גלגלון',   art: 'alien',  image: null, animation: 'bounce', weight: 4 },
-      { id: 'pup',    name: 'צ׳יפס',    art: 'pup',    image: null, animation: 'peek',   weight: 3 },
       { id: 'cats',   name: 'cats',     art: 'catsShip', image: null, animation: 'ride', weight: 1, rare: true, catchable: true },
       { id: 'parade', name: 'מצעד',     art: 'parade', image: null, animation: 'parade', weight: 0.6, rare: true },
       { id: 'gold',   name: 'גשם כוכבים', art: 'starRain', image: null, animation: 'rain', weight: 0.8, rare: true },
