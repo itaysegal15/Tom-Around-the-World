@@ -479,7 +479,7 @@
         if (st.mode === 'fall') {
           const r0 = st.el.getBoundingClientRect(), prevMid = r0.top + r0.height / 2;
           st.vy -= 2200 * dt; st.y += st.vy * dt; st.x += st.vx * dt; st.vx *= 0.99;
-          if (st.vy < 0 && !st.scored) st.scored = this.hoopHit(st, prevMid, prevMid - st.vy * dt, r0.left + r0.width / 2);
+          // (baskets are scored only with the ball, not by throwing the pets)
           if (st.x < 30 || st.x > W - 30) { st.x = clamp(st.x, 30, W - 30); st.vx = -st.vx * 0.6; }
           if (st.y <= 0) {
             st.y = 0;

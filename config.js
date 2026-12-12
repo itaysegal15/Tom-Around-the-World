@@ -156,7 +156,7 @@ window.KOBI_CONFIG = {
     { id: 's-sponge',  name: 'הירח של בובספוג',      color: '#ffe14d', picture: { sprite: 'assets/chars/sponge-cheer0.webp', pixel: true }, hint: 'תפסת את בובספוג' },
     { id: 's-spyro',   name: 'הירח של ספיירו',        color: '#b07cff', picture: { sprite: 'assets/chars/spyro-stand0.webp', pixel: true }, hint: 'תפסת את ספיירו' },
     { id: 's-crash',   name: 'הירח של קראש',          color: '#ff8a3c', picture: { sprite: 'assets/chars/crash-stand0.webp', pixel: true }, hint: 'תפסת את קראש' },
-    { id: 's-basket',  name: 'ירח הסלים',            color: '#ff9a3c', picture: { art: 'hoop' }, hint: '10 סלים בחללית (בסך הכול)' },
+    { id: 's-basket',  name: 'ירח הסלים',            color: '#ff9a3c', picture: { art: 'hoop' }, hint: '10 סלים עם הכדור בחללית' },
     // shop collections
     { id: 's-stickers5',   name: 'ירח המדבקות',        color: '#ff8fc8', picture: { flag: 'il' }, hint: '5 מדבקות דגלים בחללית' },
     { id: 's-stickers50',  name: 'ירח אלבום הדגלים',    color: '#7fd8ff', picture: { flag: 'br' }, hint: '50 מדבקות דגלים בחללית' },
