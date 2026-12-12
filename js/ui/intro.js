@@ -208,7 +208,15 @@
       Music.finale(ZOOM + SHIP + REVEAL * 0.4);
       KQ.Audio.play('whoosh');
       later(() => { KQ.Voice.say(WELCOME); KQ.FX.confetti(W * 0.3, H, 60, 1.3); KQ.FX.confetti(W * 0.8, H, 60, 1.3); }, ZOOM * 0.45);
-      later(() => el.classList.add('leaving'), ZOOM - 300);    // the intro fades into the home screen's own Earth
+      // a soft white flash on the Earth hides the swap from the drawn Earth to the home screen's Earth
+      later(() => {
+        const T = target(), f = document.createElement('div'); f.className = 'earth-flash';
+        Object.assign(f.style, { left: T.x - T.r * 1.15 + 'px', top: T.y - T.r * 1.15 + 'px', width: T.r * 2.3 + 'px', height: T.r * 2.3 + 'px' });
+        document.body.appendChild(f);
+        f.animate([{ opacity: 0, scale: '.85' }, { opacity: 1, scale: '1', offset: 0.35 }, { opacity: 0, scale: '1.12' }], { duration: 900, easing: 'ease-out' }).onfinish = () => f.remove();
+        KQ.Audio.play('sparkle');
+      }, ZOOM - 330);
+      later(() => el.classList.add('leaving'), ZOOM - 60);
       later(() => {
         cancelAnimationFrame(this.raf); KQ.Screens.hide('intro'); el.classList.remove('leaving', 'flying'); el.innerHTML = '';
         // the home screen's ship somersaults in to its own place
@@ -225,7 +233,7 @@
           menu.classList.remove('arriving'); hero.classList.remove('flying-in');
           KQ.Screens.placeTitle();
           menu.querySelectorAll('.menu-top, .logo, .modes > *').forEach((b, k) =>
-            b.animate([{ opacity: 0, transform: 'translateY(-14px) scale(.7)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: k * 110, easing: 'cubic-bezier(.3,1.6,.5,1)', fill: 'backwards' }));
+            b.animate([{ opacity: 0, translate: '0 -14px', scale: '.7' }, { opacity: 1, translate: '0 0', scale: '1' }], { duration: 420, delay: k * 110, easing: 'cubic-bezier(.3,1.6,.5,1)', fill: 'backwards' }));   // (translate/scale keep each element's own transform)
         }, SHIP);
         later(() => this.done(), SHIP + REVEAL);
       }, ZOOM);
