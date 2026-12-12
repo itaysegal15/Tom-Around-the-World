@@ -106,5 +106,85 @@
  "christ": {
   "page": "https://en.wikipedia.org/wiki/Christ_the_Redeemer_(statue)",
   "file": "https://commons.wikimedia.org/wiki/File:Christ_the_Redeemer_-_Cristo_Redentor.jpg"
+ },
+ "towerbridge": {
+  "page": "https://en.wikipedia.org/wiki/Tower_Bridge",
+  "file": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_at_Dawn.jpg"
+ },
+ "arc": {
+  "page": "https://en.wikipedia.org/wiki/Arc_de_Triomphe",
+  "file": "https://commons.wikimedia.org/wiki/File:Arc_de_Triomphe_-_Ao\u00fbt_2026.jpg"
+ },
+ "sagrada": {
+  "page": "https://en.wikipedia.org/wiki/Sagrada_Fam%C3%ADlia",
+  "file": "https://commons.wikimedia.org/wiki/File:SF_maig_2_cropped.jpg"
+ },
+ "castle": {
+  "page": "https://en.wikipedia.org/wiki/Neuschwanstein_Castle",
+  "file": "https://commons.wikimedia.org/wiki/File:Schloss_Neuschwanstein_(45_mm).jpg"
+ },
+ "tokyotower": {
+  "page": "https://en.wikipedia.org/wiki/Tokyo_Tower",
+  "file": "https://commons.wikimedia.org/wiki/File:Tokyo_Tower_2023.jpg"
+ },
+ "petronas": {
+  "page": "https://en.wikipedia.org/wiki/Petronas_Towers",
+  "file": "https://commons.wikimedia.org/wiki/File:Petronas_Towers_Logo.svg"
+ },
+ "empire": {
+  "page": "https://en.wikipedia.org/wiki/Empire_State_Building",
+  "file": "https://commons.wikimedia.org/wiki/File:Empire_State_Building_(aerial_view).jpg"
+ },
+ "spaceneedle": {
+  "page": "https://en.wikipedia.org/wiki/Space_Needle",
+  "file": "https://commons.wikimedia.org/wiki/File:Space_Needle_2011-07-04.jpg"
+ },
+ "forbidden": {
+  "page": "https://en.wikipedia.org/wiki/Forbidden_City",
+  "file": "https://commons.wikimedia.org/wiki/File:The_Forbidden_City_-_View_from_Coal_Hill.jpg"
+ },
+ "torii": {
+  "page": "https://en.wikipedia.org/wiki/Itsukushima_Shrine",
+  "file": "https://commons.wikimedia.org/wiki/File:\u6d77\u4e0a\u306a\u308b\u53b3\u5cf6\u795e\u793e\u306e\u9ce5\u5c45.jpg"
+ },
+ "hagia": {
+  "page": "https://en.wikipedia.org/wiki/Hagia_Sophia",
+  "file": "https://commons.wikimedia.org/wiki/File:Hagia_Sophia_(228968325).jpeg"
+ },
+ "tablemtn": {
+  "page": "https://en.wikipedia.org/wiki/Table_Mountain",
+  "file": "https://commons.wikimedia.org/wiki/File:Table_Mountain_DanieVDM.jpg"
+ },
+ "victoria": {
+  "page": "https://en.wikipedia.org/wiki/Victoria_Falls",
+  "file": "https://commons.wikimedia.org/wiki/File:Cataratas_Victoria,_Zambia-Zimbabue,_2018-07-27,_DD_04.jpg"
+ },
+ "uluru": {
+  "page": "https://en.wikipedia.org/wiki/Uluru",
+  "file": "https://commons.wikimedia.org/wiki/File:ULURU.jpg"
+ },
+ "matterhorn": {
+  "page": "https://en.wikipedia.org/wiki/Matterhorn",
+  "file": "https://commons.wikimedia.org/wiki/File:Matterhorn_from_Domh\u00fctte_-_2.jpg"
+ },
+ "kilimanjaro": {
+  "page": "https://en.wikipedia.org/wiki/Mount_Kilimanjaro",
+  "file": "https://commons.wikimedia.org/wiki/File:Kilimanjaro_from_Amboseli.jpg"
+ },
+ "marinabay": {
+  "page": "https://en.wikipedia.org/wiki/Marina_Bay_Sands",
+  "file": "https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_(I).jpg"
+ },
+ "pearltower": {
+  "page": "https://en.wikipedia.org/wiki/Oriental_Pearl_Tower",
+  "file": "https://commons.wikimedia.org/wiki/File:Oriental_Pearl_Tower_20251126.jpg"
+ },
+ "davidtower": {
+  "page": "https://en.wikipedia.org/wiki/Tower_of_David",
+  "file": "https://commons.wikimedia.org/wiki/File:\u05de\u05d2\u05d3\u05dc_-\u05d3\u05d5\u05d3.jpg"
+ },
+ "stmichel": {
+  "page": "https://en.wikipedia.org/wiki/Mont-Saint-Michel",
+  "file": "https://commons.wikimedia.org/wiki/File:Mont-Saint-Michel_vu_du_ciel.jpg"
  }
 }
