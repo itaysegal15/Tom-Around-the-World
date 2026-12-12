@@ -387,6 +387,7 @@
       KQ.Unlock.played('odd');
       const d = game.store.data, best = d.oddBest || 0, rec = r.score > best && r.score > 0;
       if (rec) d.oddBest = r.score;
+      if (rec && best >= 5) KQ.Ach.give('s-record-odd');
       game.store.save();
       if (rec) { KQ.Audio.play('record'); KQ.FX.confetti(innerWidth / 2, innerHeight * 0.3, 100, 1.3); KQ.Voice.line('newRecord'); }
       else if (!finished) KQ.Voice.line('gameOver');

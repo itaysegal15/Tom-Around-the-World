@@ -284,6 +284,7 @@
       KQ.Unlock.played('letters');
       const d = game.store.data, best = d.lettersBest || 0, rec = r.score > best && r.score > 0;
       if (rec) d.lettersBest = r.score;
+      if (rec && best >= 5) KQ.Ach.give('s-record-letters');   // beat a real record
       game.store.save();
       if (rec) { KQ.Audio.play('record'); KQ.FX.confetti(innerWidth / 2, innerHeight * 0.3, 100, 1.3); KQ.Voice.line('newRecord'); }
       else if (!finished) KQ.Voice.line('gameOver');

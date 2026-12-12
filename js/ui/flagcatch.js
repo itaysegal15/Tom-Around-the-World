@@ -314,6 +314,7 @@
     over() {
       const r = run, d = game.store.data, best = d.catchBest || 0, rec = r.score > best;
       if (rec) { d.catchBest = r.score; game.store.save(); }
+      if (rec && best >= 5) KQ.Ach.give('s-record-catch');
       this.stop(); game.state = 'over';
       KQ.Unlock.played('catch');
       const A = KQ.Art;
