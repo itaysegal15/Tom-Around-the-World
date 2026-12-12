@@ -9,6 +9,11 @@ T = {'eiffel': 'Eiffel Tower', 'pyramids': 'Giza pyramid complex', 'liberty': 'S
      'sphinx': 'Great Sphinx of Giza', 'atomium': 'Atomium', 'cntower': 'Toronto', 'stonehenge': 'Stonehenge',
      'greatwall': 'Great Wall of China', 'petra': 'Petra', 'colosseum': 'Colosseum', 'mayan': 'Chichen Itza',
      'machupicchu': 'Machu Picchu', 'tajmahal': 'Taj Mahal', 'christ': 'Christ the Redeemer (statue)'}
+T.update({'towerbridge': 'Tower Bridge', 'arc': 'Arc de Triomphe', 'sagrada': 'Sagrada Família', 'castle': 'Neuschwanstein Castle',
+     'tokyotower': 'Tokyo Tower', 'petronas': 'Petronas Towers', 'empire': 'Empire State Building', 'spaceneedle': 'Space Needle',
+     'forbidden': 'Forbidden City', 'torii': 'Itsukushima Shrine', 'hagia': 'Hagia Sophia', 'tablemtn': 'Table Mountain',
+     'victoria': 'Victoria Falls', 'uluru': 'Uluru', 'matterhorn': 'Matterhorn', 'kilimanjaro': 'Mount Kilimanjaro',
+     'marinabay': 'Marina Bay Sands', 'pearltower': 'Oriental Pearl Tower', 'davidtower': 'Tower of David', 'stmichel': 'Mont-Saint-Michel'})
 UA = {'User-Agent': 'TomAroundTheWorld/1.0 (kids game; github.com/itaysegal15)'}
 os.makedirs('assets/photos', exist_ok=True)
 def get(url):
