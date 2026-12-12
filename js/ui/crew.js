@@ -34,6 +34,8 @@
           <div class="room-stickers"></div>
           <div class="hoop" id="hoop"><div class="hoop-board"><span>סלים</span><b id="hoop-score">${d.baskets || 0}</b></div><div class="hoop-net"></div><div class="hoop-rim"></div></div>
           <button class="passport-book" id="crew-pass" aria-label="הדרכון שלי">${A.ICON.passport}<b>${this.discovered(game).length}</b></button>
+          <button class="crew-tool" id="crew-moons" aria-label="אוסף הירחים שלי">${A.ICON.moon}</button>
+          <button class="crew-tool" id="crew-records" aria-label="השיאים שלי">${A.ICON.trophy}</button>
           <div class="floor"><div class="rug"></div>${crew.length ? '' : '<div class="paws"></div>'}</div>
           <div class="statues-row">${statues.map((x) => `<button class="statue-btn ${x.id.startsWith('wd-') ? 'wonder' : ''}" data-id="${x.id}" aria-label="${x.name}">${SA.statue(x)}</button>`).join('')}</div>
           <div class="beds">${P.list().map((p, i) => `<div class="bed bed-${i}"></div>`).join('')}</div>
@@ -53,14 +55,21 @@
       });
       $('crew-shop').onclick = () => KQ.Shop.open(game, () => this.open(game, true));
       $('crew-pass').onclick = () => this.openPassport(game);
+      const above = () => document.body.classList.add('from-crew');   // the collection / records show above the room
+      $('crew-moons').onclick = () => { KQ.Audio.play('click'); above(); KQ.Screens.openCollection(game); };
+      $('crew-records').onclick = () => { KQ.Audio.play('click'); above(); KQ.Screens.openRecords(game); };
       const besideShop = () => {
         const r = $('crew-shop').getBoundingClientRect(), pb = $('crew-pass'); if (!r.width || !pb) return;
         pb.style.left = (r.right + 8) + 'px'; pb.style.top = r.top + 'px';
+        let nx = pb.getBoundingClientRect().right + 8;
+        ['crew-moons', 'crew-records'].forEach((id) => { const t = $(id); if (!t) return; t.style.left = nx + 'px'; t.style.top = r.top + 'px'; t.style.height = r.height + 'px'; t.style.width = r.height + 'px'; nx += r.height + 8; });
+        const lastT = $('crew-records') || pb;
         // one small panel behind the three top buttons; the rest of the top of the wall is free for stickers
         let bg = document.querySelector('#crew .crew-tools-bg');
         if (!bg) { bg = document.createElement('div'); bg.className = 'crew-tools-bg'; $('crew').appendChild(bg); }
         const b = $('crew-back').getBoundingClientRect(), p = pb.getBoundingClientRect();
-        Object.assign(bg.style, { left: (b.left - 6) + 'px', top: (b.top - 5) + 'px', width: (p.right - b.left + 12) + 'px', height: (Math.max(b.height, r.height, p.height) + 10) + 'px' });
+        const pr = lastT.getBoundingClientRect();
+        Object.assign(bg.style, { left: (b.left - 6) + 'px', top: (b.top - 5) + 'px', width: (pr.right - b.left + 12) + 'px', height: (Math.max(b.height, r.height, p.height) + 10) + 'px' });
         // stickers placed there before: move them down out from behind the buttons
         const t = bg.getBoundingClientRect(), host = document.querySelector('#crew .room-stickers'), hr = host && host.getBoundingClientRect();
         if (host) host.querySelectorAll('[data-c]').forEach((st) => { const sr = st.getBoundingClientRect();

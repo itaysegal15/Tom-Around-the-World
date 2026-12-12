@@ -139,7 +139,7 @@
           b.innerHTML = open ? `${A().moon(m)}<div class="mt-name">${esc(m.name)}</div><div class="mt-sub">${esc(m.hint || m.planetName || '')}</div>` : closed;
         });
       });
-      $('c-back').onclick = () => { KQ.Audio.play('click'); this.hide('collection'); onClose && onClose(); };
+      $('c-back').onclick = () => { KQ.Audio.play('click'); this.hide('collection'); document.body.classList.remove('from-crew'); onClose && onClose(); };
       this.show('collection');
     },
 
@@ -165,7 +165,7 @@
             ${sorted.map((c) => `<div class="pf" title="${d.found[c.c] ? esc(c.he) : ''}">${d.found[c.c] ? `<img loading="lazy" src="flags/${c.c}.svg" alt="${esc(c.he)}">` : ''}</div>`).join('')}
           </div></div>
         </div>`;
-      $('r-back').onclick = () => { KQ.Audio.play('click'); this.hide('records'); };
+      $('r-back').onclick = () => { KQ.Audio.play('click'); this.hide('records'); document.body.classList.remove('from-crew'); };
       this.show('records');
     },
 

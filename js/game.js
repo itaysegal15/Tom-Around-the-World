@@ -90,7 +90,12 @@
     $('moons').textContent = this.moonCount();
     const every = this.mode === 'letters' ? 5 : CFG().milestoneEvery, score = r ? r.score : 0;
     $('progress-fill').style.width = ((score % every) / every) * 100 + '%';
-    const ms = this.mode === 'letters' ? CFG().milestones[Math.min(11, Math.floor(score / every) + 1)] : this.milestoneFor(Math.floor(score / every) + 1);
+    const ms = this.mode === 'letters' ? CFG().milestones[Math.min(11, Math.floor(score / every))] : this.milestoneFor(Math.floor(score / every) + 1);
+    { // letters: the bar starts from where Tom is now (the Sun, then each planet he reached)
+      const from = $('progress').querySelector('.from'), lt = this.mode === 'letters', n = Math.floor(score / every), L = CFG().milestones;
+      from.classList.toggle('lt-from', lt);
+      from.innerHTML = lt ? (n === 0 ? KQ.Art.sun() : KQ.Art.planet(L[Math.min(L.length, n) - 1].planet)) : '';
+    }
     $('next-planet').innerHTML = ms.secret && !this.store.hasMoon(ms.moon.id) ? KQ.Art.moon(ms.moon, { locked: true }) : KQ.Art.planet(ms.planet);
   };
   G.milestoneFor = function (n) { // n = 1-based milestone number; loops after the last one

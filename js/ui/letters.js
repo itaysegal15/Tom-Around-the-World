@@ -140,11 +140,12 @@
     },
 
     // the planet of the current stage, big behind everything
-    drawPlanet() {
-      const ms = CFG().milestones[stageOf(run.score)];
+    drawPlanet() {   // the journey starts at the Sun; every 5 letters a planet further (Mercury, Venus, ...)
+      const n = Math.floor(run.score / PER_PLANET), list = CFG().milestones;
+      const id = n === 0 ? 'sun' : list[Math.min(list.length, n) - 1].planet;
       const p = $('lt-planet');
-      p.className = 'lt-planet planet-' + ms.planet;
-      p.innerHTML = KQ.Art.planet(ms.planet);
+      p.className = 'lt-planet planet-' + id;
+      p.innerHTML = id === 'sun' ? KQ.Art.sun() : KQ.Art.planet(id);
     },
     // the shared top bar
     drawHud() { game.refreshHud(); run.justLost = false; el.classList.toggle('dev', !$('dev').hidden); },
@@ -251,14 +252,14 @@
     },
 
     // every 5 letters: the same journey to the next planet as in the flag quiz (with its moon)
-    async reachPlanet(n) {   // n = planets passed (score / 5); arrive at planet n (0 = Mercury, where it starts)
+    async reachPlanet(n) {   // n = planets passed (score / 5): 1 = Mercury (it starts at the Sun)
       const r = run, list = CFG().milestones;
-      if (n >= list.length) { // 60 letters: the whole solar system is done!
+      if (n > list.length) { // past the last planet: the whole solar system is done!
         KQ.FX.fireworks(innerWidth / 2, innerHeight * 0.35); KQ.FX.confetti(innerWidth / 2, innerHeight * 0.3, 120, 1.4); KQ.Audio.play('record');
         await KQ.Voice.say('סיימת את מסע האותיות! כל הכבוד!');
         return this.gameOver(true);
       }
-      const moon = this.moons()[n], ms = Object.assign({}, list[n], { moon });   // this game's own moon for that planet
+      const moon = this.moons()[n - 1], ms = Object.assign({}, list[n - 1], { moon });   // this game's own moon for that planet
       const had = game.store.hasMoon(moon.id);
       KQ.Coins.earn(KQ.SHOP.earn.milestone);
       game.store.addMoon(moon.id);
@@ -270,6 +271,7 @@
       document.body.classList.remove('lt-journey');
       if (run !== r) return;
       this.drawPlanet(); this.drawHud();
+      if (n === list.length) return this.reachPlanet(n + 1);   // that was the last planet: the journey is complete
     },
 
     // ------------------------------------------------------------------ pause & game over
