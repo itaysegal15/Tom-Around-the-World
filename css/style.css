@@ -1540,3 +1540,9 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 .mode-cont > svg.mc-arrow { width: auto; height: 46%; filter: none; flex: none; }
 .mode-cont > b { position: static; translate: none; font-size: clamp(13px, 4.2dvh, 21px); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
 .earth-flash { position: fixed; z-index: 95; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(220,245,255,.85) 45%, rgba(160,220,255,0) 72%); }
+/* country card: the read-aloud button sits next to the X (like the animal bubble); rows line up; no highlight while reading */
+.fcard .fc-speak { position: absolute; top: 8px; left: 56px; right: auto; bottom: auto; margin: 0; width: 40px; height: 40px; border-radius: 50%; }
+.fcard .fc-speak svg { width: 60%; height: 60%; }
+.fcard .fc-row, .fcard .fc-row:last-of-type { padding-inline-end: 6px; justify-content: flex-start; align-self: stretch; width: 100%; }
+.fcard .fc-head { padding-inline-start: 0; align-self: stretch; padding-left: 96px; }
+.fc-row.reading, .fc-name.reading { background: none; box-shadow: none; }
