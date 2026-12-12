@@ -1405,3 +1405,5 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 #menu .logo.one-line { left: auto; right: calc(var(--sar) + 14px); width: 40%; top: calc(var(--sat) + 52px); text-align: center; }
 #menu .logo.one-line .l1 { font-size: clamp(24px, 10.5dvh, 66px); }
 #menu .menu-side { padding-top: clamp(60px, 26dvh, 150px); }
+/* telescope: the name sits above the window's frame, never cut by it */
+.scope-view .scope-label { position: absolute; left: 50%; bottom: calc(var(--sab, 0px) + 3%); translate: -50% 0; z-index: 3; font-size: clamp(20px, 7.5dvh, 38px); padding: 4px 18px; border-radius: 999px; background: rgba(4,8,34,.7); }

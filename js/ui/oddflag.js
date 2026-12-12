@@ -13,36 +13,145 @@
   const PER_PLANET = 10, COINS = 2, SECONDS = 15;
   let game, el, run = null, timers = [];
 
-  // ------------------------------------------------------------------ the small differences
-  // each: how it looks on the page (css) and the same thing drawn on a canvas (to measure how different it is)
-  const VARIANTS = [
-    ...[14, 22, 32, -14, -22, -32].map((d) => ({ css: { filter: `hue-rotate(${d}deg)` }, cf: `hue-rotate(${d}deg)` })),
-    ...[0.84, 0.9, 1.12, 1.2].map((b) => ({ css: { filter: `brightness(${b})` }, cf: `brightness(${b})` })),
-    ...[0.55, 1.6].map((s) => ({ css: { filter: `saturate(${s})` }, cf: `saturate(${s})` })),
-    ...[1.08, 1.15].flatMap((s) => [['0 0', 1, s], ['0 100%', 1, s], ['0 0', s, 1], ['100% 0', s, 1]].map(([o, sx, sy]) => ({ css: { transform: `scale(${sx}, ${sy})`, transformOrigin: o }, scale: [sx, sy], origin: o }))),
-    ...[1.12, 1.2].flatMap((s) => ['0 0', '100% 0', '0 100%', '100% 100%', '50% 50%'].map((o) => ({ css: { transform: `scale(${s})`, transformOrigin: o }, scale: [s, s], origin: o }))),
-    { css: { transform: 'scaleX(-1)' }, scale: [-1, 1], origin: '50% 50%' },
-    { css: { transform: 'scaleY(-1)' }, scale: [1, -1], origin: '50% 50%' },
-    { css: { transform: 'rotate(180deg)' }, scale: [-1, -1], origin: '50% 50%' },
-  ];
-  const CW = 60, CH = 40;
-  function draw(ctx, img, v) {
-    ctx.save(); ctx.clearRect(0, 0, CW, CH); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, CW, CH);
-    if (v && v.cf) ctx.filter = v.cf;
-    if (v && v.scale) {
-      const [ox, oy] = v.origin.split(' ').map((p) => parseFloat(p) / 100);
-      ctx.translate(ox * CW, oy * CH); ctx.scale(v.scale[0], v.scale[1]); ctx.translate(-ox * CW, -oy * CH);
-    }
-    ctx.drawImage(img, 0, 0, CW, CH); ctx.restore();
-    return ctx.getImageData(0, 0, CW, CH).data;
-  }
-  // how different each variant is from the real flag (0 = same, 1 = completely different)
-  function measure(img) {
-    const c = document.createElement('canvas'); c.width = CW; c.height = CH;
-    const ctx = c.getContext('2d', { willReadFrequently: true }), base = draw(ctx, img, null);
-    return VARIANTS.map((v) => { const d = draw(ctx, img, v); let s = 0; for (let i = 0; i < d.length; i += 4) s += Math.abs(d[i] - base[i]) + Math.abs(d[i + 1] - base[i + 1]) + Math.abs(d[i + 2] - base[i + 2]); return s / (CW * CH * 3 * 255); });
-  }
+  // ------------------------------------------------------------------ the small difference
+  /* The flag's own drawing is changed a little: its emblem (the picture in the middle) moves, grows,
+     shrinks, turns or changes colour; a flag with only stripes gets one stripe a little thinner or a
+     shade different. The flag's frame and background never change. */
+  const NS = 'http://www.w3.org/2000/svg', CW = 80, CH = 60;
   const loadImg = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+  const toUrl = (svg) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  let cctx = null;
+  function pixels(img) {
+    if (!cctx) { const c = document.createElement('canvas'); c.width = CW; c.height = CH; cctx = c.getContext('2d', { willReadFrequently: true }); }
+    cctx.fillStyle = '#fff'; cctx.fillRect(0, 0, CW, CH); cctx.drawImage(img, 0, 0, CW, CH);
+    return cctx.getImageData(0, 0, CW, CH).data;
+  }
+  const diff = (a, b) => { let s = 0; for (let i = 0; i < a.length; i += 4) s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); return s / (CW * CH * 3 * 255); };
+  // colours
+  let nctx = null;
+  function hex(c) { if (!nctx) nctx = document.createElement('canvas').getContext('2d'); nctx.fillStyle = '#000'; nctx.fillStyle = c; const v = nctx.fillStyle; return /^#[0-9a-f]{6}$/i.test(v) ? v : null; }
+  function shift(c, dh, dl) {
+    const h6 = hex(c); if (!h6) return null;
+    let r = parseInt(h6.slice(1, 3), 16) / 255, g = parseInt(h6.slice(3, 5), 16) / 255, b = parseInt(h6.slice(5, 7), 16) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let h = 0, s = 0, l = (mx + mn) / 2;
+    if (mx !== mn) { const d = mx - mn; s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; }
+    if (s < 0.15) l = Math.max(0, Math.min(1, l + (l > 0.5 ? -dl : dl)));          // white, grey, black: a little darker / lighter
+    else h = (h + dh / 360 + 1) % 1;
+    const f = (p, q, t) => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+    const out = s === 0 ? [l, l, l] : [f(p, q, h + 1 / 3), f(p, q, h), f(p, q, h - 1 / 3)];
+    return '#' + out.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
+  }
+  // give every shape inside `el` its own colours, shifted (reads the colours it really has on screen)
+  function recolor(live, copy, dh, dl) {
+    const L = [live, ...live.querySelectorAll('*')], C = [copy, ...copy.querySelectorAll('*')];
+    L.forEach((n, i) => {
+      if (!/^(path|rect|circle|ellipse|polygon|polyline|line|text|use)$/.test(n.tagName)) return;
+      const cs = getComputedStyle(n), m = C[i];
+      for (const k of ['fill', 'stroke']) {
+        const v = cs[k]; if (!v || v === 'none' || v.startsWith('url')) continue;
+        const nv = shift(v, dh, dl); if (nv) { m.setAttribute(k, nv); m.style[k] = nv; }
+      }
+    });
+  }
+  /* Is the emblem drawn on its own? (In some flags part of it is drawn together with the stripes –
+     then moving it would leave half of it behind.) Look at the flag without the emblem: where the
+     emblem was there must be only plain stripes / background. */
+  async function wholeEmblem(live, E, R) {
+    const copy = live.cloneNode(true), all = [...copy.querySelectorAll('*')];
+    E.ids.forEach((i) => all[i].remove());
+    const img = await loadImg(toUrl(copy)); if (!img) return false;
+    const px = pixels(img), u = E.u;
+    const x0 = Math.max(0, Math.floor((u.x - R.left) / R.width * CW)), x1 = Math.min(CW - 1, Math.ceil((u.r - R.left) / R.width * CW));
+    const y0 = Math.max(0, Math.floor((u.y - R.top) / R.height * CH)), y1 = Math.min(CH - 1, Math.ceil((u.b - R.top) / R.height * CH));
+    const at = (x, y) => { const i = (y * CW + x) * 4; return [px[i], px[i + 1], px[i + 2]]; };
+    const same = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 60;
+    let rows = 0, cols = 0;
+    for (let y = y0; y <= y1; y++) { const a = at(x0, y); for (let x = x0; x <= x1; x++) if (!same(a, at(x, y))) { rows++; break; } }
+    for (let x = x0; x <= x1; x++) { const a = at(x, y0); for (let y = y0; y <= y1; y++) if (!same(a, at(x, y))) { cols++; break; } }
+    const rf = rows / Math.max(1, y1 - y0 + 1), cf = cols / Math.max(1, x1 - x0 + 1);
+    return Math.min(rf, cf) < 0.2;
+  }
+  async function analyse(code) {
+    const text = await fetch(`flags/${code}.svg`).then((r) => r.text()).catch(() => null); if (!text) return null;
+    const doc = new DOMParser().parseFromString(text, 'image/svg+xml'), svg = doc.documentElement;
+    if (!svg || svg.tagName !== 'svg') return null;
+    const host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:-2000px;top:0;width:320px;height:240px;visibility:hidden;pointer-events:none';
+    const live = document.importNode(svg, true); live.setAttribute('width', 320); live.setAttribute('height', 240); live.setAttribute('preserveAspectRatio', 'none');
+    host.appendChild(live); document.body.appendChild(host);
+    try {
+      const R = live.getBoundingClientRect(), A = R.width * R.height;
+      // the drawing's top level (some flags wrap everything in one group)
+      let top = live; for (;;) { const kids = [...top.children].filter((k) => !/^(defs|title|metadata|style)$/i.test(k.tagName)); if (kids.length === 1 && kids[0].tagName === 'g') top = kids[0]; else break; }
+      const kids = [...top.children].filter((k) => !/^(defs|title|metadata|style|clipPath|mask)$/i.test(k.tagName));
+      const box = (k) => { const r = k.getBoundingClientRect(); return { x: Math.max(r.left, R.left), y: Math.max(r.top, R.top), r: Math.min(r.right, R.right), b: Math.min(r.bottom, R.bottom) }; };
+      const info = kids.map((k) => { const b = box(k), w = Math.max(0, b.r - b.x), h = Math.max(0, b.b - b.y); return { k, b, w, h, a: (w * h) / A, field: w * h / A > 0.3 || (w > R.width * 0.9 && h > R.height * 0.06) || (h > R.height * 0.9 && w > R.width * 0.06) }; });
+      // the emblem: all the small pieces (not the background or the stripes)
+      const emblem = info.filter((x) => !x.field && x.a > 0);
+      const stripes = info.filter((x, i) => x.field && i > 0 && x.a < 0.7);
+      const idx = (n) => [...live.querySelectorAll('*')].indexOf(n);
+      const res = { live, host, top, R, emblem: null, stripes: stripes.map((x) => x.k), hasBg: !!info[0] && info[0].a > 0.95 };
+      if (emblem.length) {
+        const u = emblem.reduce((m, x) => ({ x: Math.min(m.x, x.b.x), y: Math.min(m.y, x.b.y), r: Math.max(m.r, x.b.r), b: Math.max(m.b, x.b.b) }), { x: 1e9, y: 1e9, r: -1e9, b: -1e9 });
+        if ((u.r - u.x) * (u.b - u.y) / A > 0.002) res.emblem = { els: emblem.map((x) => x.k), u, ids: emblem.map((x) => idx(x.k)) };
+        if (res.emblem) res.emblem.whole = await wholeEmblem(live, res.emblem, R);
+      }
+      res.topIdx = top === live ? -1 : idx(top);
+      return res;
+    } catch (e) { host.remove(); return null; }
+  }
+  // build one changed copy of the flag
+  function variant(an, kind) {
+    const { live, R, top } = an, copy = live.cloneNode(true), all = [...copy.querySelectorAll('*')];
+    const ctop = an.topIdx < 0 ? copy : all[an.topIdx];
+    const ctm = top.getScreenCTM().inverse();
+    const pt = (x, y) => { const p = live.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(ctm); };
+    const wrapEls = (ids, onTop) => {   // put these pieces (in order) into one group (on top of everything, or at the place of the first)
+      const els = ids.map((i) => all[i]), g = document.createElementNS(NS, 'g');
+      if (onTop) ctop.appendChild(g); else els[0].parentNode.insertBefore(g, els[0]);
+      els.forEach((e) => g.appendChild(e)); return g;
+    };
+    if (kind.on === 'emblem') {
+      const E = an.emblem, u = E.u, c = pt((u.x + u.r) / 2, (u.y + u.b) / 2);
+      if (kind.t === 'color') { E.els.forEach((el, i) => recolor(el, all[E.ids[i]], kind.dh, 0.14)); }
+      else {
+        const g = wrapEls(E.ids, true);
+        if (kind.t === 'move') { const p = pt(R.left + kind.dx * R.width, R.top + kind.dy * R.height), o = pt(R.left, R.top); g.setAttribute('transform', `translate(${p.x - o.x} ${p.y - o.y})`); }
+        else if (kind.t === 'scale') g.setAttribute('transform', `translate(${c.x} ${c.y}) scale(${kind.s}) translate(${-c.x} ${-c.y})`);
+        else if (kind.t === 'turn') g.setAttribute('transform', `translate(${c.x} ${c.y}) rotate(${kind.a}) translate(${-c.x} ${-c.y})`);
+        else if (kind.t === 'flip') g.setAttribute('transform', `translate(${c.x} ${c.y}) scale(-1 1) translate(${-c.x} ${-c.y})`);
+      }
+    } else {   // a stripe
+      const el = an.stripes[kind.i], i = [...live.querySelectorAll('*')].indexOf(el);
+      if (kind.t === 'color') recolor(el, all[i], kind.dh, 0.07);
+      else {
+        const b = el.getBoundingClientRect(), wide = b.width > b.height;
+        const ox = b.left <= R.left + 2 ? b.left : b.right >= R.right - 2 ? b.right : b.left + b.width / 2;
+        const oy = b.top <= R.top + 2 ? b.top : b.bottom >= R.bottom - 2 ? b.bottom : b.top + b.height / 2;
+        const c = pt(ox, oy);
+        const g = wrapEls([i]);
+        g.setAttribute('transform', `translate(${c.x} ${c.y}) scale(${wide ? 1 : kind.s} ${wide ? kind.s : 1}) translate(${-c.x} ${-c.y})`);
+      }
+    }
+    return copy;
+  }
+  function kinds(an) {
+    const K = [];
+    if (an.emblem && an.emblem.whole) {
+      [[0.05, 0], [-0.05, 0], [0, 0.05], [0, -0.05], [0.09, 0], [-0.09, 0], [0, 0.08], [0, -0.08]].forEach(([dx, dy]) => K.push({ on: 'emblem', t: 'move', dx, dy }));
+      [0.8, 0.88, 1.12, 1.22].forEach((s) => K.push({ on: 'emblem', t: 'scale', s }));
+      [-25, -12, 12, 25].forEach((a) => K.push({ on: 'emblem', t: 'turn', a }));
+      K.push({ on: 'emblem', t: 'flip' });
+    }
+    if (an.emblem) [40, -40, 70, -70].forEach((dh) => K.push({ on: 'emblem', t: 'color', dh }));   // the emblem's colour
+    // stripes: a little thinner or wider; their colour only on flags without an emblem, and only a shade
+    an.stripes.forEach((st, i) => {
+      (an.hasBg ? [0.8, 0.88, 1.15, 1.25] : [1.15, 1.25]).forEach((sc) => K.push({ on: 'stripe', i, t: 'thin', s: sc }));   // thinner only where the background shows under it
+      if (!an.emblem) [10, -10].forEach((dh) => K.push({ on: 'stripe', i, t: 'color', dh }));
+    });
+    return K;
+  }
 
   // ------------------------------------------------------------------ choosing the flag
   const stageOf = (score) => Math.min(11, Math.floor(score / PER_PLANET));
@@ -53,17 +162,26 @@
     if (!pool.length) { run.used.clear(); pool = all; }
     const c = pick(pool); run.used.add(c.c); return c;
   }
-  // harder as Tom goes further: the difference gets smaller
+  // harder as Tom goes further: the difference gets smaller (but always really there)
+  async function makeFor(c, st) {
+    const an = await analyse(c.c); if (!an) return null;
+    try {
+      const base = await loadImg(toUrl(an.live)); if (!base) return null;
+      const bp = pixels(base), lo = Math.max(0.007, 0.03 - st * 0.002), hi = lo * 3.5;
+      const mix = (a) => a.sort(() => Math.random() - 0.5), K = kinds(an);
+      const opts = [...mix(K.filter((k) => k.on === 'emblem')), ...mix(K.filter((k) => k.on !== 'emblem'))].slice(0, 12), got = [];
+      for (const kd of opts) {
+        const url = toUrl(variant(an, kd)), img = await loadImg(url); if (!img) continue;
+        const d = diff(bp, pixels(img)); if (d >= 0.004) got.push({ url, d, kd });
+        if (got.some((x) => x.d >= lo && x.d <= hi)) break;
+      }
+      if (!got.length) return null;
+      const ok = got.filter((x) => x.d >= lo && x.d <= hi), ch = ok.length ? pick(ok) : got.sort((a, b) => Math.abs(a.d - lo) - Math.abs(b.d - lo))[0];
+      return { c, url: ch.url, d: ch.d, kd: ch.kd };
+    } catch (e) { return null; } finally { an.host.remove(); }
+  }
   async function makeRound() {
-    for (let k = 0; k < 6; k++) {
-      const c = nextCountry(), img = await loadImg(`flags/${c.c}.svg`);
-      if (!img) continue;
-      const diffs = measure(img), st = stageOf(run.score);
-      const lo = Math.max(0.022, 0.07 - st * 0.0045), hi = lo + 0.08;
-      let ok = VARIANTS.map((v, i) => i).filter((i) => diffs[i] >= lo && diffs[i] <= hi);
-      if (!ok.length) ok = VARIANTS.map((v, i) => i).filter((i) => diffs[i] >= 0.02).sort((a, b) => Math.abs(diffs[a] - lo) - Math.abs(diffs[b] - lo)).slice(0, 2);
-      if (ok.length) return { c, v: VARIANTS[pick(ok)] };
-    }
+    for (let k = 0; k < 6; k++) { const q = await makeFor(nextCountry(), stageOf(run.score)); if (q) return q; }
     return null;
   }
 
@@ -131,7 +249,7 @@
       grid.style.setProperty('--cols', L.cols); grid.style.setProperty('--w', L.w + 'px'); grid.style.setProperty('--g', L.g + 'px');
       grid.innerHTML = Array.from({ length: L.n }, (_, i) => `<button class="od-flag" data-i="${i}" style="--d:${(Math.random() * 0.35).toFixed(2)}s"><span class="od-in"><img src="flags/${q.c.c}.svg" alt="" draggable="false"></span></button>`).join('');
       const flags = [...grid.querySelectorAll('.od-flag')];
-      Object.assign(flags[odd].querySelector('img').style, q.v.css);
+      flags[odd].querySelector('img').src = q.url;   // the one that is a little different
       q.oddEl = flags[odd]; r.q = q;
       flags.forEach((f) => f.addEventListener('pointerdown', (e) => { e.preventDefault(); this.choose(f); }));
       grid.classList.remove('out'); grid.classList.add('in');
@@ -278,6 +396,7 @@
       $('od-home').onclick = () => { KQ.Audio.play('click'); this.close(); };
     },
     _run() { return run; },
+    _make(code, st = 0) { return makeFor(KQ.COUNTRIES.find((c) => c.c === code), st); },
   };
   window.KQ = window.KQ || {};
   window.KQ.Odd = Odd;

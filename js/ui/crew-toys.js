@@ -230,7 +230,7 @@
     openScope() {
       KQ.Audio.play('whoosh');
       const ov = document.createElement('div'); ov.className = 'scope-view';
-      ov.innerHTML = `<div class="scope-ring"><canvas class="scope-canvas"></canvas><div class="scope-label" id="scope-label">גע ביבשת או באוקיינוס!</div></div>
+      ov.innerHTML = `<div class="scope-ring"><canvas class="scope-canvas"></canvas></div><div class="scope-label" id="scope-label">גע ביבשת או באוקיינוס!</div>
         <button class="fc-close scope-close" aria-label="סגירה">${KQ.Art.ICON.close}</button>`;
       this.room.parentNode.appendChild(ov);
       let g = null;
