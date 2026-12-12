@@ -240,7 +240,7 @@
       KQ.FX.burst(wr.left + wr.width / 2, wr.top + wr.height / 2, '#39d98a', 34);
       KQ.FX.confetti(wr.left + wr.width / 2, wr.top, 30, 0.8);
       r.score++; this.drawHud(); r.streak = (r.streak || 0) + 1;
-      if (r.streak === 10) KQ.Ach.give('s-lstreak10'); if (r.streak === 20) KQ.Ach.give('s-lstreak20');
+      if (r.streak === 10) KQ.Ach.give('s-lstreak10'); if (r.streak === 20) KQ.Ach.give('s-lstreak20'); if (r.streak === 30) KQ.Ach.give('s-lstreak30');
       KQ.Coins.earn(COINS, hr.left + hr.width / 2, hr.top);
       this.flyShip(this.shipHome().x, this.shipHome().y, 900).then(() => { if (alive()) $('lt-ship').classList.add('idle'); });
       // 6) the name, then a happy line – one after the other, never on top of each other

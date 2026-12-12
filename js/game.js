@@ -126,11 +126,13 @@
     setTimeout(() => { this.map.resize(); this.start(resume); }, 120);
   };
 
+  // the biggest countries in the world (by area) – 5 of them in one journey give ירח הענקיות
+  const HUGE = new Set(['ru', 'ca', 'us', 'cn', 'br', 'au', 'in', 'ar', 'kz', 'dz', 'cd', 'sa', 'mx', 'id', 'sd', 'ly', 'ir', 'mn']);
   G.start = function (resume) {
     const home = this.byCode.il || this.countries[0];
     this.run = {
       score: 0, hearts: CFG().lives, streak: 0, maxStreak: 0, heartsLost: 0,
-      africa: 0, tiny: 0, used: new Set(), moons: [], prevBest: this.store.data.best,
+      africa: 0, tiny: 0, huge: 0, cont: {}, used: new Set(), moons: [], prevBest: this.store.data.best,
       recordShown: false, answers: 0, last: home, justLost: false,
     };
     // carry on a journey that was left in the middle (saved when going back to the menu)
@@ -274,6 +276,8 @@
     r.score++; r.streak++; r.answers++; r.maxStreak = Math.max(r.maxStreak, r.streak); r.justLost = false;
     if (t.r === 'africa') r.africa++;
     if (t.t === 3) r.tiny++;
+    if (HUGE.has(t.c)) r.huge = (r.huge || 0) + 1;
+    r.cont = r.cont || {}; r.cont[t.r] = (r.cont[t.r] || 0) + 1;
     d.totalCorrect++; d.found[t.c] = (d.found[t.c] || 0) + 1;
     d.bestStreak = Math.max(d.bestStreak, r.streak);
     this.store.save();
@@ -288,13 +292,15 @@
     if (t.c === 'il') secrets.push('s-home');
     if (r.africa === 10) secrets.push('s-africa');
     if (r.tiny === 5) secrets.push('s-tiny');
+    if (r.huge === 5) secrets.push('s-huge');
+    const CONT_GOAL = { europe: ['s-europe', 10], asia: ['s-asia', 10], namerica: ['s-namerica', 8], samerica: ['s-samerica', 6] };
+    if (CONT_GOAL[t.r] && r.cont[t.r] === CONT_GOAL[t.r][1]) secrets.push(CONT_GOAL[t.r][0]);
     if (r.streak === 10) secrets.push('s-streak10');
     if (r.streak === 30) secrets.push('s-streak');
     if (r.streak === 50) secrets.push('s-streak50');
     if (this.countries.every((c) => d.found[c.c])) secrets.push('s-world');
     const every = cfg.milestoneEvery;
     const isMilestone = r.score % every === 0;
-    if (isMilestone && r.heartsLost === 0) secrets.push('s-flawless');
     let record = false;
     if (!r.recordShown && r.prevBest >= 5 && r.score > r.prevBest) { r.recordShown = true; record = true; secrets.push('s-record'); }
     if (r.streak > 0 && r.streak % 10 === 0 && !isMilestone) setTimeout(() => { this.banner(`רצף ${r.streak}!`); KQ.Audio.play('sparkle'); }, 700);
@@ -572,7 +578,7 @@
     const r = this.run;
     if (this.mode === 'quiz' && r && r.hearts > 0 && r.answers > 0) { // keep it, to continue later from the menu
       this.store.data.savedRun = { score: r.score, hearts: r.hearts, streak: r.streak, maxStreak: r.maxStreak, heartsLost: r.heartsLost,
-        africa: r.africa, tiny: r.tiny, used: [...r.used], moons: r.moons, prevBest: r.prevBest, recordShown: r.recordShown, answers: r.answers, last: r.last && r.last.c };
+        africa: r.africa, tiny: r.tiny, huge: r.huge, cont: r.cont, used: [...r.used], moons: r.moons, prevBest: r.prevBest, recordShown: r.recordShown, answers: r.answers, last: r.last && r.last.c };
       this.store.save();
     }
     if (this.mode === 'free') KQ.Free.exit();

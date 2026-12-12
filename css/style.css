@@ -1639,3 +1639,7 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
   animation: pfSpot var(--t) ease-in-out var(--dl) infinite alternate, pfBlink var(--beat, .5s) steps(2) infinite; }
 @keyframes pfSpot { from { translate: 0 0; } 50% { translate: 18vw 10dvh; } to { translate: -14vw 20dvh; } }
 @keyframes pfBlink { 50% { opacity: .35; } }
+/* catch the flag: smooth dragging – the player is moved with transform, and Tom draws no costly shadows while running */
+.fc-player { transition: none; will-change: transform; }
+.fc-player .tom-char, .fc-player .tom-char .tom-head { filter: none; }
+.fc-player .tom-char::after { content: ''; position: absolute; left: 18%; right: 18%; bottom: -3%; height: 7%; border-radius: 50%; background: rgba(0,0,0,.35); z-index: -1; }

@@ -12,6 +12,12 @@
   const P = (n) => 'assets/chars/' + n + '.webp';
   const TRAVEL = 5000;   // ms from the start of the flags' move until they reach the player
   let game, el, run = null;
+  // the player moves up and down with a GPU transform (not 'top'), so dragging stays smooth on phones
+  function place(p, y, h) {
+    if (!p) return;
+    const fh = h || ($('fc-field') && $('fc-field').getBoundingClientRect().height) || 0;
+    p.style.top = '0px'; p.style.transform = `translate3d(0, ${(y * fh).toFixed(1)}px, 0)`;
+  }
 
   // Tom: his own face on a little astronaut suit; legs swing while he moves
   const TOM = `<div class="tom-char"><svg class="tom-body" viewBox="0 0 100 120">
@@ -33,13 +39,14 @@
       addEventListener('pointermove', (e) => { if (drag && run) this.setY(e.clientY); });
       addEventListener('pointerup', () => (drag = false));
       addEventListener('pointercancel', () => (drag = false));
+      addEventListener('resize', () => { if (run) place($('fc-player'), run.y); });
     },
     setY(cy) {
       const field = $('fc-field'), p = $('fc-player'); if (!field || !p) return;
       const f = field.getBoundingClientRect();
       const ny = Math.max(0.08, Math.min(0.92, (cy - f.top) / f.height));
       if (Math.abs(ny - run.y) > 0.002) run.moving = performance.now();
-      run.y = ny; p.style.top = ny * 100 + '%';
+      run.y = ny; place(p, ny, f.height);
     },
     chars() {
       return [{ id: 'tom', name: CFG().player.nickname || 'תום' }, ...KQ.Guests.list.filter((g) => !g.group || true).map((g) => ({ id: g.id, name: g.name, moon: g.moon, g }))];
@@ -99,7 +106,7 @@
     },
     halted(r) { return r.paused || game.state === 'paused' || document.body.classList.contains('moon-on'); },
     sync() { if (run) game.refreshHud(); },
-    devWin() { if (run && run.target) { const i = run.opts.indexOf(run.target.c); run.y = [1, 3, 5][i] / 6; const p = $('fc-player'); if (p) p.style.top = run.y * 100 + '%'; } },
+    devWin() { if (run && run.target) { const i = run.opts.indexOf(run.target.c); run.y = [1, 3, 5][i] / 6; const p = $('fc-player'); if (p) place(p, run.y); } },
     // this game's own moons: one per planet, every 15 flags (it starts at the Sun)
     moons() {
       return CFG().milestones.map((m) => ({ id: 'c-' + m.planet, name: KQ.MoonNames.race(m), color: m.moon.color, picture: { planet: m.planet, rings: m.planet === 'saturn' }, emblem: m.moon.emblem, planetName: m.name, catchMoon: true }));
@@ -146,7 +153,7 @@
       if (!resume) KQ.Ach.mark('catchChars', c.id, 1);   // games played with each character
       run = { c, score: resume ? resume.score : 0, hearts: resume ? resume.hearts : lives, used: new Set(resume ? resume.used : []), moons: (resume && resume.moons) || [], y: 0.5, moving: 0, raf: 0, dead: false };
       this.useHud();
-      $('fc-player').style.top = '50%';
+      place($('fc-player'), 0.5);
       requestAnimationFrame(() => { const f = $('fc-field').getBoundingClientRect(); $('fc-stop').style.left = ($('fc-player').getBoundingClientRect().right + 12 - f.left) + 'px'; });
       KQ.Audio.music('game');
       this.walkLoop();
@@ -232,7 +239,7 @@
       const msgs = CFG().messages;
       if (ok) {
         r.score++; game.refreshHud(); r.streak = (r.streak || 0) + 1;
-        if (r.streak === 10) KQ.Ach.give('s-cstreak10'); if (r.streak === 20) KQ.Ach.give('s-cstreak20');
+        if (r.streak === 10) KQ.Ach.give('s-cstreak10'); if (r.streak === 30) KQ.Ach.give('s-cstreak30'); if (r.streak === 50) KQ.Ach.give('s-cstreak50');
         KQ.Ach.bump('catchTotal');
         got.classList.add('caught');
         flags.forEach((f) => f !== got && f.classList.add('gone'));

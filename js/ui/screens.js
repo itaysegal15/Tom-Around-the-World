@@ -211,10 +211,10 @@
 
     openCollection(game, onClose) {
       const MOON_GROUPS = [
-        { title: 'מסביב לעולם', main: 'planets', ids: ['s-first-quiz', 's-streak10', 's-streak', 's-streak50', 's-flawless', 's-record', 's-home', 's-africa', 's-tiny'] },
-        { title: 'תפוס את הדגל', main: 'catchm', ids: ['s-first-catch', 's-cstreak10', 's-cstreak20', 's-chars3', 's-charsall', 's-loyal'] },
-        { title: 'מסע האותיות בחלל', main: 'letters', ids: ['s-first-letters', 's-lstreak10', 's-lstreak20'] },
-        { title: 'מצא את היוצא דופן', main: 'odd', ids: ['s-first-odd'] },
+        { title: 'מסביב לעולם', main: 'planets', ids: ['s-first-quiz', 's-streak10', 's-streak', 's-streak50', 's-record', 's-home', 's-africa', 's-europe', 's-asia', 's-namerica', 's-samerica', 's-tiny', 's-huge'] },
+        { title: 'תפוס את הדגל', main: 'catchm', ids: ['s-first-catch', 's-cstreak10', 's-cstreak30', 's-cstreak50', 's-chars3', 's-charsall', 's-loyal'] },
+        { title: 'מסע האותיות בחלל', main: 'letters', ids: ['s-first-letters', 's-lstreak10', 's-lstreak20', 's-lstreak30'] },
+        { title: 'מצא את היוצא דופן', main: 'odd', ids: ['s-first-odd', 's-ostreak10', 's-ostreak30', 's-ostreak50'] },
         { title: 'טיול חופשי', ids: ['s-free5'] },
         { title: 'דמויות שמצאתי', ids: ['s-gefen', 's-kirby', 's-dixie', 's-roko', 's-friends', 's-mario', 's-astro', 's-sonic', 's-chase', 's-rizzy', 's-lemming', 's-sponge', 's-spyro', 's-crash', 's-guests', 's-shooting', 's-ufo', 's-alien', 's-mystery'] },
         { title: 'אספנות', ids: ['s-coins500', 's-coins2000', 's-coins5000', 's-stickers5', 's-stickers10', 's-stickers50', 's-stickers100', 's-statues5', 's-statues10', 's-statues', 's-wonders', 's-roomcolors', 's-shipcolors', 's-pass50', 's-pass100', 's-continents', 's-allafrica', 's-alleurope', 's-alloceania', 's-world'] },
