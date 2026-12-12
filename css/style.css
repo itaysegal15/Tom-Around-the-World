@@ -1437,3 +1437,7 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 .crew .statues-row { left: calc(var(--sal, 0px) + 1%); right: calc(var(--sar, 0px) + 1%); z-index: 3; }
 .crew .statues-row .statue-btn { width: auto; }
 .crew .speaker { bottom: 2.5%; width: clamp(38px, 12.5dvh, 62px); z-index: 2; }
+/* continue: a bigger arrow, the stars well inside it */
+.mode-cont > svg.mc-arrow { width: 96%; height: 96%; }
+.mode-cont > b { left: 43%; translate: -50% -50%; font-size: clamp(10px, 3.3dvh, 16px); }
+.mode-cont > b svg { width: .9em; }

@@ -131,7 +131,9 @@
         const oy = b.top <= R.top + 2 ? b.top : b.bottom >= R.bottom - 2 ? b.bottom : b.top + b.height / 2;
         const c = pt(ox, oy);
         const g = wrapEls([i]);
-        g.setAttribute('transform', `translate(${c.x} ${c.y}) scale(${wide ? 1 : kind.s} ${wide ? kind.s : 1}) translate(${-c.x} ${-c.y})`);
+        // the stripe grows or shrinks by a fixed amount (about a ninth of the flag), not by a percent of itself
+        const size = wide ? b.height : b.width, full = wide ? R.height : R.width, s = Math.max(0.35, Math.min(2.6, 1 + kind.dir * (full * 0.11) / size));
+        g.setAttribute('transform', `translate(${c.x} ${c.y}) scale(${wide ? 1 : s} ${wide ? s : 1}) translate(${-c.x} ${-c.y})`);
       }
     }
     return copy;
@@ -139,15 +141,16 @@
   function kinds(an) {
     const K = [];
     if (an.emblem && an.emblem.whole) {
-      [[0.05, 0], [-0.05, 0], [0, 0.05], [0, -0.05], [0.09, 0], [-0.09, 0], [0, 0.08], [0, -0.08]].forEach(([dx, dy]) => K.push({ on: 'emblem', t: 'move', dx, dy }));
-      [0.8, 0.88, 1.12, 1.22].forEach((s) => K.push({ on: 'emblem', t: 'scale', s }));
-      [-25, -12, 12, 25].forEach((a) => K.push({ on: 'emblem', t: 'turn', a }));
+      // clear but small: moves of about a tenth of the flag, a third bigger / smaller, a real tilt
+      [[0.1, 0], [-0.1, 0], [0, 0.1], [0, -0.1], [0.08, 0.08], [-0.08, -0.08]].forEach(([dx, dy]) => K.push({ on: 'emblem', t: 'move', dx, dy }));
+      [0.68, 0.75, 1.3, 1.4].forEach((s) => K.push({ on: 'emblem', t: 'scale', s }));
+      [-45, -30, 30, 45].forEach((a) => K.push({ on: 'emblem', t: 'turn', a }));
       K.push({ on: 'emblem', t: 'flip' });
     }
     if (an.emblem) [40, -40, 70, -70].forEach((dh) => K.push({ on: 'emblem', t: 'color', dh }));   // the emblem's colour
     // stripes: a little thinner or wider; their colour only on flags without an emblem, and only a shade
     an.stripes.forEach((st, i) => {
-      (an.hasBg ? [0.8, 0.88, 1.15, 1.25] : [1.15, 1.25]).forEach((sc) => K.push({ on: 'stripe', i, t: 'thin', s: sc }));   // thinner only where the background shows under it
+      (an.hasBg ? [-1, 1] : [1]).forEach((dir) => K.push({ on: 'stripe', i, t: 'thin', dir }));   // thinner only where the background shows under it
       if (!an.emblem) [10, -10].forEach((dh) => K.push({ on: 'stripe', i, t: 'color', dh }));
     });
     return K;
@@ -167,12 +170,12 @@
     const an = await analyse(c.c); if (!an) return null;
     try {
       const base = await loadImg(toUrl(an.live)); if (!base) return null;
-      const bp = pixels(base), lo = Math.max(0.007, 0.03 - st * 0.002), hi = lo * 3.5;
+      const bp = pixels(base), lo = Math.max(0.016, 0.04 - st * 0.002), hi = lo * 3;   // never too small to see
       const mix = (a) => a.sort(() => Math.random() - 0.5), K = kinds(an);
       const opts = [...mix(K.filter((k) => k.on === 'emblem')), ...mix(K.filter((k) => k.on !== 'emblem'))].slice(0, 12), got = [];
       for (const kd of opts) {
         const url = toUrl(variant(an, kd)), img = await loadImg(url); if (!img) continue;
-        const d = diff(bp, pixels(img)); if (d >= 0.004) got.push({ url, d, kd });
+        const d = diff(bp, pixels(img)); if (d >= 0.012) got.push({ url, d, kd });
         if (got.some((x) => x.d >= lo && x.d <= hi)) break;
       }
       if (!got.length) return null;
