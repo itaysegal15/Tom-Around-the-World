@@ -263,7 +263,22 @@
       if (!Jukebox.play(i)) return;
       sp.classList.add('on'); sp.querySelector('.sp-name').textContent = SONGS[i].name; KQ.Ach.mark('songs', i);
       this.room.classList.add('party'); this.room.style.setProperty('--beat', Jukebox.beat + 's');
+      this.partyFx();
       this.dance(true);
+    },
+    // the party: a disco ball comes down from the ceiling, coloured beams sweep and spots of light dance everywhere
+    partyFx() {
+      if (this.room.querySelector('.party-fx')) return;
+      const fx = document.createElement('div'); fx.className = 'party-fx';
+      const tiles = [];
+      for (let r = 0; r < 7; r++) for (let c = 0; c < 9; c++) tiles.push(`<rect x="${c * 11 - 50}" y="${r * 11 - 39}" width="10" height="10" fill="hsl(${(r * 40 + c * 25) % 360} 20% ${62 + ((r + c) % 3) * 12}%)"/>`);
+      const spots = Array.from({ length: 22 }, (_, i) => `<i class="pf-spot" style="--h:${(i * 47) % 360};--x:${(i * 37) % 100}%;--y:${(i * 61) % 100}%;--t:${3 + (i % 5)}s;--dl:${-(i % 7) * 0.6}s"></i>`).join('');
+      const beams = Array.from({ length: 6 }, (_, i) => `<i class="pf-beam" style="--h:${i * 60};--a:${-50 + i * 20}deg;--dl:${-i * 0.7}s"></i>`).join('');
+      fx.innerHTML = `${beams}${spots}<div class="pf-ball"><i class="pf-string"></i><svg viewBox="-50 -50 100 100"><defs><clipPath id="pfc"><circle r="44"/></clipPath>
+        <radialGradient id="pfg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient></defs>
+        <g clip-path="url(#pfc)"><g class="pf-tiles">${tiles.join('')}</g></g><circle r="44" fill="url(#pfg)"/><circle r="44" fill="none" stroke="#5b6078" stroke-width="2"/>
+        <path d="M-6 -24 0 -32 6 -24 0 -16Z" fill="#fff" class="pf-glint"/></svg></div>`;
+      this.room.appendChild(fx);
     },
     dance(on) {
       const C = KQ.Crew;

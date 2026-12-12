@@ -304,7 +304,7 @@
           <button data-v="atlas" class="${s.mapMode === 'atlas' ? 'on' : ''}">${A().ICON.map}<b>אטלס שטוח</b></button></div></div>
         <div class="toggles">${row('sfx', 'צלילים')}${row('music', 'מוזיקה')}${row('voice', 'קול מדבר')}${row('autoNarrate', 'הקראה בטיול')}${row('fullscreen', 'מסך מלא')}
           <div class="toggle-row"><span>מצב מפתח 🔒</span><button class="switch ${s.dev ? 'on' : ''}" id="s-dev" aria-label="מצב מפתח"></button></div></div>
-        <div class="parents"><span class="p-title">להורים 🔒</span>
+        <div class="set-actions">
           <button class="btn small blue" id="s-slots">החלפת שמירה</button>
           <button class="btn small purple" id="s-backup">גיבוי ושחזור</button></div></div>`;
       $('s-dev').onclick = () => {

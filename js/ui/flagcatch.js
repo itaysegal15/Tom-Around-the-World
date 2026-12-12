@@ -138,7 +138,7 @@
       if (game.store.data.catchSave) { delete game.store.data.catchSave; game.store.save(); }
       const A = KQ.Art, lives = CFG().lives;
       el.innerHTML = `<div class="fc-sky"><div class="starfield"></div></div>
-        <div class="fc-ask" id="fc-ask"></div>
+        <div class="fc-stands"><div class="fc-crowd" id="fc-crowd">${this.crowd()}</div><div class="fc-ask" id="fc-ask"></div></div>
         <div class="fc-field" id="fc-field"><div class="fc-lanes"><i></i><i></i><i></i></div>
           <div class="fc-stop" id="fc-stop"></div>
           <div class="fc-player${c.g && c.g.small ? ' small' : ''}" id="fc-player"><div class="fc-look">${this.look(c, 'stand')}</div></div></div>
@@ -239,7 +239,7 @@
         KQ.Audio.play('correct'); KQ.Audio.play('yay');
         KQ.FX.fireworks(innerWidth * 0.5, innerHeight * 0.35); KQ.FX.confetti(cx, cy, 60);
         KQ.Coins.earn(KQ.SHOP.earn.correct, cx, cy);
-        this.cheer();
+        this.cheer(); this.fans();
         const m = rand(msgs.success); this.msg(m.text, 'good');
         await KQ.Voice.say(m);
         await sleep(400);
@@ -257,6 +257,30 @@
         if (r.hearts <= 0) return this.over();
       }
       if (run === r && !r.dead) this.round();
+    },
+    // the fans in the stands above the track (simple drawn people, two rows)
+    crowd() {
+      const skin = ['#f6d3b3', '#e8b48a', '#c98d5e', '#8d5a3b', '#f3c9a0', '#5c3a24'], hair = ['#2b1a10', '#5a3a1e', '#e0b14a', '#141414', '#a0522d', '#d9d9d9'];
+      const shirt = ['#ff5a5a', '#3fa9ff', '#ffd23f', '#7ed957', '#c58bff', '#ff9a3c', '#ff7ac6', '#ffffff', '#2fd6c6'];
+      const pick = (a, i, k) => a[(i * k + 3) % a.length];
+      const man = (i, row) => `<i class="fan" style="--d:${((i * 37) % 10) / 10}s;left:${(i + (row ? 0.5 : 0)) * 3.4}%"><svg viewBox="0 0 24 34">
+        <g class="arm l"><path d="M7 17 3 10" stroke="${pick(skin, i, 5)}" stroke-width="3" stroke-linecap="round"/></g>
+        <g class="arm r"><path d="M17 17 21 10" stroke="${pick(skin, i, 5)}" stroke-width="3" stroke-linecap="round"/></g>
+        <rect x="6" y="15" width="12" height="17" rx="5" fill="${pick(shirt, i, 7 + row)}"/>
+        <circle cx="12" cy="10" r="6" fill="${pick(skin, i, 5)}"/>
+        <path d="M6 9a6 6 0 0 1 12 0c-2-2-4-2.6-6-2.6S8 7 6 9Z" fill="${pick(hair, i, 11)}"/>
+        <circle cx="10" cy="10.5" r=".9" fill="#222"/><circle cx="14" cy="10.5" r=".9" fill="#222"/><path d="M10 13q2 1.6 4 0" stroke="#222" stroke-width=".9" fill="none" stroke-linecap="round"/>
+        ${i % 4 === 1 ? `<path d="M19 10V2" stroke="#8a5a2e" stroke-width="1.2"/><path d="M19 2h6v4h-6Z" fill="${pick(shirt, i, 3)}"/>` : ''}</svg></i>`;
+      const n = 30;
+      return `<div class="fan-row front">${Array.from({ length: n }, (_, i) => man(i, 0)).join('')}</div>`;
+    },
+    // a good catch: the whole crowd jumps, waves and throws confetti
+    fans() {
+      const c = $('fc-crowd'); if (!c) return;
+      c.classList.remove('cheer'); void c.offsetWidth; c.classList.add('cheer');
+      clearTimeout(this._fanT); this._fanT = setTimeout(() => c.classList.remove('cheer'), 1800);
+      const r = c.getBoundingClientRect();
+      for (let k = 0; k < 5; k++) setTimeout(() => KQ.FX.confetti(r.left + r.width * (0.1 + k * 0.2), r.top + r.height * 0.4, 22, 0.8), k * 90);
     },
     cheer() {
       const r = run, p = $('fc-player'); r.cheer = true;

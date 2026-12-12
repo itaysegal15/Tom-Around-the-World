@@ -38,7 +38,16 @@
   ];
   // every country of this continent is in the passport
   function allOf(r) { const have = new Set(passport().map((c) => c.c)), all = (game.countries || []).filter((c) => c.r === r); return all.length > 0 && all.every((c) => have.has(c.c)); }
-  function passport() { return KQ.Crew ? KQ.Crew.discovered(game) : []; }
+  // the countries in the passport – unsorted and worked out once per check (sorting Hebrew names on a
+  // phone is slow, and check() runs on every catch in תפוס את הדגל)
+  let passCache = null;
+  function passport() {
+    if (passCache) return passCache;
+    const f = game.store.data.found || {};
+    passCache = (game.countries || []).filter((c) => f[c.c]);
+    setTimeout(() => (passCache = null), 0);
+    return passCache;
+  }
 
   const Ach = {
     init(g) {
