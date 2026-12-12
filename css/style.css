@@ -1546,3 +1546,11 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 .fcard .fc-row, .fcard .fc-row:last-of-type { padding-inline-end: 6px; justify-content: flex-start; align-self: stretch; width: 100%; }
 .fcard .fc-head { padding-inline-start: 0; align-self: stretch; padding-left: 96px; }
 .fc-row.reading, .fc-name.reading { background: none; box-shadow: none; }
+/* saves: empty slots are solid white cards; the heading sits high on a dark pill so it always reads */
+.intro .in-slots { justify-content: flex-start; padding-top: calc(var(--sat, 0px) + 3dvh); }
+.intro .in-slots h2 { margin-top: 0; padding: 6px 26px; border-radius: 999px; background: rgba(5,8,40,.75); box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+.intro .in-cards { margin-top: auto; margin-bottom: auto; }
+.intro .in-slot.empty { background: #fff; border: 3px dashed #b9c4ee; box-shadow: 0 8px 0 #9fb0e8, 0 14px 26px rgba(0,0,0,.45); color: #1b2466; }
+.intro .in-slot.empty .plus { color: #38a8ff; }
+.intro .in-slot .st { gap: 4px; max-width: 100%; }
+.intro .in-slot .st > span { padding: 3px 6px; font-size: clamp(12px, 4dvh, 19px); }
