@@ -1341,12 +1341,12 @@ body.lt-journey .space { z-index: 70; }
 @keyframes odPulse { to { transform: scale(1.06); } }
 .od-piece { border: 2px solid #000; }
 /* ---- home screen: one row of tools at the top (settings, shop, passport, moons, records, read aloud) ---- */
-#menu .menu-top { position: absolute; top: calc(var(--sat) + 10px); left: calc(var(--sal) + 10px); z-index: 5; display: flex; align-items: center; gap: 8px; direction: ltr; }
-#menu .menu-top > .corner-btn, #menu .menu-top > .shop-btn { position: relative; top: auto; left: auto; }
-#menu .menu-tool { height: 46px; min-width: 46px; padding: 6px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; background: rgba(255,255,255,.12); border: 3px solid #ffd23f; box-shadow: 0 4px 0 rgba(0,0,0,.35); color: #fff; font: 400 20px/1 var(--display); }
-#menu .menu-tool svg { width: 28px; height: 28px; }
-#menu .menu-tool.pass { padding: 0 10px 0 6px; }
-#menu .menu-tool:active { transform: translateY(3px); }
+#menu .menu-top, #crew .menu-top { position: absolute; top: calc(var(--sat) + 10px); left: calc(var(--sal) + 10px); z-index: 5; display: flex; align-items: center; gap: 8px; direction: ltr; }
+#menu .menu-top > .corner-btn, #menu .menu-top > .shop-btn, #crew .menu-top > .corner-btn, #crew .menu-top > .shop-btn { position: relative; top: auto; left: auto; }
+#menu .menu-tool, #crew .menu-tool { height: 46px; min-width: 46px; padding: 6px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; background: rgba(255,255,255,.12); border: 3px solid #ffd23f; box-shadow: 0 4px 0 rgba(0,0,0,.35); color: #fff; font: 400 20px/1 var(--display); }
+#menu .menu-tool svg, #crew .menu-tool svg { width: 28px; height: 28px; }
+#menu .menu-tool.pass, #crew .menu-tool.pass { padding: 0 10px 0 6px; }
+#menu .menu-tool:active, #crew .menu-tool:active { transform: translateY(3px); }
 #menu .mode-btn.reading { outline: 4px solid #fff; box-shadow: 0 0 24px #fff, 0 6px 0 rgba(0,0,0,.3); transform: scale(1.04); }
 #menu .menu-panel, #menu .crew-panel { z-index: 8; }
 /* the games list a bit narrower, Tom's ship a bit to the left, so they don't cover each other */
@@ -1360,14 +1360,14 @@ body.lt-journey .space { z-index: 70; }
 .crew .scope svg { animation: scopeNod 3s ease-in-out infinite; transform-origin: 50% 90%; }
 .crew .speaker { left: auto; right: 2%; }
 .crew .sp-name { left: auto; right: 0; }
-#menu .menu-top { gap: 6px; }
-#menu .menu-top > .corner-btn { width: 40px; height: 40px; }
-#menu .menu-top > .shop-btn { height: 40px; }
-#menu .menu-tool { height: 40px; min-width: 40px; padding: 4px; border-width: 2.5px; font-size: 18px; }
-#menu .menu-tool svg { width: 25px; height: 25px; }
+#menu .menu-top, #crew .menu-top { gap: 6px; }
+#menu .menu-top > .corner-btn, #crew .menu-top > .corner-btn { width: 40px; height: 40px; }
+#menu .menu-top > .shop-btn, #crew .menu-top > .shop-btn { height: 40px; }
+#menu .menu-tool, #crew .menu-tool { height: 40px; min-width: 40px; padding: 4px; border-width: 2.5px; font-size: 18px; }
+#menu .menu-tool svg, #crew .menu-tool svg { width: 25px; height: 25px; }
 #menu .logo.one-line { left: calc(var(--sal) + 410px); text-align: right; }
 #menu .logo.one-line .l1 { font-size: clamp(26px, 11.5dvh, 72px); }
-#menu .menu-top > .shop-btn, #menu .menu-tool.pass { direction: rtl; }
+#menu .menu-top > .shop-btn, #menu .menu-tool.pass, #crew .menu-top > .shop-btn, #crew .menu-tool.pass { direction: rtl; }
 /* quiz bottom: no dark band; only a soft local shade behind the answer cards and the centre button */
 #bar { background: none; }
 #bar .cards { position: relative; }
@@ -1381,7 +1381,7 @@ body.lt-journey .space { z-index: 70; }
 body.answer-lock #bar { pointer-events: none; }
 .guest.waiting { filter: drop-shadow(0 0 8px #fff); }
 /* home: the top bar a bit smaller (80%), the title centred in the space beside it, Saturn up in space above-right of the ship */
-#menu .menu-top { transform: scale(.8); transform-origin: 0 0; }
+#menu .menu-top, #crew .menu-top { transform: scale(.8); transform-origin: 0 0; }
 #menu .logo.one-line { left: calc(var(--sal) + 330px); text-align: center; }
 #menu .menu-saturn { left: 44%; top: 21%; width: 20dvh; }
 #menu .mode-row .mb-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1407,3 +1407,7 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 #menu .menu-side { padding-top: clamp(60px, 26dvh, 150px); }
 /* telescope: the name sits above the window's frame, never cut by it */
 .scope-view .scope-label { position: absolute; left: 50%; bottom: calc(var(--sab, 0px) + 3%); translate: -50% 0; z-index: 3; font-size: clamp(20px, 7.5dvh, 38px); padding: 4px 18px; border-radius: 999px; background: rgba(4,8,34,.7); }
+
+/* the room's top bar is the home screen's bar (same size), with a back button instead of settings */
+#crew .crew-top { z-index: 6; }
+#crew .crew-top .crew-back svg { width: 55%; }
