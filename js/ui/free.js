@@ -196,8 +196,9 @@
     showLandmarks(c) {
       const ids = (KQ.COUNTRY_ANIMALS || {})[c.c] || [], gi = (KQ.GEOINFO || {})[c.c]; if (!gi) return;
       const n = ids.length, gap = Math.min(78, innerWidth * 0.1);
-      ids.forEach((id, i) => {
-        const a = KQ.ANIMALS[id]; if (!a) return;
+      ids.forEach((x, i) => {
+        const e = typeof x === 'string' ? { id: x } : x, base = KQ.ANIMALS[e.id]; if (!base) return;
+        const a = Object.assign({}, base, e.fact ? { fact: e.fact } : {});   // this country's own story, when it has one
         const el = document.createElement('button');
         el.className = 'landmark animal';
         el.innerHTML = `<span class="an-emoji">${a.emoji}</span>`;

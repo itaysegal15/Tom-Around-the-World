@@ -23,6 +23,7 @@ add('כבר יש לך את הירח הזה!');
 ['אירופה!', 'אסיה!', 'אפריקה!', 'צפון אמריקה!', 'דרום אמריקה!', 'אוסטרליה!', 'אנטארקטיקה!', 'הטלסקופ!', 'האוקיינוס השקט!', 'האוקיינוס האטלנטי!', 'האוקיינוס ההודי!', 'האוקיינוס הארקטי!', 'האוקיינוס הדרומי!'].forEach((t) => add(t, null, 'cheer')); // the room's telescope
 KQ.LANDMARKS.forEach((l) => { add(l.name + '!'); add(l.fact, null, 'info'); });
 Object.values(KQ.ANIMALS).forEach((a) => { add(a.name + '!'); add(a.kind + '.', null, 'info'); add(a.fact, null, 'info'); }); // free travel animals
+Object.values(KQ.COUNTRY_ANIMALS).forEach((l) => l.forEach((x) => { if (x.fact) add(x.fact, null, 'info'); }));
 KQ.SOLAR.forEach((b) => { add(b.name + '!'); b.facts.forEach((f) => add(f, null, 'info')); });
 // shop, spaceship room and surprise guests
 add('החנות של ' + C.player.nickname + '!');
