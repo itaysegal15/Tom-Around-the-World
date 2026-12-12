@@ -50,9 +50,17 @@
       });
       $('crew-shop').onclick = () => KQ.Shop.open(game, () => this.open(game, true));
       $('crew-pass').onclick = () => this.openPassport(game);
-      const besideShop = () => { const r = $('crew-shop').getBoundingClientRect(), pb = $('crew-pass'); if (r.width && pb) { pb.style.left = (r.right + 10) + 'px'; pb.style.top = r.top + 'px'; } };
+      const besideShop = () => {
+        const r = $('crew-shop').getBoundingClientRect(), pb = $('crew-pass'); if (!r.width || !pb) return;
+        pb.style.left = (r.right + 8) + 'px'; pb.style.top = r.top + 'px';
+        // one small panel behind the three top buttons; the rest of the top of the wall is free for stickers
+        let bg = document.querySelector('#crew .crew-tools-bg');
+        if (!bg) { bg = document.createElement('div'); bg.className = 'crew-tools-bg'; $('crew').appendChild(bg); }
+        const b = $('crew-back').getBoundingClientRect(), p = pb.getBoundingClientRect();
+        Object.assign(bg.style, { left: (b.left - 6) + 'px', top: (b.top - 5) + 'px', width: (p.right - b.left + 12) + 'px', height: (Math.max(b.height, r.height, p.height) + 10) + 'px' });
+      };
       requestAnimationFrame(besideShop); clearTimeout(this.passT); this.passT = setTimeout(besideShop, 400);
-      if (!this.passResize) { this.passResize = true; addEventListener('resize', () => { if ($('crew-pass')) { const r = $('crew-shop').getBoundingClientRect(), pb = $('crew-pass'); pb.style.left = (r.right + 10) + 'px'; pb.style.top = r.top + 'px'; } }); }
+      this.besideShop = besideShop; if (!this.passResize) { this.passResize = true; addEventListener('resize', () => { if ($('crew-pass') && this.besideShop) this.besideShop(); }); }
       const tex = KQ.Screens._tex;
       if (tex) {
         const t = el.querySelector('.ph-earth .tex'); t.style.backgroundImage = `url(${tex.url})`;

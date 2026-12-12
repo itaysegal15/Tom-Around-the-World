@@ -271,7 +271,7 @@ ${ringBack ? ringEl('back') : ''}${id === 'haumea' ? `<g transform="translate(${
       const svg = KQ.LandmarkArt[p.landmark], vb = /viewBox="([^"]+)"/.exec(svg)[1];
       inner = `<rect x="20" y="20" width="60" height="60" fill="${shade(c, 50)}" opacity=".6"/><svg x="25" y="26" width="50" height="50" viewBox="${vb}" preserveAspectRatio="xMidYMax meet">${svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')}</svg>`;
     } else if (p.sprite) { // a character picture (e.g. the surprise guests) inside the window
-      inner = `<rect x="20" y="20" width="60" height="60" fill="${shade(c, 40)}" opacity=".55"/><image href="${p.sprite}" x="23" y="24" width="54" height="54" preserveAspectRatio="xMidYMid meet" style="image-rendering:pixelated"/>`;
+      inner = `<rect x="20" y="20" width="60" height="60" fill="${shade(c, 40)}" opacity=".55"/><image href="${p.sprite}" x="23" y="24" width="54" height="54" preserveAspectRatio="xMidYMid meet" style="image-rendering:${p.pixel ? 'pixelated' : 'auto'}"/>`;
     } else if (p.map) {
       inner = `<image href="${mapPicture(p.map)}" x="19" y="19" width="62" height="62"/>`;
     } else {

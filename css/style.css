@@ -1101,3 +1101,22 @@ body.moon-on #pets, body.moon-on #chars, body.moon-on .ufo, body.moon-on .shooti
 .shop-btn .sb-ico { order: 2; }
 /* Tom's ship fully on screen */
 #menu .hero { bottom: 6dvh; width: min(50vw, 100dvh); }
+/* catch: up to 12 characters – always two rows that fit the screen */
+.fc-char { width: min(12.5vw, calc((100dvh - var(--sat) - var(--sab) - 130px) / 2 / 1.2)); }
+.fc-chars { gap: clamp(4px, 1.4dvh, 10px); }
+
+/* room: small top buttons in one little panel; stickers anywhere on the wall (top of the screen down to the floor) */
+.crew .hull::after { height: 0; border-bottom: 0; }
+.crew-tools-bg { position: absolute; z-index: 4; border-radius: 16px; background: rgba(20, 28, 90, .55); box-shadow: inset 0 0 0 2px rgba(255,255,255,.15); pointer-events: none; }
+#crew .crew-back { width: 40px; height: 40px; top: calc(var(--sat) + 8px); }
+#crew .crew-back svg { width: 60%; }
+#crew .room-shop { height: 40px; top: calc(var(--sat) + 8px); left: calc(var(--sal) + 56px); padding: 0 6px 0 4px; }
+#crew .room-shop .coin-pill { height: 30px; font-size: 16px; }
+#crew .room-shop .sb-ico { width: 28px; height: 28px; }
+#crew .passport-book { height: 40px; border-radius: 12px; }
+#crew .passport-book svg { width: 26px; height: 26px; }
+#crew .passport-book b { font-size: 18px; }
+.crew .room-stickers { inset: 1.5% 0 31% 0; }
+.crew .shelf { top: calc(var(--sat) + 54px); }
+.crew .hoop { top: 17%; }
+.fc-char { width: min(12vw, calc((100dvh - var(--sat) - var(--sab) - 150px) / 2 / 1.22)); }

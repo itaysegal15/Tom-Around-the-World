@@ -147,12 +147,17 @@ window.KOBI_CONFIG = {
     { id: 's-alien',   name: 'ירח החייזר',           color: '#9bff6b', picture: { art: 'alien' }, hint: 'מצאת חייזר מאחורי כוכב' },
     { id: 's-mystery', name: 'הירח המסתורי',         color: '#c9a6ff', picture: { art: 'mystery' }, hint: 'תפסת ירח מרחף' },
     // surprise guests: tap them when they pop up on the map, in space or behind a flag
-    { id: 's-mario',   name: 'הירח של מריו',         color: '#ff4d4d', picture: { sprite: 'assets/chars/mario-cheer.webp' }, hint: 'תפסת את מריו' },
+    { id: 's-mario',   name: 'הירח של מריו',         color: '#ff4d4d', picture: { sprite: 'assets/chars/mario-cheer0.webp', pixel: true }, hint: 'תפסת את מריו' },
     { id: 's-astro',   name: 'הירח של אסטרו בוט',        color: '#38e1ff', picture: { sprite: 'assets/chars/astro-big.webp' }, hint: 'תפסת את אסטרו בוט' },
-    { id: 's-sonic',   name: 'הירח של סוניק',        color: '#4f7dff', picture: { sprite: 'assets/chars/sonic-cheer.webp' }, hint: 'תפסת את סוניק' },
-    { id: 's-chase',   name: 'הירח של צ׳ייס',         color: '#5a8cff', picture: { sprite: 'assets/chars/chase-stand.webp' }, hint: 'תפסת את צ׳ייס' },
-    { id: 's-rizzy',   name: 'הירח של גריזי',          color: '#e0a060', picture: { sprite: 'assets/chars/bear.webp' }, hint: 'תפסת את גריזי' },
-    { id: 's-lemming', name: 'ירח הלמינגס',          color: '#38a8ff', picture: { sprite: 'assets/chars/lemming.webp' }, hint: 'תפסת למינג' },
+    { id: 's-sonic',   name: 'הירח של סוניק',        color: '#4f7dff', picture: { sprite: 'assets/chars/sonic-cheer0.webp', pixel: true }, hint: 'תפסת את סוניק' },
+    { id: 's-chase',   name: 'הירח של צ׳ייס',         color: '#5a8cff', picture: { sprite: 'assets/chars/chase-stand0.webp', pixel: true }, hint: 'תפסת את צ׳ייס' },
+    { id: 's-rizzy',   name: 'הירח של גריזי',          color: '#e0a060', picture: { sprite: 'assets/chars/grizzy-face0.webp' }, hint: 'תפסת את גריזי' },
+    { id: 's-lemming', name: 'ירח הלמינגס',          color: '#38a8ff', picture: { sprite: 'assets/chars/lemming-cheer0.webp' }, hint: 'תפסת למינג' },
+    { id: 's-sponge',  name: 'הירח של בובספוג',      color: '#ffe14d', picture: { sprite: 'assets/chars/sponge-cheer0.webp', pixel: true }, hint: 'תפסת את בובספוג' },
+    { id: 's-spyro',   name: 'הירח של ספיירו',        color: '#b07cff', picture: { sprite: 'assets/chars/spyro-stand0.webp', pixel: true }, hint: 'תפסת את ספיירו' },
+    { id: 's-crash',   name: 'הירח של קראש',          color: '#ff8a3c', picture: { sprite: 'assets/chars/crash-stand0.webp', pixel: true }, hint: 'תפסת את קראש' },
+    { id: 's-tomcat',  name: 'הירח של טום',           color: '#9fb0c8', picture: { sprite: 'assets/chars/tomcat-stand0.webp' }, hint: 'תפסת את טום החתול' },
+    { id: 's-jerry',   name: 'הירח של ג׳רי',          color: '#d98a4a', picture: { sprite: 'assets/chars/jerry-stand0.webp', pixel: true }, hint: 'תפסת את ג׳רי העכבר' },
     { id: 's-basket',  name: 'ירח הסלים',            color: '#ff9a3c', picture: { art: 'hoop' }, hint: '10 סלים בחללית' },
     // shop collections
     { id: 's-stickers5',   name: 'ירח המדבקות',        color: '#ff8fc8', picture: { flag: 'il' }, hint: '5 מדבקות דגלים בחללית' },
@@ -193,7 +198,7 @@ window.KOBI_CONFIG = {
   // Override any Hebrew country name: { gb: 'אנגליה' }
   nameOverrides: {},
   // how the voice should say a word (niqqud), wherever it appears in a sentence
-  sayWords: { // how the voice should say names (niqqud), applied to whole words
+  sayWords: { 'ספיירו': 'סְפַּיְרוֹ', 'קראש': 'קְרָאשׁ', 'בובספוג': 'בּוֹבְּסְפוֹג', 'ג׳רי': 'גֶ׳רִי', // how the voice should say names (niqqud), applied to whole words
     'פרו': 'פֶּרוּ',
     'הלמינגס': 'הַלֶּמִינְגְס',
     'למינג': 'לֶמִינְג',

@@ -10,14 +10,22 @@
   // h = height on screen (px); pixel = crisp pixel art; walk = frames; fly = pose for flying
   const seq = (n, k) => Array.from({ length: k }, (_, i) => n + i);
   // frames cut from the sprite sheets Tom's dad chose; every pose is an animation
+  // act = how it shows up (see Guests.appear): walk across, dash, Mario's ship bump, Astro Bot's ride,
+  // or a chase pair (pair = the one running away, chaser = the one running after it)
   const GUESTS = [
-    { id: 'mario', face: [0.5, 0.3, 0.6, 0.556], faceFrame: 'mario-cheer0', name: 'מריו', moon: 's-mario', h: 62, pixel: true, faceLeft: true, stand: ['mario-walk1'], walk: seq('mario-walk', 4), fly: seq('mario-fly', 4), cheer: ['mario-cheer0', 'mario-walk1'] },
-    { id: 'astro', face: [0.55, 0.22, 0.42, 0.652], name: 'אסטרו בוט', moon: 's-astro', h: 70, hop: true, stand: ['astro-big'], walk: ['astro-big'], fly: ['astro-big'], cheer: ['astro-big'] }, // the sharp big picture; it bounces along
-    { id: 'sonic', face: [0.55, 0.3, 0.6, 0.703], name: 'סוניק', moon: 's-sonic', h: 54, pixel: true, stand: ['sonic-stand0'], walk: seq('sonic-walk', 4), fly: seq('sonic-fly', 4), cheer: ['sonic-cheer0'], fast: true },
-    { id: 'chase', face: [0.66, 0.3, 0.62, 0.925], name: 'צ׳ייס', moon: 's-chase', h: 54, pixel: true, stand: ['chase-stand0'], walk: seq('chase-walk', 4), fly: seq('chase-fly', 2), cheer: ['chase-cheer0', 'chase-stand0'] },
-    { id: 'rizzy', face: [0.5, 0.2, 0.45, 0.452], name: 'גריזי', moon: 's-rizzy', h: 76, pixel: true, stand: ['bear-walk0'], walk: seq('bear-walk', 4), fly: seq('bear-walk', 4), cheer: seq('bear-walk', 4) },
-    { id: 'lemming', face: [0.5, 0.45, 0.95, 0.75], name: 'הלמינגס', moon: 's-lemming', h: 38, pixel: true, stand: ['lemming-walk0'], walk: seq('lemming-walk', 4), fly: seq('lemming-walk', 4), cheer: seq('lemming-walk', 4), group: 3 },
+    { id: 'mario', name: 'מריו', moon: 's-mario', h: 58, pixel: true, act: 'mario', face: [0.5, 0.3, 0.62, 0.970], faceFrame: 'mario-cheer0', stand: ['mario-stand0'], walk: seq('mario-walk', 4), fly: ['mario-fly0'], cheer: ['mario-cheer0', 'mario-stand0'] },
+    { id: 'astro', name: 'אסטרו בוט', moon: 's-astro', h: 48, pixel: true, act: 'astro', face: [0.5, 0.33, 0.7, 0.733], stand: ['astro-stand0'], walk: seq('astro-walk', 6), fly: ['astro-ship0'], cheer: ['astro-cheer0', 'astro-stand0'], hurt: seq('astro-hurt', 6) },
+    { id: 'sonic', name: 'סוניק', moon: 's-sonic', h: 58, pixel: true, act: 'dash', face: [0.55, 0.3, 0.6, 0.825], stand: ['sonic-stand0'], walk: seq('sonic-run', 8), fly: seq('sonic-fly', 4), cheer: ['sonic-cheer0'], fast: true },
+    { id: 'chase', name: 'צ׳ייס', moon: 's-chase', h: 50, pixel: true, act: 'walk', face: [0.62, 0.3, 0.62, 0.926], stand: ['chase-stand0'], walk: seq('chase-walk', 3), fly: ['chase-fly0'], cheer: ['chase-cheer0', 'chase-stand0'] },
+    { id: 'sponge', name: 'בובספוג', moon: 's-sponge', h: 60, pixel: true, act: 'walk', face: [0.5, 0.32, 0.6, 0.627], stand: ['sponge-stand0'], walk: seq('sponge-walk', 10), fly: ['sponge-fly0'], cheer: ['sponge-cheer0', 'sponge-stand0'] },
+    { id: 'spyro', name: 'ספיירו', moon: 's-spyro', h: 58, pixel: true, act: 'walk', face: [0.7, 0.3, 0.55, 0.703], stand: ['spyro-stand0'], walk: seq('spyro-walk', 8), fly: ['spyro-fly0'], cheer: ['spyro-cheer0', 'spyro-stand0'] },
+    { id: 'crash', name: 'קראש', moon: 's-crash', h: 64, pixel: true, act: 'walk', speed: 150, face: [0.55, 0.22, 0.42, 0.543], stand: ['crash-stand0'], walk: seq('crash-walk', 8), fly: ['crash-fly0'], cheer: ['crash-cheer0', 'crash-stand0'] },
+    { id: 'jerry', name: 'ג׳רי', moon: 's-jerry', h: 40, pixel: true, act: 'pair', chaser: 'tomcat', face: [0.5, 0.3, 0.6, 0.683], stand: ['jerry-stand0'], walk: seq('jerry-walk', 8), fly: ['jerry-fly0'], cheer: ['jerry-cheer0', 'jerry-stand0'] },
+    { id: 'tomcat', name: 'טום', moon: 's-tomcat', h: 62, act: 'chaser', faceLeft: true, face: [0.3, 0.58, 0.55, 0.886], stand: ['tomcat-stand0'], walk: seq('tomcat-walk', 7), fly: ['tomcat-fly0'], cheer: ['tomcat-cheer0'] },
+    { id: 'lemming', name: 'הלמינגס', moon: 's-lemming', h: 46, act: 'pair', chaser: 'rizzy', group: 3, faceLeft: true, face: [0.5, 0.35, 0.65, 0.845], faceFrame: 'lemming-stand0', stand: ['lemming-stand0'], walk: seq('lemming-run', 4), fly: ['lemming-fly0'], cheer: ['lemming-cheer0'] },
+    { id: 'rizzy', name: 'גריזי', moon: 's-rizzy', h: 104, act: 'chaser', face: [0.5, 0.5, 1, 0.833], faceFrame: 'grizzy-face0', stand: ['grizzy-stand0'], walk: seq('grizzy-walk', 4), fly: ['grizzy-fly0'], cheer: ['grizzy-cheer0'] },
   ];
+  const byId = (id) => GUESTS.find((g) => g.id === id);
   // seq('x-walk', 4) -> ['x-walk0', ... 'x-walk3']
 
   /* Extra surprise friends (drawn here, animated with CSS): each says its own line from the cat
@@ -137,10 +145,15 @@
     },
     random() {
       if (this.heartAvailable() && Math.random() < 0.45) return this.heart();
-      const r = Math.random();
-      if (r < 0.35 && game.mode !== 'free' && game.state === 'asking') return this.peekCard();
-      if (r < 0.7) return this.walkMap();
-      return this.flySky();
+      if (Math.random() < 0.22) return Math.random() < 0.5 ? this.walkMap(pick(EXTRAS.filter((x) => x.walk))) : this.flySky(pick(EXTRAS.filter((x) => x.fly)));
+      return this.appear(pick(GUESTS.filter((g) => g.act !== 'chaser')));
+    },
+    // each character comes its own way
+    appear(g) {
+      if (g.act === 'mario') return this.mario(g);
+      if (g.act === 'astro') return this.astro(g);
+      if (g.act === 'pair') return this.chasePair(g, byId(g.chaser));
+      return this.walkMap(g);
     },
 
     // tap handling shared by every appearance
@@ -173,7 +186,7 @@
     walkMap(g) {
       g = g || pick([...GUESTS, ...EXTRAS.filter((x) => x.walk)]);
       const z = KQ.Pets.zone(), ltr = Math.random() < 0.5, n = g.group || 1;
-      const speed = g.fast ? 260 : 90, dist = innerWidth + 160, dur = (dist / speed) * 1000;
+      const speed = g.fast ? 620 : g.speed || 95, dist = innerWidth + 160, dur = (dist / speed) * 1000;
       const lead = make(g, 'stand'); current = lead;
       const all = [lead];
       for (let i = 1; i < n; i++) all.push(make(g, 'stand'));
@@ -181,7 +194,7 @@
         el.style.top = (z.bottom - g.h - 4) + 'px';
         el.style.left = (ltr ? -80 - i * 46 : innerWidth + 20 + i * 46) + 'px';
         (el.querySelector('img') || el.querySelector('svg')).style.transform = (ltr !== !!g.faceLeft) ? '' : 'scaleX(-1)';
-        clearInterval(el._iv); const iv = g.svg ? null : animateFrames(el, g.walk, g.fast ? 90 : 150);
+        clearInterval(el._iv); const iv = g.svg ? null : animateFrames(el, g.walk, g.fast ? 55 : 120);
         const a = el.animate([{ translate: '0 0' }, { translate: `${ltr ? dist : -dist}px 0` }], { duration: dur, easing: 'linear', fill: 'forwards', delay: i * 120 });
         a.onfinish = () => this.done(el, iv);
         this.bindTap(el, g, () => { a.pause(); clearInterval(iv); });
@@ -222,6 +235,139 @@
       a.onfinish = () => { win.remove(); if (current === el) current = null; };
       this.bindTap(el, g, () => { a.pause(); setTimeout(() => win.remove(), 1800); });
       KQ.Audio.play('pop');
+    },
+
+    // a walking sprite element at (x, y = feet), facing right (dir 1) or left (-1)
+    sprite(g, pose, x, feet, dir) {
+      const el = make(g, pose); el.style.left = x + 'px'; el.style.top = (feet - g.h) + 'px';
+      this.face(el, g, dir); return el;
+    },
+    face(el, g, dir) { const im = el.querySelector('img'); if (im) im.style.transform = ((dir > 0) !== !!g.faceLeft) ? '' : 'scaleX(-1)'; },
+    frames(el, g, list, ms) { clearInterval(el._iv); el.querySelector('img').src = P(list[0]); el._iv = animateFrames(el, list, ms); },
+    // walk off the screen at the nearer side
+    walkOff(el, g, ms) {
+      const r = el.getBoundingClientRect(), dir = r.left + r.width / 2 < innerWidth / 2 ? -1 : 1;
+      this.face(el, g, dir); this.frames(el, g, g.walk, 110);
+      const dist = dir > 0 ? innerWidth - r.left + 40 : -(r.right + 40);
+      const a = el.animate([{ translate: '0 0' }, { translate: `${dist}px 0` }], { duration: ms || Math.abs(dist) / 0.12, easing: 'linear', fill: 'forwards' });
+      a.onfinish = () => this.done(el); return a;
+    },
+
+    /* Mario walks in under Tom's spaceship, jumps and bumps it (it spins round), then walks off. */
+    mario(g) {
+      const ship = game.map && game.map.ship && game.map.ship.querySelector('.ship-svg');
+      const sr = ship && ship.getBoundingClientRect();
+      if (!sr || !sr.width || sr.top < 0 || sr.bottom > innerHeight) return this.walkMap(g);
+      const ltr = sr.left + sr.width / 2 > innerWidth / 2 ? false : true; // comes in from the nearer side
+      const under = sr.left + sr.width / 2 - g.h * 0.5, feet = Math.min(innerHeight - 8, sr.bottom + g.h * 1.25);
+      const start = ltr ? -g.h * 1.5 : innerWidth + g.h * 0.5;
+      const el = this.sprite(g, 'walk', start, feet, ltr ? 1 : -1); current = el;
+      let stopped = false; const anims = [];
+      const stop = () => { stopped = true; anims.forEach((a) => a.pause()); };
+      this.bindTap(el, g, stop);
+      const walkIn = el.animate([{ translate: '0 0' }, { translate: `${under - start}px 0` }], { duration: Math.abs(under - start) / 0.16, easing: 'linear', fill: 'forwards' });
+      anims.push(walkIn); KQ.Audio.play('pop');
+      walkIn.onfinish = () => {
+        if (stopped) return;
+        this.frames(el, g, g.fly, 200); KQ.Audio.play('boing');
+        const up = Math.max(10, feet - g.h - sr.bottom + 6);
+        const jump = el.animate([{ translate: `${under - start}px 0` }, { translate: `${under - start}px ${-up}px`, offset: 0.45 }, { translate: `${under - start}px 0` }], { duration: 760, easing: 'ease-in-out', fill: 'forwards' });
+        anims.push(jump);
+        setTimeout(() => { // bonk! the ship spins round once
+          if (stopped) return;
+          KQ.Audio.play('pop'); KQ.FX.burst(sr.left + sr.width / 2, sr.bottom, '#ffd23f', 14);
+          ship.animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 700, easing: 'ease-out' });
+        }, 330);
+        jump.onfinish = () => { if (stopped) return; el.style.translate = `${under - start}px 0`; jump.cancel(); el.style.left = under + 'px'; el.style.translate = ''; anims.push(this.walkOff(el, g)); };
+      };
+    },
+
+    /* Astro Bot rides up the side of the screen on his controller ship. One tap knocks him off:
+       he falls, lies dazed for a moment, gets up and walks off at the nearer side. */
+    astro(g) {
+      const left = Math.random() < 0.5, h = g.h * 1.9;
+      const ride = document.createElement('div'); ride.className = 'guest pixel astro-ride';
+      ride.style.setProperty('--h', h + 'px');
+      ride.innerHTML = `<img src="${P('astro-ship0')}" alt="" draggable="false">`;
+      document.getElementById('pets').appendChild(ride); current = ride;
+      ride.style.left = (left ? 12 : innerWidth - h * 1.6 - 12) + 'px'; ride.style.top = innerHeight + 'px';
+      const fly = ride.animate([{ translate: '0 0' }, { translate: `0 ${-(innerHeight + h + 40)}px` }], { duration: 6500, easing: 'linear', fill: 'forwards' });
+      fly.onfinish = () => this.done(ride);
+      KQ.Audio.play('zoom');
+      ride.addEventListener('pointerdown', (e) => {
+        e.stopPropagation(); e.preventDefault();
+        if (ride.dataset.tapped) return; ride.dataset.tapped = 1;
+        const rr = ride.getBoundingClientRect(), x = e.clientX, y = e.clientY;
+        ride.querySelector('img').src = P('astro-pad0'); // the ship flies on without him
+        KQ.Audio.play('boing'); KQ.FX.burst(x, y, '#38e1ff', 22);
+        this.reward(g, x, y);
+        // he tumbles down to the floor of the map
+        const z = KQ.Pets.zone(), feet = z.bottom - 4;
+        const el = this.sprite(g, 'hurt', rr.left + rr.width * 0.4, rr.top + g.h, left ? 1 : -1); current = el;
+        el.dataset.tapped = 1;
+        const fall = Math.max(0, feet - (rr.top + g.h));
+        el.querySelector('img').src = P(g.hurt[1]);
+        el.animate([{ translate: '0 0', rotate: '0deg' }, { translate: `0 ${fall}px`, rotate: (left ? 1 : -1) * 300 + 'deg' }], { duration: 650, easing: 'cubic-bezier(.5,0,1,1)', fill: 'forwards' }).onfinish = (ev) => {
+          ev.target.cancel(); el.style.top = (feet - g.h) + 'px';
+          KQ.Audio.play('pop');
+          this.frames(el, g, [g.hurt[2], g.hurt[3]], 300);               // dazed on the floor…
+          setTimeout(() => { this.frames(el, g, [g.hurt[4], g.hurt[5]], 250); }, 1100); // …gets up…
+          setTimeout(() => this.walkOff(el, g), 1700);                    // …and walks off
+        };
+      });
+    },
+
+    /* A chase: the one running away (Jerry, the lemmings) and the one after it (Tom, Grizzy) cross
+       the map 3 times in random directions, fast. Catch one and the other stops, looks, and walks off. */
+    chasePair(g, c) {
+      const z = KQ.Pets.zone(), n = g.group || 1, all = [];
+      const runners = Array.from({ length: n }, () => make(g, 'walk'));
+      const chaser = make(c, 'walk');
+      runners.forEach((el) => all.push({ el, g })); all.push({ el: chaser, g: c });
+      current = chaser;
+      all.forEach(({ el, g: gg }) => { el.style.left = '0px'; el.style.top = '0px'; el.style.visibility = 'hidden'; clearInterval(el._iv); el._iv = animateFrames(el, gg.walk, 70); });
+      let caught = false, k = 0;
+      const pass = () => {
+        if (caught) return;
+        if (k++ >= 3) { all.forEach(({ el }) => this.done(el)); return; }
+        // a random way across: left→right, right→left, top→bottom or bottom→top
+        const way = pick(['lr', 'rl', 'tb', 'bt']), m = 90;
+        const y = rand(z.top + 40, z.bottom - 10), x = rand(innerWidth * 0.2, innerWidth * 0.8);
+        const [p0, p1] = way === 'lr' ? [[-m, y], [innerWidth + m, y]] : way === 'rl' ? [[innerWidth + m, y], [-m, y]]
+          : way === 'tb' ? [[x, z.top - m * 1.4], [x + rand(-80, 80), innerHeight + m]] : [[x, innerHeight + m], [x + rand(-80, 80), z.top - m * 1.4]];
+        const dirX = way === 'lr' ? 1 : way === 'rl' ? -1 : p1[0] >= p0[0] ? 1 : -1;
+        const dur = (Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / 0.55);
+        all.forEach(({ el, g: gg }, i) => {
+          const lag = i === all.length - 1 ? 380 : i * 150;               // the chaser is just behind
+          el.style.visibility = ''; this.face(el, gg, dirX);
+          el.style.left = p0[0] + 'px'; el.style.top = (p0[1] - gg.h) + 'px';
+          const a = el.animate([{ translate: '0 0' }, { translate: `${p1[0] - p0[0]}px ${p1[1] - p0[1]}px` }], { duration: dur, delay: lag, easing: 'linear', fill: 'both' });
+          el._a = a;
+          if (i === all.length - 1) a.onfinish = () => pass();
+        });
+        KQ.Audio.play('zoom');
+      };
+      all.forEach(({ el, g: gg }) => this.bindTap(el, gg, () => {
+        if (caught) return; caught = true;
+        // the other one(s) stop, look, and walk away
+        all.forEach((o) => {
+          if (o.el === el || o.el.dataset.tapped) { o.el._a && o.el._a.pause(); return; }
+          o.el.dataset.tapped = 1; o.el._a && o.el._a.pause();
+          clearInterval(o.el._iv); o.el.querySelector('img').src = P(o.g.stand[0]);
+          const r = o.el.getBoundingClientRect(); o.el._a && o.el._a.cancel(); o.el.style.left = r.left + 'px'; o.el.style.top = r.top + 'px';
+          setTimeout(() => this.walkOff(o.el, o.g, 2200), 900);
+        });
+      }, true));
+      pass();
+    },
+    // coin, name and (first time) the character's moon
+    reward(g, x, y) {
+      const label = document.createElement('div'); label.className = 'guest-name'; label.textContent = g.name + '!';
+      label.style.left = x + 'px'; label.style.top = (y - g.h) + 'px';
+      document.getElementById('app').appendChild(label); setTimeout(() => label.remove(), 1600);
+      KQ.Voice.say(g.name + '!');
+      KQ.Coins.earn(KQ.SHOP.earn.surprise, x, y);
+      if (g.moon && !game.store.hasMoon(g.moon)) setTimeout(() => game.awardSecretAt(g.moon, x, y), 500);
     },
 
     // during a space journey a guest zooms past the ship

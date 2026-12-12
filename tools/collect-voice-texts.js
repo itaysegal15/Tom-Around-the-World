@@ -32,6 +32,6 @@ KQ.SHOP.shipColors.forEach((c) => { add(c.name + '!'); add('קנית ' + c.name 
 add('תפוס את הדגל!');
 ['תום מסביב לעולם!', 'החללית של תום!', 'הדרכון של תום!'].forEach((t) => add(t));
 countries.forEach((c) => { const n = 'מדבקה של ' + names.get(c.c); add(n + '!'); add('קנית ' + n + '!'); });
-['לב נוסף', 'מריו', 'אסטרו בוט', 'סוניק', 'צ׳ייס', 'גריזי', 'הלמינגס'].forEach((n) => add(n + '!'));
+['לב נוסף', 'מריו', 'אסטרו בוט', 'סוניק', 'צ׳ייס', 'גריזי', 'הלמינגס', 'בובספוג', 'ספיירו', 'קראש', 'טום', 'ג׳רי'].forEach((n) => add(n + '!'));
 require('fs').writeFileSync(require('path').join(__dirname, 'voice-texts.json'), JSON.stringify([...out.values()], null, 0));
 console.log(out.size, 'sentences');
