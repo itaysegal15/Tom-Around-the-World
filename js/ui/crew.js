@@ -92,6 +92,9 @@
     list() { return pets; },
     close(game) {
       KQ.CrewToys.unmount(); stopAll(); KQ.Voice.stop(); KQ.Screens.hide('crew');
+      // nothing from the room stays behind: no moon/info bubbles, no text, no voice
+      document.querySelectorAll('.moon-bubble, body > .lm-bubble, .scope-view').forEach((b) => b.remove());
+      if (window.speechSynthesis) speechSynthesis.cancel();
       const g = game || KQ.game; g.store.data.baskets = 0; g.store.save(); // the basket count starts over on every visit
     },
 
