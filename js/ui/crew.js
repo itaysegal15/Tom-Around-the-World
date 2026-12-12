@@ -239,7 +239,8 @@
       hoop.classList.remove('score'); void hoop.offsetWidth; hoop.classList.add('score');
       KQ.Audio.play('swish'); KQ.FX.confetti(rc, ry, 40);
       st.vx = (rc - cx) * 2; // drop straight through the net
-      if (d.baskets >= KQ.SHOP.basketGoal) setTimeout(() => game.awardSecretAt('s-basket', rc, ry), 500);
+      if (d.baskets === 3) KQ.Ach.give('s-basket3');   // 3 in one visit
+      KQ.Ach.bump('baskets');                           // 10 altogether -> s-basket
       return true;
     },
 

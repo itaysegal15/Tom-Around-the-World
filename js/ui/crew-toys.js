@@ -199,7 +199,7 @@
         g.hi = reg; KQ.Audio.play('sparkle'); KQ.FX.burst(x, y, REGION[reg], 16);
         const lab = ov.querySelector('#scope-label'); lab.textContent = REGION_NAME[reg]; lab.style.color = REGION[reg];
         lab.classList.remove('pop'); void lab.offsetWidth; lab.classList.add('pop');
-        KQ.Voice.say(REGION_NAME[reg] + '!');
+        KQ.Voice.say(REGION_NAME[reg] + '!'); KQ.Ach.mark('scope', reg);
       } });
       ov.querySelector('.scope-close').onclick = () => { KQ.Audio.play('click'); g.alive = false; ov.remove(); };
       KQ.Voice.say('הטלסקופ!');
@@ -216,7 +216,7 @@
       d.speakerSong = i; this.game.store.save();
       KQ.Audio.music(null);
       if (!Jukebox.play(i)) return;
-      sp.classList.add('on'); sp.querySelector('.sp-name').textContent = SONGS[i].name;
+      sp.classList.add('on'); sp.querySelector('.sp-name').textContent = SONGS[i].name; KQ.Ach.mark('songs', i);
       this.room.classList.add('party'); this.room.style.setProperty('--beat', Jukebox.beat + 's');
       this.dance(true);
     },
@@ -301,7 +301,7 @@
         const home = this.room.querySelector('#pet-bed').getBoundingClientRect().right + 40;
         if (walk(home, 150)) { // brings it back by the bed and drops it
           b.holder = null; b.y = 0; b.rest = true; b.x = st.x + st.dir * 30; this.placeBall();
-          st.mode = 'react'; C.setPose(st, 'happy'); st.until = now + 1500;
+          st.mode = 'react'; C.setPose(st, 'happy'); st.until = now + 1500; KQ.Ach.bump('fetch');
           const r = st.el.getBoundingClientRect(); KQ.FX.love(r.left + r.width / 2, r.top, st.pet.particle, 6);
         }
       } else if (st.mode === 'dance') {

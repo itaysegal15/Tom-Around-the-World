@@ -46,6 +46,7 @@
     },
 
     enter() {
+      this.seenLm = new Set();
       const s = game.store.data.settings;
       game.mode = 'free'; game.run = null; game.state = 'free';
       $('hud').hidden = true; $('bar').hidden = true; $('free').hidden = false;
@@ -208,6 +209,7 @@
     },
     landmarks() { return landmarkEls.map((l) => l.el); },
     landmarkFact(l, el) {
+      (this.seenLm = this.seenLm || new Set()).add(l.name); if (this.seenLm.size === 5) KQ.Ach.give('s-free5'); // 5 places in one trip
       KQ.Audio.play('sparkle');
       document.querySelectorAll('.lm-bubble').forEach((b) => b.remove());
       const r = el.getBoundingClientRect();

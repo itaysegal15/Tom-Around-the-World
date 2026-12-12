@@ -1,0 +1,92 @@
+/* Achievement moons: counters kept across games (d.stats) and the rules that turn them into secret
+   moons (their pictures and names are in config.secretMoons).
+   Ach.bump(key) / Ach.mark(key, item) count things; moons that are now earned wait in a queue.
+   A game mode takes them at a calm moment (between questions) with Ach.take() or Ach.flush();
+   outside a game (menu, room, shop) they are shown at once. */
+(function () {
+  const REGIONS = ['europe', 'asia', 'africa', 'namerica', 'samerica', 'oceania'];
+  let game = null, pending = [], showing = false;
+
+  const stats = () => {
+    const d = game.store.data;
+    if (!d.stats) d.stats = {};
+    const s = d.stats;
+    if (s.coins == null) s.coins = d.coins || 0;          // coins collected so far (spending doesn't lower it)
+    ['catchTotal', 'baskets', 'fetch'].forEach((k) => { if (s[k] == null) s[k] = 0; });
+    ['catchChars', 'songs', 'scope', 'days'].forEach((k) => { if (!s[k]) s[k] = {}; });
+    return s;
+  };
+  const n = (o) => Object.keys(o).length;
+
+  // [moon id, rule] – rules read the counters; streaks and one-visit goals are awarded with Ach.give()
+  const RULES = [
+    ['s-coins500', (s) => s.coins >= 500], ['s-coins2000', (s) => s.coins >= 2000], ['s-coins5000', (s) => s.coins >= 5000],
+    ['s-catch50', (s) => s.catchTotal >= 50], ['s-catch100', (s) => s.catchTotal >= 100], ['s-catch250', (s) => s.catchTotal >= 250],
+    ['s-chars3', (s) => n(s.catchChars) >= 3],
+    ['s-charsall', (s) => KQ.Catch && n(s.catchChars) >= KQ.Catch.chars().length],
+    ['s-loyal', (s) => Object.values(s.catchChars).some((v) => v >= 10)],
+    ['s-basket', (s) => s.baskets >= 10],
+    ['s-dj', (s) => n(s.songs) >= 5],
+    ['s-scope', (s) => REGIONS.every((r) => s.scope[r])],
+    ['s-fetch', (s) => s.fetch >= 10],
+    ['s-days5', (s) => n(s.days) >= 5],
+    ['s-pass50', () => passport().length >= 50], ['s-pass100', () => passport().length >= 100],
+    ['s-continents', () => { const have = new Set(passport().map((c) => c.r)); return REGIONS.every((r) => have.has(r)); }],
+    ['s-guests', () => KQ.Guests && KQ.Guests.list.every((g) => !g.moon || game.store.hasMoon(g.moon))],
+  ];
+  function passport() { return KQ.Crew ? KQ.Crew.discovered(game) : []; }
+
+  const Ach = {
+    init(g) {
+      game = g;
+      const s = stats(), day = new Date().toISOString().slice(0, 10);
+      if (!s.days[day]) { s.days[day] = 1; game.store.save(); }
+      // coins: count every gain
+      const prev = KQ.Store && KQ.Store.onCoins;
+      if (KQ.Store) KQ.Store.onCoins = (k, total) => { if (k > 0) { stats().coins += k; game.store.save(); this.check(); } prev && prev(k, total); };
+      setTimeout(() => this.check(), 1500);
+    },
+    stats,
+    bump(key, by = 1) { stats()[key] += by; game.store.save(); this.check(); },
+    mark(key, item, by) { const o = stats()[key]; o[item] = by ? (o[item] || 0) + by : 1; game.store.save(); this.check(); },
+    // a goal reached right now (a streak, one visit's goal)
+    give(id) { if (!game.store.hasMoon(id) && !pending.includes(id)) { pending.push(id); this.later(); } },
+    check() {
+      const s = stats();
+      try { if (KQ.Shop && KQ.Shop.checkSets) KQ.Shop.checkSets(); } catch (e) { /* shop not ready */ }
+      for (const [id, rule] of RULES) {
+        if (game.store.hasMoon(id) || pending.includes(id)) continue;
+        let ok = false; try { ok = rule(s); } catch (e) { ok = false; }
+        if (ok) pending.push(id);
+      }
+      if (pending.length) this.later();
+    },
+    // in a game, between questions: the moons that are waiting (the mode shows them itself)
+    take() { const t = pending.filter((id) => !game.store.hasMoon(id)); pending = []; return t; },
+    // a game is going on: wait for a calm moment (the mode calls flush); otherwise show now
+    busy() {
+      const m = game.mode;
+      if ((m === 'quiz' || m === 'letters') && game.run) return true;
+      if (KQ.Catch && KQ.Catch.playing()) return true;
+      return document.body.classList.contains('moon-on') || !!document.querySelector('.space.on, .scope-view');
+    },
+    later() { clearTimeout(this.t); this.t = setTimeout(() => { if (!this.busy()) this.flush(); else this.later(); }, 900); },
+    // show the waiting moons one after the other
+    async flush(x, y) {
+      if (showing) return; showing = true;
+      try {
+        for (const id of this.take()) {
+          const moon = window.KOBI_CONFIG.secretMoons.find((m) => m.id === id);
+          if (!moon || game.store.hasMoon(id)) continue;
+          KQ.Coins.at(x == null ? innerWidth / 2 : x, y == null ? innerHeight / 2 : y);
+          game.store.addMoon(id);
+          if (game.run && game.run.moons) game.run.moons.push(moon);
+          await new Promise((res) => KQ.Screens.discover(moon, x, y, res));
+          game.refreshHud && game.refreshHud();
+        }
+      } finally { showing = false; }
+    },
+  };
+  window.KQ = window.KQ || {};
+  window.KQ.Ach = Ach;
+})();

@@ -83,6 +83,7 @@
       KQ.Voice.say('תפוס את הדגל!');
     },
     close() { this.stop(); KQ.Audio.play('click'); KQ.Voice.stop(); KQ.Screens.hide('catch'); KQ.Screens.renderMenu(game); KQ.Audio.music('menu'); },
+    playing() { return !!run && !run.dead; },
     stop() { if (run) { run.dead = true; cancelAnimationFrame(run.raf); clearInterval(run.walkIv); } run = null; },
 
     // ---------------------------------------------------------------- the game
@@ -109,6 +110,7 @@
           <div class="fc-stop" id="fc-stop"></div>
           <div class="fc-player${c.g && c.g.small ? ' small' : ''}" id="fc-player"><div class="fc-look">${this.look(c, 'stand')}</div></div></div>
         <div class="fc-msg" id="fc-msg"></div>`;
+      if (!resume) KQ.Ach.mark('catchChars', c.id, 1);   // games played with each character
       run = { c, score: resume ? resume.score : 0, hearts: resume ? resume.hearts : lives, used: new Set(resume ? resume.used : []), y: 0.5, moving: 0, raf: 0, dead: false };
       $('fc-score').textContent = run.score;
       $('fc-quit').onclick = () => { this.keep(); this.stop(); this.open(); };
@@ -199,7 +201,9 @@
       const pr = $('fc-player').getBoundingClientRect(), cx = pr.left + pr.width / 2, cy = pr.top + pr.height / 2;
       const msgs = CFG().messages;
       if (ok) {
-        r.score++; $('fc-score').textContent = r.score;
+        r.score++; $('fc-score').textContent = r.score; r.streak = (r.streak || 0) + 1;
+        if (r.streak === 10) KQ.Ach.give('s-cstreak10'); if (r.streak === 20) KQ.Ach.give('s-cstreak20');
+        KQ.Ach.bump('catchTotal');
         got.classList.add('caught');
         flags.forEach((f) => f !== got && f.classList.add('gone'));
         KQ.Audio.play('correct'); KQ.Audio.play('yay');
@@ -209,8 +213,9 @@
         const m = rand(msgs.success); this.msg(m.text, 'good');
         await KQ.Voice.say(m);
         await sleep(400);
+        if (run === r) await KQ.Ach.flush(cx, cy);   // moons earned just now
       } else {
-        r.hearts--; this.hearts();
+        r.hearts--; this.hearts(); r.streak = 0;
         got.classList.add('wrong');
         flags.forEach((f) => f.dataset.c === r.target.c ? f.classList.add('right') : f !== got && f.classList.add('gone'));
         KQ.Audio.play('wrong'); setTimeout(() => KQ.Audio.play('heart'), 180);

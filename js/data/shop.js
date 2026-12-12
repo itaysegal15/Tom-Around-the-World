@@ -94,7 +94,11 @@ KQ.SHOP = {
     { moon: 's-statues5', kind: 'statues',  count: 5 },
     { moon: 's-statues',  kind: 'statues',  count: 'all' },
     { moon: 's-stickers5', kind: 'stickers', count: 5 },
+    { moon: 's-stickers10', kind: 'stickers', count: 10 },
     { moon: 's-stickers50', kind: 'stickers', count: 50 },
+    { moon: 's-statues10', kind: 'statues',  count: 10 },
+    { moon: 's-roomcolors', kind: 'colors',  count: 'all' },
+    { moon: 's-shipcolors', kind: 'shipcolors', count: 'all' },
     { moon: 's-stickers100', kind: 'stickers', count: 100 },
   ],
 };

@@ -29,6 +29,7 @@
   KQ.Guests.init(game);
   KQ.Catch.init(game);
   KQ.Letters.init(game);
+  KQ.Ach.init(game);
   KQ.Screens.renderMenu(game);
   KQ.Screens.hide('loading');
   KQ.Screens.show('menu');

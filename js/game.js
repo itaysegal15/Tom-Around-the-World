@@ -263,7 +263,9 @@
     if (t.c === 'il') secrets.push('s-home');
     if (r.africa === 10) secrets.push('s-africa');
     if (r.tiny === 5) secrets.push('s-tiny');
+    if (r.streak === 10) secrets.push('s-streak10');
     if (r.streak === 30) secrets.push('s-streak');
+    if (r.streak === 50) secrets.push('s-streak50');
     if (this.countries.every((c) => d.found[c.c])) secrets.push('s-world');
     const every = cfg.milestoneEvery;
     const isMilestone = r.score % every === 0;
@@ -281,6 +283,7 @@
     }
     if (this.run !== r) return;
     if (isMilestone) await this.milestone(r.score / every);
+    secrets.push(...KQ.Ach.take());   // achievement moons earned meanwhile (coins, passport...)
     for (const id of secrets) {
       if (this.run !== r) return;
       if (this.store.hasMoon(id)) continue;
@@ -291,7 +294,7 @@
       this.refreshHud();
     }
     if (this.run !== r) return;
-    if (!isMilestone && !secrets.length) KQ.Celebrations.maybe(r.answers);
+    if (!isMilestone && !secrets.length && this.run === r) KQ.Celebrations.maybe(r.answers);
     if (this.run === r && this.state !== 'paused') this.nextQuestion();
     else if (this.run === r) r.resumeNext = true;
   };

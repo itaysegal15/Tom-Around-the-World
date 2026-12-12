@@ -41,13 +41,13 @@
     current(it) { const d = game.store.data; return it.kind === 'colors' ? (d.wall || 'blue') === it.color : it.kind === 'shipcolors' ? (d.shipColor || 'red') === it.color : false; },
     swatch(c) { return `<div class="swatch" style="--w1:${c.wall[0]};--w2:${c.wall[1]};--f1:${c.floor[0]};--f2:${c.floor[1]};--ln:${c.line}"><i></i></div>`; },
     // how many of a kind Tom owns
-    count(kind) { return this.items(kind).filter((x) => game.store.owns(x.id)).length; },
+    count(kind) { return this.items(kind).filter((x) => this.owned(x)).length; },
     // completed a collection? -> its secret moon
     checkSets(x, y) {
       for (const set of S().sets) {
         const need = set.count === 'all' ? this.items(set.kind).length : set.count;
         const have = set.kind === 'stickers' ? Object.keys(game.store.data.owned).filter((k) => k.startsWith('sk-')).length : this.count(set.kind);
-        if (have >= need && !game.store.hasMoon(set.moon)) { setTimeout(() => game.awardSecretAt(set.moon, x, y), 900); return; }
+        if (have >= need && !game.store.hasMoon(set.moon)) KQ.Ach.give(set.moon);
       }
     },
 

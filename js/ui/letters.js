@@ -197,7 +197,7 @@
       const q = r.q, ch = b.dataset.ch;
       if (ch === q.right) return this.correct(b);
       // wrong: shakes red, can't be chosen again, a heart is lost, the question stays
-      b.disabled = true; b.classList.add('wrong');
+      b.disabled = true; b.classList.add('wrong'); r.streak = 0;
       KQ.Audio.play('wrong'); if (navigator.vibrate) navigator.vibrate(60);
       const god = game.store.data.settings.dev && game.store.data.settings.godMode;
       if (!god) { r.hearts--; r.justLost = true; game.refreshHud(); r.justLost = false; }
@@ -239,7 +239,8 @@
       const wr = $('lt-word').getBoundingClientRect();
       KQ.FX.burst(wr.left + wr.width / 2, wr.top + wr.height / 2, '#39d98a', 34);
       KQ.FX.confetti(wr.left + wr.width / 2, wr.top, 30, 0.8);
-      r.score++; this.drawHud();
+      r.score++; this.drawHud(); r.streak = (r.streak || 0) + 1;
+      if (r.streak === 10) KQ.Ach.give('s-lstreak10'); if (r.streak === 20) KQ.Ach.give('s-lstreak20');
       KQ.Coins.earn(COINS, hr.left + hr.width / 2, hr.top);
       this.flyShip(this.shipHome().x, this.shipHome().y, 900).then(() => { if (alive()) $('lt-ship').classList.add('idle'); });
       // 6) the name, then a happy line – one after the other, never on top of each other
@@ -248,6 +249,7 @@
       await KQ.Voice.say(game.fresh('success', CFG().messages.success)); if (!alive()) return;
       await sleep(Math.max(250, 1600 - (performance.now() - t0))); if (!alive()) return; // a moment to enjoy it, even with the voice off
       if (r.score % PER_PLANET === 0) await this.reachPlanet(r.score / PER_PLANET);
+      if (alive()) await KQ.Ach.flush();   // moons earned meanwhile
       if (alive()) this.ask();
     },
 
