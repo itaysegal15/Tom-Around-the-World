@@ -70,6 +70,21 @@
         const t = el.querySelector('.ph-earth .tex'); t.style.backgroundImage = `url(${tex.url})`;
         requestAnimationFrame(() => t.style.setProperty('--tex-w', Math.round((t.getBoundingClientRect().height || 200) * tex.ratio) + 'px'));
       }
+      // swipe the Earth in the window to spin it fast (it slows back down by itself)
+      { const ph = el.querySelector('.porthole'), t = el.querySelector('.ph-earth .tex');
+        let last = null, rate = 1, raf = 0;
+        const anim = () => t.getAnimations()[0];
+        const settle = () => { const a = anim(); if (!a) return; rate += (1 - rate) * 0.04; if (Math.abs(rate - 1) < 0.05) rate = 1; a.playbackRate = rate; if (rate !== 1 && !last) raf = requestAnimationFrame(settle); };
+        ph.style.touchAction = 'none'; ph.style.pointerEvents = 'auto';
+        ph.addEventListener('pointerdown', (e) => { e.stopPropagation(); last = { x: e.clientX, t: performance.now() }; ph.setPointerCapture(e.pointerId); cancelAnimationFrame(raf); });
+        ph.addEventListener('pointermove', (e) => {
+          if (!last) return; const a = anim(); if (!a) return;
+          const now = performance.now(), v = (e.clientX - last.x) / Math.max(8, now - last.t);   // px per ms
+          rate = Math.max(-60, Math.min(60, v * 40)); a.playbackRate = rate || 1;               // the globe follows the finger
+          last = { x: e.clientX, t: now };
+        });
+        const up = () => { if (!last) return; last = null; if (Math.abs(rate) > 4) { KQ.Audio.play('whoosh'); } raf = requestAnimationFrame(settle); };
+        ph.addEventListener('pointerup', up); ph.addEventListener('pointercancel', up); }
       $('crew-back').onclick = () => { KQ.Audio.play('click'); this.close(); };
       this.wheel(el.querySelector('.shelf-moons'), '.shelf-moon', 6, (b) => {
         const m = secrets.find((x) => x.id === b.dataset.id);

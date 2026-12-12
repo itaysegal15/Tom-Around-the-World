@@ -90,22 +90,17 @@
     start() {
       this.stop();
       run = { score: 0, hearts: CFG().lives, used: new Set(), tiers: tiers(), busy: false, dead: false, moons: [], token: {} };
+      // the same top bar as the flag quiz (hearts, stars, planet bar, moons, coins, sound, pause, dev)
+      game.mode = 'letters'; game.run = run; game.state = 'asking';
+      document.body.classList.add('letters-on'); $('hud').hidden = false; $('bar').hidden = true; game.applySettings();
       const A = KQ.Art;
       el.innerHTML = `<div class="lt-sky"><div class="lt-stars s1"></div><div class="lt-stars s2"></div><div class="lt-stars s3"></div></div>
         <div class="lt-planet" id="lt-planet"></div>
-        <div class="lt-hud">
-          <button class="hud-btn" id="lt-pause" aria-label="הפסקה">${A.ICON.pause}</button>
-          <div class="hearts" id="lt-hearts"></div>
-          <div class="lt-score">${A.ICON.star}<b id="lt-score">0</b></div>
-          ${KQ.Coins.pill()}
-          <div class="lt-track" id="lt-track"></div>
-        </div>
-        <div class="lt-flagbox"><button class="lt-speak" id="lt-speak" aria-label="להקשיב">${A.ICON.speaker}</button><div class="lt-flag" id="lt-flag"></div></div>
-        <div class="lt-word" id="lt-word" dir="rtl"></div>
+        <div class="lt-q"><div class="lt-flag" id="lt-flag"></div><div class="lt-word" id="lt-word" dir="rtl"></div>
+          <button class="lt-speak" id="lt-speak" aria-label="להקשיב">${A.ICON.speaker}</button></div>
         <div class="lt-bubbles" id="lt-bubbles"></div>
         <div class="lt-ship" id="lt-ship"><div class="lt-beam"></div><div class="flame"><i></i><i></i></div>${A.ship()}</div>
         <div class="lt-over" id="lt-over" hidden></div>`;
-      $('lt-pause').onclick = () => this.pause();
       $('lt-speak').onclick = () => { if (run && run.q) { KQ.Audio.play('click'); KQ.Voice.say(run.q.c.he); } };
       KQ.Screens.show('letters');
       KQ.Audio.music('game');
@@ -118,10 +113,20 @@
       if (run) { run.dead = true; run.token = {}; }
       run = null;
     },
-    close() {
+    close() { game.toMenu(); },          // back to the home screen (game.toMenu calls leave())
+    leave() {
       this.stop(); KQ.Voice.stop();
+      document.body.classList.remove('letters-on');
       KQ.Screens.hide('letters'); el.innerHTML = '';
-      KQ.Screens.renderMenu(game); KQ.Audio.music('menu');
+    },
+    sync() { if (run) { this.drawPlanet(); this.drawHud(); } },
+    devWin() { if (!run || run.busy || !run.q) return; const b = [...$('lt-bubbles').querySelectorAll('.lt-bubble')].find((x) => x.dataset.ch === run.q.right); if (b) this.correct(b); },
+    // the letters game's own moons: one per planet, with the planet's first letter
+    moons() {
+      return CFG().milestones.map((m) => {
+        const ch = [...m.name].find(isLetter);
+        return { id: 'l-' + m.planet, name: `ירח ה־${ch}׳ של ${m.name}`, color: m.moon.color, picture: { letter: ch }, emblem: m.moon.emblem, planetName: m.name, letterMoon: true };
+      });
     },
 
     // the planet of the current stage, big behind everything
@@ -131,18 +136,8 @@
       p.className = 'lt-planet planet-' + ms.planet;
       p.innerHTML = KQ.Art.planet(ms.planet);
     },
-    // hearts, score and the 12 planets: done ones lit, the current one big, a bar to the next
-    drawHud() {
-      const A = KQ.Art, r = run, ms = CFG().milestones;
-      $('lt-hearts').innerHTML = Array.from({ length: CFG().lives }, (_, i) => `<span class="${i < r.hearts ? '' : 'lost'}">${A.ICON.heart}</span>`).join('');
-      $('lt-score').textContent = r.score;
-      const st = stageOf(r.score), into = r.score - st * PER_PLANET;
-      $('lt-track').innerHTML = ms.map((m, i) => {
-        const cls = i < st ? 'done' : i === st ? 'now' : 'next';
-        const bar = i === st && i < 11 ? `<i class="lt-prog"><i style="width:${(into / PER_PLANET) * 100}%"></i></i>` : '';
-        return `<span class="lt-stop ${cls}" title="${esc(m.name)}"><i class="pl" style="--c:${m.moon.color}"></i></span>${i < 11 ? `<span class="lt-link ${i < st ? 'done' : ''}">${bar}</span>` : ''}`;
-      }).join('');
-    },
+    // the shared top bar
+    drawHud() { game.refreshHud(); run.justLost = false; el.classList.toggle('dev', !$('dev').hidden); },
 
     // Tom's ship waits low on the side
     shipHome() { return { x: innerWidth * 0.1, y: innerHeight * 0.62 }; },
@@ -186,13 +181,14 @@
     },
 
     tap(b) {
-      const r = run; if (!r || r.dead || r.busy || b.disabled) return;
+      const r = run; if (!r || r.dead || r.busy || b.disabled || game.state !== 'asking') return;
       const q = r.q, ch = b.dataset.ch;
       if (ch === q.right) return this.correct(b);
       // wrong: shakes red, can't be chosen again, a heart is lost, the question stays
       b.disabled = true; b.classList.add('wrong');
       KQ.Audio.play('wrong'); if (navigator.vibrate) navigator.vibrate(60);
-      r.hearts--; this.drawHud();
+      const god = game.store.data.settings.dev && game.store.data.settings.godMode;
+      if (!god) { r.hearts--; r.justLost = true; game.refreshHud(); r.justLost = false; }
       const m = game.fresh('failure', CFG().messages.failure);
       const said = KQ.Voice.say(m);
       if (r.hearts <= 0) { r.busy = true; said.then(() => this.later(() => this.gameOver(), 300)); }
@@ -251,33 +247,24 @@
         await KQ.Voice.say('סיימת את מסע האותיות! כל הכבוד!');
         return this.gameOver(true);
       }
-      const ms = list[n];
-      const had = game.store.hasMoon(ms.moon.id);
+      const moon = this.moons()[n], ms = Object.assign({}, list[n], { moon });   // this game's own moon for that planet
+      const had = game.store.hasMoon(moon.id);
       KQ.Coins.earn(KQ.SHOP.earn.milestone);
-      game.store.addMoon(ms.moon.id);
-      if (!had) r.moons.push(ms.moon);
+      game.store.addMoon(moon.id);
+      if (!had) r.moons.push(moon);
       document.body.classList.add('lt-journey');   // the space journey shows above this screen
-      await KQ.Space.journey(ms, had, null);
+      game.state = 'busy';
+      await KQ.Space.journey(ms, had, $('moons-pill'));
+      game.state = 'asking';
       document.body.classList.remove('lt-journey');
       if (run !== r) return;
       this.drawPlanet(); this.drawHud();
     },
 
     // ------------------------------------------------------------------ pause & game over
-    pause() {
-      if (!run || run.dead) return;
-      KQ.Audio.play('click');
-      const o = $('lt-over'), A = KQ.Art;
-      o.innerHTML = `<div class="modal-card pause-card"><h2>הפסקה</h2><div class="modal-actions">
-        <button class="btn play" id="lt-go">${A.ICON.play}<span>להמשיך</span></button>
-        <button class="btn small purple" id="lt-menu">${A.ICON.home}<span>תפריט</span></button></div></div>`;
-      o.hidden = false;
-      $('lt-go').onclick = () => { KQ.Audio.play('click'); o.hidden = true; };
-      $('lt-menu').onclick = () => { KQ.Audio.play('click'); o.hidden = true; this.close(); };
-    },
     gameOver(finished) {
       const r = run; if (!r) return;
-      r.busy = true;
+      r.busy = true; game.state = 'over';
       const d = game.store.data, best = d.lettersBest || 0, rec = r.score > best && r.score > 0;
       if (rec) d.lettersBest = r.score;
       game.store.save();

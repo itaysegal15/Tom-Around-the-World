@@ -272,6 +272,8 @@ ${ringBack ? ringEl('back') : ''}${id === 'haumea' ? `<g transform="translate(${
     } else if (p.landmark && KQ.LandmarkArt && KQ.LandmarkArt[p.landmark]) { // a landmark drawing (shop collections)
       const svg = KQ.LandmarkArt[p.landmark], vb = /viewBox="([^"]+)"/.exec(svg)[1];
       inner = `<rect x="20" y="20" width="60" height="60" fill="${shade(c, 50)}" opacity=".6"/><svg x="25" y="26" width="50" height="50" viewBox="${vb}" preserveAspectRatio="xMidYMax meet">${svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')}</svg>`;
+    } else if (p.letter) { // a big Hebrew letter (the letters game's moons)
+      inner = `<circle cx="50" cy="50" r="30" fill="${shade(c, 45)}" opacity=".6"/><text x="50" y="66" text-anchor="middle" font-family="Varela Round, Arial, sans-serif" font-weight="700" font-size="46" fill="#fff" stroke="#1b2466" stroke-width="3" paint-order="stroke">${p.letter}</text>`;
     } else if (p.sprite) { // a character picture (e.g. the surprise guests) inside the window
       inner = `<rect x="20" y="20" width="60" height="60" fill="${shade(c, 40)}" opacity=".55"/><image href="${p.sprite}" x="23" y="24" width="54" height="54" preserveAspectRatio="xMidYMid meet" style="image-rendering:${p.pixel ? 'pixelated' : 'auto'}"/>`;
     } else if (p.map) {

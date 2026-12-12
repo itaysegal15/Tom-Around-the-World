@@ -43,6 +43,7 @@
     $('dev-fold').addEventListener('click', () => fold(!$('dev').classList.contains('folded')));
     $('dev').querySelectorAll('button[data-d]').forEach((b) => b.addEventListener('click', () => this.devScore(+b.dataset.d)));
     $('dev-win').addEventListener('click', () => { // dev: answer the current country correctly
+      if (this.mode === 'letters') return KQ.Letters.devWin();
       const r = this.run; if (!r || this.state !== 'asking') return;
       this.answer(r.target.c, $('cards').querySelector(`[data-c="${r.target.c}"]`));
     });
@@ -78,7 +79,7 @@
   };
   G.moonCount = function () {
     const cfg = CFG();
-    const ids = [...cfg.milestones.map((m) => m.moon.id), ...cfg.secretMoons.map((m) => m.id)];
+    const ids = [...cfg.milestones.map((m) => m.moon.id), ...cfg.secretMoons.map((m) => m.id), ...KQ.Letters.moons().map((m) => m.id)];
     return ids.filter((id) => this.store.hasMoon(id)).length;
   };
   G.refreshHud = function () {
@@ -87,9 +88,9 @@
     $('hearts').innerHTML = Array.from({ length: Math.max(lives, hearts) }, (_, i) => `<span class="${i === hearts && r && r.justLost ? 'lost' : ''}">${i < hearts ? KQ.Art.ICON.heart : KQ.Art.ICON.heartEmpty}</span>`).join('');
     $('score').textContent = r ? r.score : 0;
     $('moons').textContent = this.moonCount();
-    const every = CFG().milestoneEvery, score = r ? r.score : 0;
+    const every = this.mode === 'letters' ? 5 : CFG().milestoneEvery, score = r ? r.score : 0;
     $('progress-fill').style.width = ((score % every) / every) * 100 + '%';
-    const ms = this.milestoneFor(Math.floor(score / every) + 1);
+    const ms = this.mode === 'letters' ? CFG().milestones[Math.min(11, Math.floor(score / every) + 1)] : this.milestoneFor(Math.floor(score / every) + 1);
     $('next-planet').innerHTML = ms.secret && !this.store.hasMoon(ms.moon.id) ? KQ.Art.moon(ms.moon, { locked: true }) : KQ.Art.planet(ms.planet);
   };
   G.milestoneFor = function (n) { // n = 1-based milestone number; loops after the last one
@@ -385,6 +386,7 @@
     r.score = Math.max(0, r.score + delta);
     KQ.Audio.play('click');
     this.refreshHud();
+    if (this.mode === 'letters') KQ.Letters.sync();
   };
 
   G.devHearts = function (delta) {
@@ -472,7 +474,7 @@
     if (!this.run || this.state === 'over' || this.state === 'paused') return;
     KQ.Audio.play('click'); KQ.Voice.stop();
     this.prevState = this.state; this.state = 'paused';
-    KQ.Solar.open(this.run.score, () => this.resume());
+    KQ.Solar.open(this.mode === 'letters' ? this.run.score * 2 : this.run.score, () => this.resume()); // letters: a planet every 5
   };
 
   G.pause = function () {
@@ -536,6 +538,7 @@
       this.store.save();
     }
     if (this.mode === 'free') KQ.Free.exit();
+    if (this.mode === 'letters') KQ.Letters.leave();
     this.mode = 'menu';
     this.run = null; this.state = 'idle';
     KQ.Voice.stop();

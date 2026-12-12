@@ -98,13 +98,14 @@
         // all 12 planet stops (2 rows of 6); the last one stays a mystery until it is reached
         planets: cfg.milestones.map((m) => Object.assign({ planetName: m.secret ? '???' : m.name, hint: 'הגעת עד ' + m.name + '!' }, m.moon)),
         secrets: cfg.secretMoons.map((m) => Object.assign({ secret: true }, m)),
+        letters: KQ.Letters.moons().map((m) => Object.assign({ hint: 'הגעת עד ' + m.planetName + ' במסע האותיות!' }, m)),
       };
     },
 
     openCollection(game, onClose) {
-      const st = game.store, { planets, secrets } = this.allMoons();
-      const total = planets.length + secrets.length;
-      const have = [...planets, ...secrets].filter((m) => st.hasMoon(m.id)).length;
+      const st = game.store, { planets, secrets, letters } = this.allMoons();
+      const total = planets.length + secrets.length + letters.length;
+      const have = [...planets, ...secrets, ...letters].filter((m) => st.hasMoon(m.id)).length;
       const tile = (m, sub) => {
         const ok = st.hasMoon(m.id);
         return `<button class="moon-tile ${ok ? 'have' : ''} ${m.mega ? 'mega' : ''}" data-id="${esc(m.id)}">${A().moon(m, { locked: !ok })}
@@ -115,6 +116,7 @@
         <div class="pill count"><span class="ico">${A().moon({ color: '#ffd23f', emblem: 'star' })}</span><bdi dir="ltr">${have} / ${total}</bdi></div></div>
         <div class="panel-body">
           <div class="moon-section"><h3>ירחי הכוכבים</h3><div class="moon-grid">${planets.map((m) => tile(m, (x) => x.planetName)).join('')}</div></div>
+          <div class="moon-section"><h3>ירחי האותיות</h3><div class="moon-grid">${letters.map((m) => tile(m, (x) => x.planetName)).join('')}</div></div>
           <div class="moon-section"><h3>ירחים סודיים</h3><div class="moon-grid">${secrets.map((m) => tile(m, (x) => x.hint)).join('')}</div></div>
         </div>`;
       el.querySelectorAll('.moon-tile.have').forEach((b) => b.addEventListener('click', () => {
