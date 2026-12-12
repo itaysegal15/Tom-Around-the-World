@@ -13,7 +13,7 @@
     const s = d.stats;
     if (s.coins == null) s.coins = d.coins || 0;          // coins collected so far (spending doesn't lower it)
     ['catchTotal', 'baskets', 'fetch'].forEach((k) => { if (s[k] == null) s[k] = 0; });
-    ['catchChars', 'songs', 'scope', 'oceans', 'days'].forEach((k) => { if (!s[k]) s[k] = {}; });
+    ['catchChars', 'songs', 'scope', 'oceans', 'days', 'freeAnimals', 'freeCountries'].forEach((k) => { if (!s[k]) s[k] = {}; });
     return s;
   };
   const n = (o) => Object.keys(o).length;
@@ -34,6 +34,8 @@
     ['s-continents', () => { const have = new Set(passport().map((c) => c.r)); return REGIONS.every((r) => have.has(r)); }],
     ['s-allafrica', () => allOf('africa')], ['s-alleurope', () => allOf('europe')], ['s-alloceania', () => allOf('oceania')],
     ['s-world', () => game.countries && passport().length >= game.countries.length],   // the passport is full (any game)
+    ['s-fanimals10', (s) => n(s.freeAnimals) >= 10], ['s-fanimals20', (s) => n(s.freeAnimals) >= 20], ['s-fanimals30', (s) => n(s.freeAnimals) >= 30],
+    ['s-fvisit10', (s) => n(s.freeCountries) >= 10], ['s-fvisit20', (s) => n(s.freeCountries) >= 20], ['s-fvisit30', (s) => n(s.freeCountries) >= 30],
     ['s-guests', () => KQ.Guests && KQ.Guests.list.every((g) => !g.moon || game.store.hasMoon(g.moon))],
   ];
   // every country of this continent is in the passport
@@ -63,6 +65,15 @@
     stats,
     bump(key, by = 1) { stats()[key] += by; game.store.save(); this.check(); },
     mark(key, item, by) { const o = stats()[key]; o[item] = by ? (o[item] || 0) + by : 1; game.store.save(); this.check(); },
+    // countries of one part of the world in one game: Asia, Africa, Europe, America (north and south together)
+    // run: the game's own run object; game: 'catch' | 'odd' | 'letters'; goal: how many give the moon
+    region(run, c, gameKey, goal) {
+      if (!run || !c) return;
+      const k = c.r === 'namerica' || c.r === 'samerica' ? 'america' : c.r;
+      if (!['asia', 'africa', 'europe', 'america'].includes(k)) return;
+      run.regions = run.regions || {}; run.regions[k] = (run.regions[k] || 0) + 1;
+      if (run.regions[k] === goal) this.give(`s-${gameKey}-${k}`);
+    },
     // a goal reached right now (a streak, one visit's goal)
     give(id) { if (!game.store.hasMoon(id) && !pending.includes(id)) { pending.push(id); this.later(); } },
     check() {

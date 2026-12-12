@@ -240,7 +240,7 @@
       if (ok) {
         r.score++; game.refreshHud(); r.streak = (r.streak || 0) + 1;
         if (r.streak === 10) KQ.Ach.give('s-cstreak10'); if (r.streak === 30) KQ.Ach.give('s-cstreak30'); if (r.streak === 50) KQ.Ach.give('s-cstreak50');
-        KQ.Ach.bump('catchTotal');
+        KQ.Ach.bump('catchTotal'); KQ.Ach.region(r, r.target, 'catch', 10);
         got.classList.add('caught');
         flags.forEach((f) => f !== got && f.classList.add('gone'));
         KQ.Audio.play('correct'); KQ.Audio.play('yay');

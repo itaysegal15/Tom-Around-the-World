@@ -118,11 +118,6 @@
         tween(1300, (p) => { const e = easeOut(p); pose.ship.x = -160 + (W * 0.22 + 160) * e; pose.ship.y = H * 0.6 - 20 * e; pose.ship.a = -8; });
         at(400 * L, () => root.classList.add('arrive'));
         at(2400 * L, () => { targetSpeed = 0.5; root.classList.add('planet-big'); });
-        // sometimes a friend (or a tiny alien) peeks out from behind the planet
-        at(2900 * L, () => {
-          const roll = Math.random(), pl = $('.space-planet', root);
-          if (roll < 0.3) KQ.Eggs.alienBehindPlanet(root, pl);
-        });
         at(3000 * L, () => {
           root.classList.add('title-in'); A.play('sparkle');
           if (saturn) { V.line('saturn'); FX.fireworks(W / 2, H * 0.4, '#ffe29a'); }

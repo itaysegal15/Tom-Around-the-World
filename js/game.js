@@ -293,8 +293,9 @@
     if (r.africa === 10) secrets.push('s-africa');
     if (r.tiny === 5) secrets.push('s-tiny');
     if (r.huge === 5) secrets.push('s-huge');
-    const CONT_GOAL = { europe: ['s-europe', 10], asia: ['s-asia', 10], namerica: ['s-namerica', 8], samerica: ['s-samerica', 6] };
-    if (CONT_GOAL[t.r] && r.cont[t.r] === CONT_GOAL[t.r][1]) secrets.push(CONT_GOAL[t.r][0]);
+    const CONT_GOAL = { europe: 's-europe', asia: 's-asia' };
+    if (CONT_GOAL[t.r] && r.cont[t.r] === 10) secrets.push(CONT_GOAL[t.r]);
+    if ((t.r === 'namerica' || t.r === 'samerica') && (r.cont.namerica || 0) + (r.cont.samerica || 0) === 10) secrets.push('s-america');   // north and south together
     if (r.streak === 10) secrets.push('s-streak10');
     if (r.streak === 30) secrets.push('s-streak');
     if (r.streak === 50) secrets.push('s-streak50');

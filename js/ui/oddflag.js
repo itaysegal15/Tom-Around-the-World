@@ -288,6 +288,7 @@
       if (ok) {
         KQ.Audio.play('correct'); KQ.Audio.play('yay');
         r.score++; r.streak = (r.streak || 0) + 1;
+        KQ.Ach.region(r, q.c, 'odd', 10);
         if (r.streak === 10) KQ.Ach.give('s-ostreak10'); if (r.streak === 30) KQ.Ach.give('s-ostreak30'); if (r.streak === 50) KQ.Ach.give('s-ostreak50');
         const fr = f.getBoundingClientRect(); KQ.Coins.earn(COINS, fr.left + fr.width / 2, fr.top);
       } else {

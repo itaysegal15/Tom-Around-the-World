@@ -90,6 +90,7 @@
     async select(code, opts = {}) {
       const c = game.byCode[code]; if (!c) return;
       if (busy && !opts.force) return;
+      KQ.Ach.mark('freeCountries', code);   // countries visited in the free trip -> 10 / 20 / 30
       busy = true;
       KQ.Voice.stop();
       $('f-hint').classList.remove('on');
@@ -217,7 +218,7 @@
     },
     landmarks() { return landmarkEls.map((l) => l.el); },
     landmarkFact(l, el) {
-      (this.seenLm = this.seenLm || new Set()).add(l.name); if (this.seenLm.size === 5) KQ.Ach.give('s-free5'); // 5 places in one trip
+      KQ.Ach.mark('freeAnimals', l.name);   // different animals met in the free trip (all trips) -> 10 / 20 / 30
       KQ.Audio.play('sparkle');
       document.querySelectorAll('.lm-bubble').forEach((b) => b.remove());
       const r = el.getBoundingClientRect();
