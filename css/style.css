@@ -1412,3 +1412,8 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 #crew .crew-top { z-index: 6; }
 #crew .crew-top .crew-back svg { width: 55%; }
 #menu .menu-tool.talking { background: #ffd23f; } #menu .menu-tool.talking svg path { fill: #3a2000; stroke: #3a2000; }
+/* home: the games list fits the screen (nothing cut at the bottom); the title is placed by placeTitle() */
+#menu .menu-side { padding-top: clamp(46px, 15dvh, 120px); padding-bottom: 8px; justify-content: center; box-sizing: border-box; height: 100%; }
+#menu .modes .mode-btn { height: clamp(32px, 11dvh, 64px); }
+#menu .modes { gap: clamp(4px, 1.5dvh, 10px); }
+#menu .logo.one-line { white-space: nowrap; text-align: center; }

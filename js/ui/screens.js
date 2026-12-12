@@ -34,7 +34,7 @@
 
   const Screens = {
     current: null,
-    show(id) { $(id).classList.add('on'); },
+    show(id) { $(id).classList.add('on'); if (id === 'menu') requestAnimationFrame(() => this.placeTitle()); },
     hide(id) { $(id).classList.remove('on'); },
 
     // read the home screen aloud: each game's name while its button lights up
@@ -63,6 +63,19 @@
         b.classList.remove('reading');
       }
       if (this._readTok === tok) stopRead();
+    },
+    /* the title: centred above the games list (left-right as the buttons; up-down in the space between
+       the top of the screen and the first button – it may sit over the top bar). Never on the buttons. */
+    placeTitle() {
+      const logo = document.querySelector('#menu .logo'), modes = document.querySelector('#menu .modes');
+      if (!logo || !modes || !$('menu').classList.contains('on')) return;
+      const m = modes.getBoundingClientRect(); if (!m.width) return;
+      const l1 = logo.querySelector('.l1') || logo;
+      Object.assign(logo.style, { left: m.left + 'px', right: 'auto', width: m.width + 'px', top: '0px', transform: 'none' });
+      let fs = Math.min(72, innerHeight * 0.13); l1.style.fontSize = fs + 'px';
+      // shrink until it fits the width and the space above the buttons
+      for (let k = 0; k < 30 && (logo.scrollWidth > m.width + 2 || logo.offsetHeight > m.top - 6); k++) { fs *= 0.94; l1.style.fontSize = fs + 'px'; }
+      logo.style.top = Math.max(0, (m.top - logo.offsetHeight) / 2) + 'px';
     },
     renderMenu(game) {
       const cfg = CFG();
@@ -106,6 +119,9 @@
       $('m-play').onclick = () => game.startFromMenu();
       $('m-pass').onclick = () => KQ.Crew.openPassport(game, 'menu-panel', 'menu-card');
       $('m-read').onclick = () => this.readMenu();
+      requestAnimationFrame(() => this.placeTitle()); setTimeout(() => this.placeTitle(), 500);
+      if (document.fonts) document.fonts.ready.then(() => this.placeTitle());
+      if (!this._titleResize) { this._titleResize = true; addEventListener('resize', () => setTimeout(() => this.placeTitle(), 100)); }
       if ($('m-play-go')) $('m-play-go').onclick = () => game.startFromMenu(true);
       if ($('m-catch-go')) $('m-catch-go').onclick = () => { KQ.Audio.unlock(); KQ.Catch.continueSaved(); };
       $('m-free').onclick = () => game.startFree();
