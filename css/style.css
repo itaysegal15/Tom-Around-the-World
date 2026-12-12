@@ -1411,3 +1411,4 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 /* the room's top bar is the home screen's bar (same size), with a back button instead of settings */
 #crew .crew-top { z-index: 6; }
 #crew .crew-top .crew-back svg { width: 55%; }
+#menu .menu-tool.talking { background: #ffd23f; } #menu .menu-tool.talking svg path { fill: #3a2000; stroke: #3a2000; }

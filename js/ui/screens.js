@@ -39,16 +39,30 @@
 
     // read the home screen aloud: each game's name while its button lights up
     async readMenu() {
-      KQ.Audio.play('click'); KQ.Voice.stop();
+      KQ.Audio.play('click');
+      const btn = $('m-read'), stopRead = () => {
+        this._readTok = null; KQ.Voice.stop();
+        document.querySelectorAll('#menu .reading').forEach((b) => b.classList.remove('reading'));
+        btn && btn.classList.remove('talking');
+        document.removeEventListener('pointerdown', this._readOff, true);
+      };
+      if (this._readTok) return stopRead();          // tap again: stop reading
+      KQ.Voice.stop();
       const tok = this._readTok = {};
+      btn.classList.add('talking');
+      // any other tap (choosing a game, the shop...) stops the reading at once
+      this._readOff = (e) => { if (!e.target.closest('#m-read')) stopRead(); };
+      document.addEventListener('pointerdown', this._readOff, true);
+      const alive = () => this._readTok === tok && $('menu').classList.contains('on') && !KQ.game.run;
       const btns = [...document.querySelectorAll('#menu .modes .mode-btn')];
       await KQ.Voice.say(CFG().title.main + ' ' + CFG().title.sub + '!');
       for (const b of btns) {
-        if (this._readTok !== tok || !b.isConnected) return;
+        if (!alive() || !b.isConnected) return;
         b.classList.add('reading');
         await KQ.Voice.say(b.querySelector('.mb-txt').textContent.trim() + '!');
         b.classList.remove('reading');
       }
+      if (this._readTok === tok) stopRead();
     },
     renderMenu(game) {
       const cfg = CFG();

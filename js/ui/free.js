@@ -177,6 +177,10 @@
     narrate(c, cardEl) {
       const card = cardEl || $('f-card'), sp = card.querySelector('.fc-speak');
       KQ.Audio.play('click');
+      if (sp && sp.classList.contains('talking')) {   // tap again while it reads: stop
+        KQ.Voice.stop(); sp.classList.remove('talking'); KQ.Audio.duck(false);
+        card.querySelectorAll('.reading').forEach((r) => r.classList.remove('reading')); return;
+      }
       sp && sp.classList.add('talking'); KQ.Audio.duck(true);
       const rows = [...card.querySelectorAll('.fc-name, .fc-row')];
       KQ.Voice.sequence(this.narrationParts(c), (i) => {

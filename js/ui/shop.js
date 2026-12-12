@@ -111,7 +111,8 @@
         $('it-say').classList.add('talking');
         KQ.Voice.sequence(parts, null, { pause: 300 }).then(() => $('it-say') && $('it-say').classList.remove('talking'));
       };
-      $('it-say').onclick = () => { KQ.Audio.play('click'); KQ.Voice.stop(); say(); };
+      // tap again while it reads: stop
+      $('it-say').onclick = () => { KQ.Audio.play('click'); const on = $('it-say').classList.contains('talking'); KQ.Voice.stop(); if (on) { $('it-say').classList.remove('talking'); return; } say(); };
       $('it-close').onclick = () => { KQ.Audio.play('click'); KQ.Voice.stop(); KQ.Screens.hide('item'); };
       if ($('it-use')) $('it-use').onclick = () => { this.apply(it); KQ.Audio.play('magic'); this.afterChange(it, opts); };
       if ($('it-buy')) $('it-buy').onclick = (e) => this.buy(it, opts, e);
