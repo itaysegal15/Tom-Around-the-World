@@ -1,6 +1,11 @@
 /* Persistent progress in localStorage (records, moons, discovered countries, settings). */
 (function (root) {
-  const KEY = 'kobi-atlas-v1';
+  /* 3 save slots. Slot 1 keeps the original key (older saves stay there); the active slot is remembered. */
+  const BASE = 'kobi-atlas-v1', SLOT_KEY = 'kobi-slot';
+  const ls = () => { try { return root.localStorage; } catch (e) { return null; } };
+  const slotKey = (i) => (i === 1 ? BASE : BASE + '-s' + i);
+  const activeSlot = () => { try { const v = +(ls() && ls().getItem(SLOT_KEY)); return v >= 1 && v <= 3 ? v : 1; } catch (e) { return 1; } };
+  let KEY = slotKey(activeSlot());
   const defaults = () => ({
     v: 1,
     best: 0,
@@ -48,6 +53,19 @@
     this.data.settings = settings;
     this.save();
   };
+  // ---- save slots
+  Store.slotKey = slotKey;
+  Store.activeSlot = activeSlot;
+  // a quick look at a slot (null when empty)
+  Store.peek = function (i) { try { const raw = ls() && ls().getItem(slotKey(i)); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } };
+  Store.setActive = function (i) { try { ls().setItem(SLOT_KEY, String(i)); } catch (e) { /* blocked */ } };
+  // a new, empty save in slot i with a name and a colour (keeps the sound settings of the current one)
+  Store.create = function (i, name, color, settings) {
+    const d = defaults(); d.profile = { name, color, created: Date.now() };
+    if (settings) d.settings = Object.assign(d.settings, settings, { dev: false });
+    try { ls().setItem(slotKey(i), JSON.stringify(d)); } catch (e) { /* full */ }
+  };
+  Store.remove = function (i) { try { ls().removeItem(slotKey(i)); } catch (e) { /* blocked */ } };
   Store.prototype.hasMoon = function (id) { return !!this.data.moons[id]; };
   Store.prototype.addMoon = function (id) {
     if (this.data.moons[id]) return false;

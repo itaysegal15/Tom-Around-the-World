@@ -31,12 +31,16 @@
   KQ.Letters.init(game);
   KQ.Odd.init(game);
   KQ.Ach.init(game);
+  KQ.Intro.init(game);
   KQ.Screens.renderMenu(game);
   KQ.Screens.hide('loading');
-  KQ.Screens.show('menu');
-  // say the game's name when it opens (or at the first touch, if the browser keeps sound off until then)
-  const sayTitle = () => { removeEventListener('pointerdown', sayTitle, true); if (!KQ.Voice.busy()) KQ.Voice.say('תום מסביב לעולם!'); };
-  setTimeout(() => { if (navigator.userActivation && navigator.userActivation.hasBeenActive) sayTitle(); else addEventListener('pointerdown', sayTitle, true); }, 600);
+  // the opening show (not when a save was just chosen: then straight to the games)
+  let skip = false; try { skip = sessionStorage.getItem('kq-skip-intro') === '1'; sessionStorage.removeItem('kq-skip-intro'); } catch (e) { /* private mode */ }
+  if (skip) {
+    KQ.Screens.show('menu');
+    const sayTitle = () => { removeEventListener('pointerdown', sayTitle, true); if (!KQ.Voice.busy()) KQ.Voice.say('תום מסביב לעולם!'); };
+    setTimeout(() => { if (navigator.userActivation && navigator.userActivation.hasBeenActive) sayTitle(); else addEventListener('pointerdown', sayTitle, true); }, 600);
+  } else KQ.Intro.open();
   window.addEventListener('resize', () => { if (game.run && game.run.target && game.state === 'asking') { game.map.jump(game.map.viewFor(game.run.target)); game.map.parkShip(game.run.target); } });
   window.KQ.game = game;
   KQ.ShipPaint.refresh(); // the spaceship in Tom's colour

@@ -264,6 +264,7 @@
         <div class="toggles">${row('sfx', 'צלילים')}${row('music', 'מוזיקה')}${row('voice', 'קול מדבר')}${row('autoNarrate', 'הקראה בטיול')}${row('fullscreen', 'מסך מלא')}
           <div class="toggle-row"><span>בדיקת קול</span><button class="mini-btn" id="s-test" aria-label="בדיקת קול">${A().ICON.speaker}</button></div></div>
         <div class="note voice-status">${nVoice ? `קול: הקלטות טבעיות (${nVoice} משפטים) ✓` : 'קול: הקול של הטלפון – ההקלטות הטבעיות לא נטענו. סגור ופתח את המשחק שוב.'}${hasHe ? '' : ' · הקול של הטלפון לא הצליח לדבר.'}</div>
+        <div class="toggle-row"><span>שמירה: <b>${esc((game.store.data.profile || {}).name || 'תום')}</b></span><button class="btn small blue" id="s-slots">החלפת שמירה</button></div>
         <div class="parents"><span class="p-title">להורים 🔒</span>
           <div class="toggle-row"><span>מצב מפתח</span><button class="switch ${s.dev ? 'on' : ''}" id="s-dev" aria-label="מצב מפתח"></button></div>
           <button class="btn small danger" id="s-reset">איפוס המשחק והירחים</button></div></div>`;
@@ -285,6 +286,7 @@
       }));
       $('s-test').onclick = () => { KQ.Audio.play('click'); KQ.Voice.line('welcome'); };
       $('s-close').onclick = () => { KQ.Audio.play('click'); this.hide('settings'); };
+      $('s-slots').onclick = () => { KQ.Audio.play('click'); this.hide('settings'); this.hide('pause'); if (game.run || game.mode !== 'menu') game.toMenu(); KQ.Intro.open({ slots: true }); };
       $('s-reset').onclick = () => {
         KQ.Audio.play('click');
         this.password().then((ok) => ok && this.confirm('אתה בטוח?', 'כל השיאים, הירחים, הדגלים והחברים בחללית יימחקו.', 'כן, לאפס', 'לא').then((yes) => {

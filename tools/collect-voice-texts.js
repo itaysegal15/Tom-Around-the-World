@@ -42,6 +42,7 @@ C.milestones.forEach((m) => { const ch = MN.letter(m); add(`ירח ה־${ch}׳ �
 C.milestones.forEach((m) => { add(MN.odd(m)); add(MN.race(m)); add(MN.odd(m) + '!'); add(MN.race(m) + '!'); ['quiz', 'letters', 'odd', 'catch'].forEach((g) => add(MN.hint(g, m))); add(m.moon.name + '!'); }); // moon names and how they are won
 C.secretMoons.forEach((m) => { add(m.name + '!'); if (m.hint) add(m.hint); });
 add('מצא את היוצא דופן!');
+['ברוכים הבאים לתום מסביב לעולם!', 'בחרו שמירה!', 'שמירה חדשה!'].forEach((t) => add(t)); // the opening screen
 ['מסביב לעולם!', 'מסע האותיות בחלל!', 'תפוס את הדגל!', 'טיול חופשי!'].forEach((t) => add(t)); // the home screen read aloud
 ['תום מסביב לעולם!', 'החללית של תום!', 'הדרכון של תום!'].forEach((t) => add(t));
 countries.forEach((c) => { const n = 'מדבקה של ' + names.get(c.c); add(n + '!'); add('קנית ' + n + '!'); });
