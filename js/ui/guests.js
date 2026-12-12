@@ -20,8 +20,6 @@
     { id: 'sponge', name: 'בובספוג', moon: 's-sponge', h: 60, pixel: true, act: 'walk', speed: 170, face: [0.5, 0.32, 0.6, 0.627], stand: ['sponge-stand0'], walk: seq('sponge-walk', 10), fly: ['sponge-fly0'], cheer: ['sponge-cheer0', 'sponge-stand0'] },
     { id: 'spyro', name: 'ספיירו', moon: 's-spyro', h: 58, pixel: true, act: 'walk', face: [0.7, 0.3, 0.55, 0.703], stand: ['spyro-stand0'], walk: seq('spyro-walk', 8), fly: ['spyro-fly0'], cheer: ['spyro-cheer0', 'spyro-stand0'] },
     { id: 'crash', name: 'קראש', moon: 's-crash', h: 64, pixel: true, act: 'walk', speed: 230, face: [0.55, 0.22, 0.42, 0.543], stand: ['crash-stand0'], walk: seq('crash-walk', 8), fly: ['crash-fly0'], cheer: ['crash-cheer0', 'crash-stand0'] },
-    { id: 'jerry', small: true, name: 'ג׳רי', moon: 's-jerry', h: 34, pixel: true, act: 'pair', chaser: 'tomcat', face: [0.5, 0.3, 0.6, 0.683], stand: ['jerry-stand0'], walk: seq('jerry-walk', 8), fly: ['jerry-fly0'], cheer: ['jerry-cheer0', 'jerry-stand0'] },
-    { id: 'tomcat', name: 'טום', moon: 's-tomcat', h: 62, act: 'chaser', faceLeft: true, face: [0.3, 0.58, 0.55, 0.886], stand: ['tomcat-stand0'], walk: seq('tomcat-walk', 7), fly: ['tomcat-fly0'], cheer: ['tomcat-cheer0'] },
     { id: 'lemming', small: true, name: 'הלמינגס', moon: 's-lemming', h: 28, act: 'pair', chaser: 'rizzy', group: 3, faceLeft: true, face: [0.5, 0.35, 0.65, 0.845], faceFrame: 'lemming-stand0', stand: ['lemming-stand0'], walk: seq('lemming-run', 4), fly: ['lemming-fly0'], cheer: ['lemming-cheer0'] },
     { id: 'rizzy', name: 'גריזי', moon: 's-rizzy', h: 72, act: 'chaser', face: [0.5, 0.5, 1, 0.833], faceFrame: 'grizzy-face0', stand: ['grizzy-stand0'], walk: seq('grizzy-walk', 4), fly: ['grizzy-fly0'], cheer: ['grizzy-cheer0'] },
   ];
@@ -351,17 +349,16 @@
       all.forEach(({ el, g: gg }) => { el.style.left = '0px'; el.style.top = '0px'; el.style.visibility = 'hidden'; clearInterval(el._iv); el._iv = animateFrames(el, gg.walk, 70); });
       let caught = false, k = 0;
       const pass = () => {
-        if (caught) return;
-        if (k++ >= 3) { all.forEach(({ el }) => this.done(el)); return; }
+        if (caught || k++ >= 3) { all.forEach(({ el }) => { if (!el.classList.contains('cheer')) this.done(el); }); return; } // after a catch: no more runs
         // a random way across: left→right, right→left, top→bottom or bottom→top
         // always across the map area where they can be touched: side to side, straight or slanting up/down
         const m = 90, lo = z.top + c.h + 6, hi = z.bottom - 4, ltr = k % 2 ? Math.random() < 0.5 : Math.random() < 0.5;
         const y0 = rand(lo, Math.max(lo, hi)), y1 = Math.random() < 0.6 ? rand(lo, Math.max(lo, hi)) : y0;
         const [p0, p1] = ltr ? [[-m, y0], [innerWidth + m, y1]] : [[innerWidth + m, y0], [-m, y1]];
         const dirX = ltr ? 1 : -1;
-        const dur = (Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / 0.55);
+        const dur = (Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / 0.385);   // a bit slower
         all.forEach(({ el, g: gg }, i) => {
-          const lag = i === all.length - 1 ? 380 : i * 150;               // the chaser is just behind
+          const lag = i === all.length - 1 ? 420 : i * 95;     // the runners close together, the chaser just behind               // the chaser is just behind
           el.style.visibility = ''; this.face(el, gg, dirX);
           el.style.left = p0[0] + 'px'; el.style.top = (p0[1] - gg.h) + 'px';
           const a = el.animate([{ translate: '0 0' }, { translate: `${p1[0] - p0[0]}px ${p1[1] - p0[1]}px` }], { duration: dur, delay: lag, easing: 'linear', fill: 'both' });
@@ -372,13 +369,11 @@
       };
       all.forEach(({ el, g: gg }) => this.bindTap(el, gg, () => {
         if (caught) return; caught = true;
-        // the other one(s) stop, look, and walk away
+        // the others keep running off the screen (this is the last run), and can't be caught any more
         all.forEach((o) => {
-          if (o.el === el || o.el.dataset.tapped) { o.el._a && o.el._a.pause(); return; }
-          o.el.dataset.tapped = 1; o.el._a && o.el._a.pause();
-          clearInterval(o.el._iv); o.el.querySelector('img').src = P(o.g.stand[0]);
-          const r = o.el.getBoundingClientRect(); o.el._a && o.el._a.cancel(); o.el.style.left = r.left + 'px'; o.el.style.top = r.top + 'px';
-          setTimeout(() => this.walkOff(o.el, o.g, 2200), 900);
+          if (o.el === el) { o.el._a && o.el._a.pause(); return; }
+          o.el.dataset.tapped = 1;
+          if (o.el._a) o.el._a.onfinish = () => this.done(o.el);   // gone once off the screen
         });
       }, true));
       pass();
