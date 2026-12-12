@@ -21,7 +21,6 @@
   // [moon id, rule] – rules read the counters; streaks and one-visit goals are awarded with Ach.give()
   const RULES = [
     ['s-coins500', (s) => s.coins >= 500], ['s-coins2000', (s) => s.coins >= 2000], ['s-coins5000', (s) => s.coins >= 5000],
-    ['s-catch50', (s) => s.catchTotal >= 50], ['s-catch100', (s) => s.catchTotal >= 100], ['s-catch250', (s) => s.catchTotal >= 250],
     ['s-chars3', (s) => n(s.catchChars) >= 3],
     ['s-charsall', (s) => KQ.Catch && n(s.catchChars) >= KQ.Catch.chars().length],
     ['s-loyal', (s) => Object.values(s.catchChars).some((v) => v >= 10)],
@@ -34,7 +33,7 @@
     ['s-pass50', () => passport().length >= 50], ['s-pass100', () => passport().length >= 100],
     ['s-continents', () => { const have = new Set(passport().map((c) => c.r)); return REGIONS.every((r) => have.has(r)); }],
     ['s-allafrica', () => allOf('africa')], ['s-alleurope', () => allOf('europe')], ['s-alloceania', () => allOf('oceania')],
-    ['s-allworld', () => game.countries && passport().length >= game.countries.length],
+    ['s-world', () => game.countries && passport().length >= game.countries.length],   // the passport is full (any game)
     ['s-guests', () => KQ.Guests && KQ.Guests.list.every((g) => !g.moon || game.store.hasMoon(g.moon))],
   ];
   // every country of this continent is in the passport

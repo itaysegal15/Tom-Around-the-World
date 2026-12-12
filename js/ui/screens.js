@@ -210,6 +210,16 @@
     },
 
     openCollection(game, onClose) {
+      const MOON_GROUPS = [
+        { title: 'מסביב לעולם', main: 'planets', ids: ['s-first-quiz', 's-streak10', 's-streak', 's-streak50', 's-flawless', 's-record', 's-home', 's-africa', 's-tiny'] },
+        { title: 'תפוס את הדגל', main: 'catchm', ids: ['s-first-catch', 's-cstreak10', 's-cstreak20', 's-chars3', 's-charsall', 's-loyal'] },
+        { title: 'מסע האותיות בחלל', main: 'letters', ids: ['s-first-letters', 's-lstreak10', 's-lstreak20'] },
+        { title: 'מצא את היוצא דופן', main: 'odd', ids: ['s-first-odd'] },
+        { title: 'טיול חופשי', ids: ['s-free5'] },
+        { title: 'דמויות שמצאתי', ids: ['s-gefen', 's-kirby', 's-dixie', 's-roko', 's-friends', 's-mario', 's-astro', 's-sonic', 's-chase', 's-rizzy', 's-lemming', 's-sponge', 's-spyro', 's-crash', 's-guests', 's-shooting', 's-ufo', 's-alien', 's-mystery'] },
+        { title: 'אספנות', ids: ['s-coins500', 's-coins2000', 's-coins5000', 's-stickers5', 's-stickers10', 's-stickers50', 's-stickers100', 's-statues5', 's-statues10', 's-statues', 's-wonders', 's-roomcolors', 's-shipcolors', 's-pass50', 's-pass100', 's-continents', 's-allafrica', 's-alleurope', 's-alloceania', 's-world'] },
+        { title: 'סודות ומשחקים בחללית', ids: ['s-saturn', 's-basket', 's-dj', 's-scope', 's-oceans', 's-fetch', 's-days5'] },
+      ];
       const st = game.store, { planets, secrets, letters, odd, catchm } = this.allMoons();
       const total = planets.length + secrets.length + letters.length + odd.length + catchm.length;
       const have = [...planets, ...secrets, ...letters, ...odd, ...catchm].filter((m) => st.hasMoon(m.id)).length;
@@ -218,15 +228,22 @@
         return `<button class="moon-tile ${ok ? 'have' : ''} ${m.mega ? 'mega' : ''}" data-id="${esc(m.id)}">${A().moon(m, { locked: !ok })}
           <div class="mt-name">${ok ? esc(m.name) : m.mega ? 'הסוד הכי גדול!' : m.secret ? 'סוד!' : '???'}</div><div class="mt-sub">${esc(ok ? sub(m) : m.mega ? 'רק לגיבורי עולם' : m.secret ? 'ירח נסתר' : sub(m))}</div></button>`;
       };
+      // sections: each game (its planet moons, then its streaks and the like), the characters found,
+      // collecting, and – last – the secret things to do (everything not listed lands there too)
+      const used = new Set(), byId = new Map(secrets.map((m) => [m.id, m]));
+      const take = (ids) => ids.map((id) => byId.get(id)).filter((m) => m && !used.has(m.id) && used.add(m.id));
+      const rest = () => secrets.filter((m) => !used.has(m.id));
       const el = $('collection');
       el.innerHTML = `${stars(60)}<div class="panel-head"><button class="back-btn" id="c-back">${A().ICON.back}</button><h2>אוסף הירחים שלי</h2>
         <div class="pill count"><span class="ico">${A().moon({ color: '#ffd23f', emblem: 'star' })}</span><bdi dir="ltr">${have} / ${total}</bdi></div></div>
         <div class="panel-body">
-          <div class="moon-section"><h3>ירחי הכוכבים</h3><div class="moon-grid">${planets.map((m) => tile(m, (x) => x.planetName)).join('')}</div></div>
-          <div class="moon-section"><h3>ירחי האותיות</h3><div class="moon-grid">${letters.map((m) => tile(m, (x) => x.planetName)).join('')}</div></div>
-          <div class="moon-section"><h3>ירחי העין החדה</h3><div class="moon-grid">${odd.map((m) => tile(m, (x) => x.planetName)).join('')}</div></div>
-          <div class="moon-section"><h3>ירחי המרוץ</h3><div class="moon-grid">${catchm.map((m) => tile(m, (x) => x.planetName)).join('')}</div></div>
-          <div class="moon-section"><h3>ירחים סודיים</h3><div class="moon-grid">${secrets.map((m) => tile(m, (x) => x.hint)).join('')}</div></div>
+          ${MOON_GROUPS.map((g) => {
+            const extra = take(g.ids), main = g.main ? { planets, letters, odd, catchm }[g.main] : [];
+            if (!main.length && !extra.length) return '';
+            return `<div class="moon-section"><h3>${g.title}</h3>${main.length ? `<div class="moon-grid">${main.map((m) => tile(m, (x) => x.planetName)).join('')}</div>` : ''}
+              ${extra.length ? `<div class="moon-grid moon-extra">${extra.map((m) => tile(m, (x) => x.hint)).join('')}</div>` : ''}</div>`;
+          }).join('')}
+          ${rest().length ? `<div class="moon-section"><h3>ירחים סודיים</h3><div class="moon-grid moon-extra">${rest().map((m) => tile(m, (x) => x.hint)).join('')}</div></div>` : ''}
         </div>`;
       el.querySelectorAll('.moon-tile.have').forEach((b) => b.addEventListener('click', () => {
         b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');
