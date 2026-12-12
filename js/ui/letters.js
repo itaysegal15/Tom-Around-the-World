@@ -165,7 +165,7 @@
           const cx = from.x + (x - from.x) * e, cy = from.y + (y - from.y) * e - Math.sin(p * Math.PI) * 30;
           s.classList.toggle('to-left', x < from.x);
           this.setShip(cx, cy, a * (1 - p));
-          if (p < 1) requestAnimationFrame(step); else { s.classList.remove('flying'); res(); }
+          if (p < 1) requestAnimationFrame(step); else { s.classList.remove('flying', 'to-left'); res(); }   // once there, face the letters (right) again
         };
         requestAnimationFrame(step);
       });
