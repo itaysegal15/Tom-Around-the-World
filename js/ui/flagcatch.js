@@ -65,11 +65,13 @@
         <div class="panel-head"><button class="back-btn" id="fc-back" aria-label="חזרה">${A.ICON.back}</button><h2>תפוס את הדגל</h2>${KQ.Coins.pill('big')}</div>
         ${(() => { const sv = game.store.data.catchSave, c = sv && list.find((x) => x.id === sv.id);
           return c ? `<button class="btn small fc-continue" id="fc-cont">${A.ICON.play}<span>להמשיך עם ${esc(c.name)} (${sv.score})</span></button>` : '<p class="fc-pick">בחר דמות:</p>'; })()}
-        <div class="fc-chars">${list.map((c) => {
-          const ok = this.unlocked(c), moon = c.moon && CFG().secretMoons.find((m) => m.id === c.moon);
-          return `<button class="fc-char ${ok ? '' : 'locked'}" data-id="${c.id}"><div class="fc-look">${this.look(c, 'face')}</div>
-            ${ok ? `<div class="fc-name">${esc(c.name)}</div>` : `<div class="fc-lock">🔒</div><div class="fc-name">???</div>`}</button>`;
-        }).join('')}</div>
+        ${(() => { // two even rows (an odd number: the top row has one more, the bottom one is centred under it)
+          const tile = (c) => { const ok = this.unlocked(c);
+            return `<button class="fc-char ${ok ? '' : 'locked'}" data-id="${c.id}"><div class="fc-look">${this.look(c, 'face')}</div>
+            ${ok ? `<div class="fc-name">${esc(c.name)}</div>` : `<div class="fc-lock">🔒</div><div class="fc-name">???</div>`}</button>`; };
+          const half = Math.ceil(list.length / 2);
+          return `<div class="fc-chars"><div class="fc-row">${list.slice(0, half).map(tile).join('')}</div><div class="fc-row">${list.slice(half).map(tile).join('')}</div></div>`;
+        })()}
         <p class="fc-tip">תפוס עוד דמויות במסע כדי לפתוח אותן!</p>`;
       $('fc-back').onclick = () => this.close();
       if ($('fc-cont')) $('fc-cont').onclick = () => { const sv = game.store.data.catchSave; KQ.Audio.play('pop'); this.start(list.find((x) => x.id === sv.id), sv); };
