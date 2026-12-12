@@ -181,6 +181,23 @@
         if (el.dataset.tapped) return; el.dataset.tapped = 1;
         stop && stop();
         const x = e.clientX, y = e.clientY;
+        // the narrator is still talking (an answer was just tapped): it stops where it is and waits
+        if (KQ.Voice.busy()) {
+          if (!g.svg && g.stand) { clearInterval(el._iv); el.querySelector('img').src = P(g.stand[0]); }
+          el.classList.add('waiting'); KQ.Audio.play('pop');
+          return this.afterVoice(() => { el.classList.remove('waiting'); this.cheerTap(el, g, x, y); });
+        }
+        this.cheerTap(el, g, x, y);
+      });
+    },
+    // runs fn once the narrator has finished (never waits more than 10 s)
+    afterVoice(fn) {
+      const t0 = performance.now();
+      const wait = () => (KQ.Voice.busy() && performance.now() - t0 < 10000 ? setTimeout(wait, 150) : fn());
+      setTimeout(wait, 150);
+    },
+    cheerTap(el, g, x, y) {
+      {
         if (!g.svg) { clearInterval(el._iv); el._iv = animateFrames(el, g.cheer, 220); el.querySelector('img').src = P(g.cheer[0]); }
         el.classList.add('cheer');
         KQ.Audio.play('boing'); KQ.FX.burst(x, y, '#ffd23f', 26);
@@ -192,7 +209,7 @@
         if (g.moon && !game.store.hasMoon(g.moon)) setTimeout(() => game.awardSecretAt(g.moon, x, y), 500);
         // it stays (cheering) until its line is over
         Promise.all([Promise.race([talk, new Promise((r) => setTimeout(r, 2600))]), new Promise((r) => setTimeout(r, 1300))]).then(() => this.leave(el)); // never lingers long
-      });
+      }
     },
     leave(el) {
       el.animate([{ opacity: 1 }, { opacity: 0, transform: (getComputedStyle(el).transform === 'none' ? '' : getComputedStyle(el).transform) + ' translateY(-30px)' }], { duration: 400, fill: 'forwards' })
@@ -380,6 +397,7 @@
     },
     // coin, name and (first time) the character's moon
     reward(g, x, y) {
+      if (KQ.Voice.busy()) return this.afterVoice(() => this.reward(g, x, y));   // after the narrator's line
       const label = document.createElement('div'); label.className = 'guest-name'; label.textContent = g.name + '!';
       label.style.left = x + 'px'; label.style.top = (y - g.h) + 'px';
       document.getElementById('app').appendChild(label); setTimeout(() => label.remove(), 1600);

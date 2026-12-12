@@ -224,6 +224,19 @@
     const m = $('msg');
     m.textContent = text; m.className = kind; void m.offsetWidth; m.className = kind + ' show';
   };
+  // a caption that stays on screen until its line has been said (then fades)
+  G.holdMsg = function (text, kind, said) {
+    const m = $('msg'), tok = this._msgTok = {};
+    m.textContent = text; m.className = kind; void m.offsetWidth; m.className = kind + ' hold';
+    const end = () => { if (this._msgTok === tok) m.className = kind + ' out'; };
+    Promise.all([Promise.race([Promise.resolve(said), sleep(9000)]), sleep(1500)]).then(() => setTimeout(end, 250));
+  };
+  // nothing else can be tapped until the narrator has finished
+  G.lockUntilSaid = function (said) {
+    const r = this.run; if (!r) return;
+    r.lockUntil = Infinity; document.body.classList.add('answer-lock');
+    Promise.race([Promise.resolve(said), sleep(9000)]).then(() => { r.lockUntil = 0; document.body.classList.remove('answer-lock'); });
+  };
   G.banner = function (text) {
     const b = document.createElement('div'); b.className = 'banner'; b.textContent = text;
     $('app').appendChild(b); setTimeout(() => b.remove(), 2300);
@@ -334,6 +347,7 @@
     if (this.run !== r) return done();
     // 2) the praise, while the ship fetches the flag and brings it to the country
     const say2 = KQ.Voice.say(m);
+    this.holdMsg(m.text, 'good', say2);
     const img = cardEl.querySelector('.flag img'), fr = img.getBoundingClientRect();
     const fx = fr.left + fr.width / 2, fy = fr.top - rr.height * 0.25;
     const fly = (x0, y0, x1, y1, ms, lift) => fl.animate([
@@ -432,9 +446,9 @@
       }, 700);
       return;
     }
-    this.showMsg(m.text, 'bad');
-    KQ.Voice.say(m);
-    r.lockUntil = performance.now() + 450;
+    const said = KQ.Voice.say(m);
+    this.holdMsg(m.text, 'bad', said);
+    this.lockUntilSaid(said);
   };
 
   G.milestone = async function (n) {
