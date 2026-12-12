@@ -1401,3 +1401,7 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 .catch.playing { padding-top: calc(var(--hud-h) + var(--sat) + 4px); }
 .catch.playing.dev { padding-top: calc(var(--hud-h) + var(--sat) + 40px); }
 .catch.playing .fc-ask { position: relative; top: auto; z-index: 3; margin: 0 0 2px; font-size: clamp(16px, 5.6dvh, 28px); }
+/* home title: under the top bar, filling the space above the games list */
+#menu .logo.one-line { left: auto; right: calc(var(--sar) + 14px); width: 40%; top: calc(var(--sat) + 52px); text-align: center; }
+#menu .logo.one-line .l1 { font-size: clamp(24px, 10.5dvh, 66px); }
+#menu .menu-side { padding-top: clamp(60px, 26dvh, 150px); }
