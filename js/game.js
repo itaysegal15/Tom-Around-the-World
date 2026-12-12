@@ -207,6 +207,15 @@
       return `<button class="card" data-c="${code}"><span class="flag"><img src="flags/${code}.svg" alt="" draggable="false"></span><span class="name">${c.he}</span></button>`;
     }).join('');
     $('cards').querySelectorAll('.card').forEach((b) => b.addEventListener('click', () => this.answer(b.dataset.c, b)));
+    requestAnimationFrame(() => this.fitNames());
+  };
+  // a long country name gets smaller letters (one line), so every flag stays the same size
+  G.fitNames = function () {
+    $('cards').querySelectorAll('.card .name').forEach((n) => {
+      n.style.fontSize = '';
+      let fs = parseFloat(getComputedStyle(n).fontSize);
+      for (let k = 0; k < 25 && n.scrollWidth > n.clientWidth + 1 && fs > 9; k++) { fs *= 0.93; n.style.fontSize = fs + 'px'; }
+    });
   };
 
   G.readNames = function () {
