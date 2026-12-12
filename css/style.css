@@ -1094,3 +1094,10 @@ body.moon-on #pets, body.moon-on #chars, body.moon-on .ufo, body.moon-on .shooti
 .mode-cont b svg { width: 1em; }
 .mode-cont:active { transform: translateY(3px); }
 .fpanel { z-index: 6; } /* above the country card and its close button */
+/* title: smooth rounded font (Fredoka) instead of the bubbly one */
+@font-face { font-family: 'Fredoka Title'; src: url('../fonts/fredoka-hebrew-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+#menu .logo.one-line .l1 { font-family: 'Fredoka Title', var(--display); font-weight: 700; letter-spacing: .5px; }
+/* the shop icon sits to the left of the coins */
+.shop-btn .sb-ico { order: 2; }
+/* Tom's ship fully on screen */
+#menu .hero { bottom: 6dvh; width: min(50vw, 100dvh); }
