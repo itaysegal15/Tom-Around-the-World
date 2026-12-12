@@ -1380,3 +1380,9 @@ body.lt-journey .space { z-index: 70; }
 @keyframes msgOut { from { opacity: 1; } to { opacity: 0; transform: translateY(-14px); } }
 body.answer-lock #bar { pointer-events: none; }
 .guest.waiting { filter: drop-shadow(0 0 8px #fff); }
+/* home: the top bar a bit smaller (80%), the title centred in the space beside it, Saturn up in space above-right of the ship */
+#menu .menu-top { transform: scale(.8); transform-origin: 0 0; }
+#menu .logo.one-line { left: calc(var(--sal) + 330px); text-align: center; }
+#menu .menu-saturn { left: 44%; top: 21%; width: 20dvh; }
+#menu .mode-row .mb-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#menu .mode-row .mode-btn { font-size: clamp(14px, 4.6dvh, 25px); }
