@@ -399,7 +399,8 @@
     }
     // back to where the real ship waits
     const back = (real.querySelector('.ship-svg') || real).getBoundingClientRect();
-    await fly(tx, ty - rr.height * 0.45, back.left + back.width / 2, back.top + back.height / 2, 450, 10);
+    await sleep(250);   // a short hover over the country, then a smooth (a bit quicker) flight back
+    await fly(tx, ty - rr.height * 0.45, back.left + back.width / 2, back.top + back.height / 2, 850, 28);
     done();
     await Promise.race([say2, sleep(4000)]);
   };
