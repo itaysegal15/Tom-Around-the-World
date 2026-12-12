@@ -166,11 +166,14 @@
       $('fc-ask').classList.remove('in'); void $('fc-ask').offsetWidth; $('fc-ask').classList.add('in');
       KQ.Audio.play('whoosh');
       flags.forEach((d, i) => d.animate([{ opacity: 0, translate: '60px 0' }, { opacity: 1, translate: '0 0' }], { duration: 400, delay: i * 80, fill: 'backwards' }));
-      // the flags only start moving after the narrator has finished saying the country
-      const t0 = performance.now();
-      await KQ.Voice.say({ text: target.he + '!' });
-      const spent = performance.now() - t0;
-      if (spent < 700) await sleep(700 - spent);
+      // the flags start moving about a second before the narrator finishes saying the country
+      const t0 = performance.now(); let said = false;
+      KQ.Voice.say({ text: target.he + '!' }).then(() => { said = true; });
+      while (!said && run === r && !r.dead) {
+        const left = KQ.Voice.remaining();
+        if (performance.now() - t0 > 400 && left != null && left <= 1000) break;
+        await sleep(50);
+      }
       while (r.paused && !r.dead) await sleep(200);
       if (r.dead || run !== r) return;
       this.fly(flags);

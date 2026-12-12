@@ -124,7 +124,9 @@
       const r = run; if (!r || r.dead) return;
       r.busy = true; game.state = 'busy';
       const q = await makeRound(); if (run !== r || !q) return;
-      const grid = $('od-grid'), box = grid.getBoundingClientRect();
+      const grid = $('od-grid');
+      await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))); if (run !== r) return;   // measure once the screen has settled
+      const box = grid.getBoundingClientRect();
       const L = layout(box.width, box.height), odd = Math.floor(Math.random() * L.n);
       grid.style.setProperty('--cols', L.cols); grid.style.setProperty('--w', L.w + 'px'); grid.style.setProperty('--g', L.g + 'px');
       grid.innerHTML = Array.from({ length: L.n }, (_, i) => `<button class="od-flag" data-i="${i}" style="--d:${(Math.random() * 0.35).toFixed(2)}s"><span class="od-in"><img src="flags/${q.c.c}.svg" alt="" draggable="false"></span></button>`).join('');
@@ -199,7 +201,7 @@
         const rot = flip ? ang - 180 : ang;
         const place = (x, y) => { s.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${rot}deg)`; };
         s.classList.add('go'); place(...from); KQ.Audio.play('launch');
-        const t0 = performance.now(), D1 = 1240, D2 = 1400;   // half speed let hit = false;
+        const t0 = performance.now(), D1 = 1240, D2 = 1400; let hit = false;   // half speed
         const step = (now) => {
           if (!run) return res();
           const p = Math.min(1, (now - t0) / D1);

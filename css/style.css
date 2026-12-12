@@ -1300,7 +1300,7 @@ body.odd-on #hud, body.odd-on #dev { z-index: 67; }
 body.odd-on #collection, body.odd-on #solar { z-index: 68; }
 body.lt-journey .space { z-index: 70; }
 .od-grid { position: absolute; left: calc(var(--sal, 0px) + 10px); right: calc(var(--sar, 0px) + 10px); top: calc(var(--hud-h) + var(--sat) + 10px); bottom: 20px; display: grid; grid-template-columns: repeat(var(--cols), var(--w)); gap: var(--g); justify-content: center; align-content: center; z-index: 2; }
-.odd.dev .od-grid { top: calc(var(--hud-h) + var(--sat) + 44px); }
+.odd.dev .od-grid { top: calc(var(--hud-h) + var(--sat) + 10px); }
 .od-flag { position: relative; width: var(--w); aspect-ratio: 3 / 2; padding: 0; border: 0; border-radius: 6px; background: none; opacity: 0; scale: .6; }
 .od-in { position: absolute; inset: 0; border-radius: 6px; overflow: hidden; box-shadow: 0 3px 8px rgba(0,0,0,.45), 0 0 0 2px rgba(255,255,255,.75); background: #fff; }
 .od-in img { width: 100%; height: 100%; object-fit: fill; display: block; }
@@ -1386,3 +1386,12 @@ body.answer-lock #bar { pointer-events: none; }
 #menu .menu-saturn { left: 44%; top: 21%; width: 20dvh; }
 #menu .mode-row .mb-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #menu .mode-row .mode-btn { font-size: clamp(14px, 4.6dvh, 25px); }
+/* ---- catch the flag: a race track (grass, 3 lanes with white lines, a chequered finish line) ---- */
+.catch { background: repeating-linear-gradient(90deg, #4caf3a 0 60px, #45a334 60px 120px); }
+.catch .fc-sky { display: none; }
+.fc-field { background: linear-gradient(#5b5f6b, #4b4f5a); border-radius: 14px; border-top: 5px solid #fff; border-bottom: 5px solid #fff; box-shadow: 0 0 0 6px #d8402f, 0 0 0 9px #fff, 0 8px 20px rgba(0,0,0,.35); margin-left: 4px; margin-right: 4px; }
+.fc-field::before { content: ''; position: absolute; inset: 0; border-radius: 10px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 3px, transparent 3px 9px); pointer-events: none; }
+.fc-lanes i { border-top: 4px dashed rgba(255,255,255,.85); }
+.fc-lanes i:first-child { border-top: 0; }
+.fc-stop { width: 18px; margin-left: -6px; border-radius: 2px; background: repeating-conic-gradient(#111 0 25%, #fff 0 50%) 0 0 / 9px 9px; box-shadow: 0 0 0 2px rgba(0,0,0,.35); }
+.catch .fc-ask { text-shadow: 0 2px 0 #1b2466, 0 0 10px rgba(0,0,0,.5); }

@@ -85,6 +85,8 @@
     hasHebrew() { return !!synth && failures < 3; },
     voiceName() { pickVoice(); return heVoice ? heVoice.name : ''; },
     stop,
+    // ms left of the clip playing now (null when unknown)
+    remaining() { const a = currentAudio; return a && !a.paused && !a.ended && isFinite(a.duration) && a.duration ? (a.duration - a.currentTime) * 1000 : null; },
     /* say(item) or say('text'). Interrupts whatever is playing. */
     say(item) {
       if (typeof item === 'string') item = { text: item };
