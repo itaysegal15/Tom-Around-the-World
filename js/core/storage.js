@@ -66,6 +66,10 @@
     try { ls().setItem(slotKey(i), JSON.stringify(d)); } catch (e) { /* full */ }
   };
   Store.remove = function (i) { try { ls().removeItem(slotKey(i)); } catch (e) { /* blocked */ } };
+  // play with another save right now (no reload)
+  Store.prototype.switchTo = function (i) { Store.setActive(i); KEY = slotKey(i); this.data = load(this.storage); };
+  // the save that is open now was deleted: start it over in memory (nothing written until something happens)
+  Store.prototype.blank = function () { const s = this.data.settings; this.data = defaults(); this.data.settings = Object.assign(s, { dev: false }); };
   Store.prototype.hasMoon = function (id) { return !!this.data.moons[id]; };
   Store.prototype.addMoon = function (id) {
     if (this.data.moons[id]) return false;

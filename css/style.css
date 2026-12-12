@@ -1498,3 +1498,13 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 @keyframes inPing { from { transform: scale(.5); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
 .intro .in-glow { z-index: 1; }
 .intro.at-earth .in-pl.earth { filter: drop-shadow(0 0 30px rgba(95,211,255,.6)); }
+/* opening: title stage (solar system + name + Start), then saves, then the flight */
+.intro .in-ship { opacity: 0; }
+.intro .in-ship.show { opacity: 1; }
+.intro.title .in-title { right: 0; left: 0; width: auto; top: 18%; }
+.intro.title .in-title span { font-size: clamp(40px, 17dvh, 120px); }
+.intro.title .in-start { right: 50%; translate: 50% 0; top: 62%; }
+.intro.flying .in-title, .intro.flying .in-start { display: none; }
+.intro .in-slot .bin { position: absolute; bottom: 8px; left: 8px; font-style: normal; font-size: clamp(16px, 5.5dvh, 24px); width: 1.7em; height: 1.7em; display: grid; place-items: center; border-radius: 50%; background: rgba(0,0,0,.25); }
+.intro .in-slots h2 { margin-top: 4dvh; }
+.intro .in-slots[hidden] { display: none; }

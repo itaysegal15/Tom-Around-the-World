@@ -40,7 +40,7 @@
     KQ.Screens.show('menu');
     const sayTitle = () => { removeEventListener('pointerdown', sayTitle, true); if (!KQ.Voice.busy()) KQ.Voice.say('תום מסביב לעולם!'); };
     setTimeout(() => { if (navigator.userActivation && navigator.userActivation.hasBeenActive) sayTitle(); else addEventListener('pointerdown', sayTitle, true); }, 600);
-  } else KQ.Intro.open();
+  } else KQ.Intro.open();   // always the opening screen on start
   window.addEventListener('resize', () => { if (game.run && game.run.target && game.state === 'asking') { game.map.jump(game.map.viewFor(game.run.target)); game.map.parkShip(game.run.target); } });
   window.KQ.game = game;
   KQ.ShipPaint.refresh(); // the spaceship in Tom's colour
