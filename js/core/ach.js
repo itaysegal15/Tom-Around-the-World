@@ -29,10 +29,9 @@
     ['s-scope', (s) => [...REGIONS, 'antarctica'].every((r) => s.scope[r])],
     ['s-oceans', (s) => n(s.oceans) >= 5],
     ['s-fetch', (s) => s.fetch >= 10],
-    ['s-days5', (s) => n(s.days) >= 5],
     ['s-pass50', () => passport().length >= 50], ['s-pass100', () => passport().length >= 100],
     ['s-continents', () => { const have = new Set(passport().map((c) => c.r)); return REGIONS.every((r) => have.has(r)); }],
-    ['s-allafrica', () => allOf('africa')], ['s-alleurope', () => allOf('europe')], ['s-alloceania', () => allOf('oceania')],
+    ['s-allafrica', () => allOf('africa')], ['s-alleurope', () => allOf('europe')], ['s-alloceania', () => allOf('oceania')], ['s-allasia', () => allOf('asia')], ['s-allamerica', () => allOf('namerica') && allOf('samerica')],
     ['s-world', () => game.countries && passport().length >= game.countries.length],   // the passport is full (any game)
     ['s-fanimals10', (s) => n(s.freeAnimals) >= 10], ['s-fanimals20', (s) => n(s.freeAnimals) >= 20], ['s-fanimals30', (s) => n(s.freeAnimals) >= 30],
     ['s-fvisit10', (s) => n(s.freeCountries) >= 10], ['s-fvisit20', (s) => n(s.freeCountries) >= 20], ['s-fvisit30', (s) => n(s.freeCountries) >= 30],

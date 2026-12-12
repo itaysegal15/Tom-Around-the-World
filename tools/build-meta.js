@@ -25,7 +25,7 @@ const CAPITAL_HE = {
 const LANG_HE = { prs: 'דארי', bjz: 'קריאולית בליזית', zdj: 'קומורית', ber: 'ברברית', mey: 'חסנייה', hif: 'הינדי פיג׳ית', cnr: 'מונטנגרית', jam: 'קריאולית ג׳מייקנית', pov: 'קריאולית גינאית', toi: 'טונגה', ndc: 'נדאו', kck: 'קאלנגה', hgm: 'חויחואה', kwn: 'קוונגאלי', khi: 'שפות חויסאן', bwg: 'צ׳יבארווה', zib: 'שפת הסימנים של זימבבואה', nzs: 'שפת הסימנים של ניו זילנד', cal: 'קרולינית' };
 // where the source order puts the most widely spoken language later, show it first
 const MAIN_LANG = { il: 'עברית', bo: 'ספרדית', py: 'ספרדית', pe: 'ספרדית', in: 'הינדי', be: 'הולנדית', ph: 'פיליפינית', ie: 'אנגלית', pk: 'אורדו', mt: 'מלטית', lk: 'סינהלה', tz: 'סווהילי', ke: 'סווהילי' };
-const CONT = { africa: 'אפריקה', europe: 'אירופה', asia: 'אסיה', namerica: 'צפון אמריקה', samerica: 'דרום אמריקה', oceania: 'אוקיאניה' };
+const CONT = { africa: 'אפריקה', europe: 'אירופה', asia: 'אסיה', namerica: 'צפון אמריקה', samerica: 'דרום אמריקה', oceania: 'אוסטרליה' };
 const CONT_OVERRIDE = { ru: 'אירופה ואסיה', tr: 'אסיה ואירופה', kz: 'אסיה ואירופה' };
 global.window = globalThis; require(process.argv[2] + '/js/data/world.js');
 const out = {}, problems = [];

@@ -217,8 +217,8 @@
         { title: 'מצא את היוצא דופן', main: 'odd', ids: ['s-first-odd', 's-ostreak10', 's-ostreak30', 's-ostreak50', 's-odd-asia', 's-odd-africa', 's-odd-europe', 's-odd-america'] },
         { title: 'טיול חופשי', ids: ['s-fanimals10', 's-fanimals20', 's-fanimals30', 's-fvisit10', 's-fvisit20', 's-fvisit30'] },
         { title: 'דמויות שמצאתי', ids: ['s-gefen', 's-kirby', 's-dixie', 's-roko', 's-friends', 's-mario', 's-astro', 's-sonic', 's-chase', 's-rizzy', 's-lemming', 's-sponge', 's-spyro', 's-crash', 's-guests', 's-shooting', 's-ufo', 's-mystery'] },
-        { title: 'אספנות', ids: ['s-coins500', 's-coins2000', 's-coins5000', 's-stickers5', 's-stickers10', 's-stickers50', 's-stickers100', 's-statues5', 's-statues10', 's-statues', 's-wonders', 's-roomcolors', 's-shipcolors', 's-pass50', 's-pass100', 's-continents', 's-allafrica', 's-alleurope', 's-alloceania', 's-world'] },
-        { title: 'סודות ומשחקים בחללית', ids: ['s-saturn', 's-basket', 's-dj', 's-scope', 's-oceans', 's-fetch', 's-days5'] },
+        { title: 'אספנות', ids: ['s-coins500', 's-coins2000', 's-coins5000', 's-stickers5', 's-stickers10', 's-stickers50', 's-stickers100', 's-statues5', 's-statues10', 's-statues', 's-wonders', 's-roomcolors', 's-shipcolors', 's-pass50', 's-pass100', 's-continents', 's-allafrica', 's-alleurope', 's-allasia', 's-allamerica', 's-alloceania', 's-world'] },
+        { title: 'סודות ומשחקים בחללית', ids: ['s-saturn', 's-basket', 's-dj', 's-scope', 's-oceans', 's-fetch'] },
       ];
       const st = game.store, { planets, secrets, letters, odd, catchm } = this.allMoons();
       const total = planets.length + secrets.length + letters.length + odd.length + catchm.length;

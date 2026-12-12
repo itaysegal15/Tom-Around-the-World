@@ -5,7 +5,7 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const CONT_NAMES = { africa: 'אפריקה', europe: 'אירופה', asia: 'אסיה', namerica: 'צפון אמריקה', samerica: 'דרום אמריקה', oceania: 'אוקיאניה' };
+  const CONT_NAMES = { africa: 'אפריקה', europe: 'אירופה', asia: 'אסיה', namerica: 'צפון אמריקה', samerica: 'דרום אמריקה', oceania: 'אוסטרליה' };
   const DEFINITE = new Set(['va', 'mv', 'do', 'ph']); // names that start with the article ה
   let game, map, current = null, landmarkEls = [], busy = false;
 
