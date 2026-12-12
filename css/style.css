@@ -1564,3 +1564,18 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 #menu .modes .mode-btn, #menu .modes .mode-cont { height: clamp(36px, 14dvh, 80px); }
 #menu .modes .mode-btn { font-size: clamp(16px, 5.6dvh, 30px); }
 #menu .modes .mode-btn .mb-ico { width: clamp(30px, 11dvh, 62px); height: clamp(30px, 11dvh, 62px); }
+/* settings (v72): one clean card – title row with a neat X, even spacing, everything fits without scrolling */
+.settings-card.set2 { width: min(660px, 94vw); padding: clamp(8px, 2.4dvh, 16px) clamp(14px, 3vw, 24px); display: flex; flex-direction: column; gap: clamp(6px, 2dvh, 12px); max-height: calc(100dvh - 16px); box-sizing: border-box; overflow: hidden; }
+.set2 .set-head { position: relative; display: flex; align-items: center; justify-content: center; min-height: 40px; }
+.set2 .set-head h2 { margin: 0; font-size: clamp(22px, 7dvh, 32px); line-height: 1; }
+.set2 .set-x { position: absolute; left: 0; top: 50%; translate: 0 -50%; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #ff6b8b; box-shadow: 0 3px 0 #a3144f; }
+.set2 .set-x svg { width: 50%; height: 50%; }
+.set2 .map-choice { padding: 0 4px; margin: 0; }
+.set2 .seg.big button { padding-top: 4px; padding-bottom: 4px; }
+.set2 .seg.big svg { width: clamp(26px, 8dvh, 38px); height: clamp(26px, 8dvh, 38px); }
+.set2 .toggles { column-gap: clamp(16px, 4vw, 32px); row-gap: 0; }
+.set2 .toggle-row { padding: clamp(3px, 1dvh, 6px) 4px; font-size: clamp(15px, 4.6dvh, 20px); }
+.set2 .switch { transform: scale(.9); }
+.set2 .parents { margin: 0; padding: clamp(5px, 1.6dvh, 10px) 12px; gap: 12px; justify-content: flex-start; }
+.set2 .parents .p-title { flex: 1; }
+.set2 .parents .btn.small { flex: none; height: clamp(34px, 10dvh, 44px); padding: 0 18px; font-size: clamp(14px, 4.3dvh, 19px); box-shadow: 0 4px 0 rgba(0,0,0,.3); }

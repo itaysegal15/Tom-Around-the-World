@@ -253,21 +253,17 @@
 
     openSettings(game) {
       const s = game.store.data.settings;
-      const hasHe = KQ.Voice.hasHebrew();
       const el = $('settings');
       const row = (key, label) => `<div class="toggle-row"><span>${label}</span><button class="switch ${s[key] ? 'on' : ''}" data-k="${key}" aria-label="${label}"></button></div>`;
-      const nVoice = Object.keys(window.KOBI_VOICE_PACK || {}).length;
-      el.innerHTML = `<div class="modal-card settings-card"><button class="fc-close" id="s-close" aria-label="סגור">${A().ICON.close}</button><h2>הגדרות</h2>
+      el.innerHTML = `<div class="modal-card settings-card set2"><div class="set-head"><h2>הגדרות</h2><button class="set-x" id="s-close" aria-label="סגור">${A().ICON.close}</button></div>
         <div class="map-choice"><span>תצוגת המפה</span><div class="seg big" id="s-map">
           <button data-v="globe" class="${(s.mapMode || 'globe') === 'globe' ? 'on' : ''}">${A().ICON.globe}<b>גלובוס</b></button>
           <button data-v="atlas" class="${s.mapMode === 'atlas' ? 'on' : ''}">${A().ICON.map}<b>אטלס שטוח</b></button></div></div>
         <div class="toggles">${row('sfx', 'צלילים')}${row('music', 'מוזיקה')}${row('voice', 'קול מדבר')}${row('autoNarrate', 'הקראה בטיול')}${row('fullscreen', 'מסך מלא')}
-          <div class="toggle-row"><span>בדיקת קול</span><button class="mini-btn" id="s-test" aria-label="בדיקת קול">${A().ICON.speaker}</button></div></div>
-        <div class="note voice-status">${nVoice ? `קול: הקלטות טבעיות (${nVoice} משפטים) ✓` : 'קול: הקול של הטלפון – ההקלטות הטבעיות לא נטענו. סגור ופתח את המשחק שוב.'}${hasHe ? '' : ' · הקול של הטלפון לא הצליח לדבר.'}</div>
-        <div class="toggle-row"><span>שמירה: <b>${esc((game.store.data.profile || {}).name || 'תום')}</b></span><button class="btn small blue" id="s-slots">החלפת שמירה</button></div>
+          <div class="toggle-row"><span>מצב מפתח 🔒</span><button class="switch ${s.dev ? 'on' : ''}" id="s-dev" aria-label="מצב מפתח"></button></div></div>
         <div class="parents"><span class="p-title">להורים 🔒</span>
-          <div class="toggle-row"><span>גיבוי השמירות</span><button class="btn small blue" id="s-backup">גיבוי ושחזור</button></div>
-          <div class="toggle-row"><span>מצב מפתח</span><button class="switch ${s.dev ? 'on' : ''}" id="s-dev" aria-label="מצב מפתח"></button></div></div></div>`;
+          <button class="btn small blue" id="s-slots">החלפת שמירה</button>
+          <button class="btn small purple" id="s-backup">גיבוי ושחזור</button></div></div>`;
       $('s-dev').onclick = () => {
         KQ.Audio.play('click');
         const flip = () => { s.dev = !s.dev; $('s-dev').classList.toggle('on', s.dev); game.applySettings(); game.store.save(); };
@@ -284,7 +280,6 @@
         game.setMapMode(b.dataset.v);
         if (game.mode === 'free') KQ.Free.syncButtons();
       }));
-      $('s-test').onclick = () => { KQ.Audio.play('click'); KQ.Voice.line('welcome'); };
       $('s-close').onclick = () => { KQ.Audio.play('click'); this.hide('settings'); };
       $('s-backup').onclick = () => { KQ.Audio.play('click'); this.password().then((ok) => ok && this.openBackup(game)); };
       $('s-slots').onclick = () => { KQ.Audio.play('click'); this.hide('settings'); this.hide('pause'); if (game.run || game.mode !== 'menu') game.toMenu(); KQ.Intro.open({ slots: true }); };
