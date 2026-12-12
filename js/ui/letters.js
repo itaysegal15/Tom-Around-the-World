@@ -135,7 +135,7 @@
     moons() {
       return CFG().milestones.map((m) => {
         const ch = KQ.MoonNames.letter(m);   // the first letter of the planet's own name (חמה -> ח)
-        return { id: 'l-' + m.planet, name: `ירח ה־${ch}׳ של ${KQ.MoonNames.short(m)}`, color: m.moon.color, say: `יָרֵחַ הָאוֹת ${NAMES[ch]} שֶׁל ${KQ.MoonNames.short(m)}`, picture: { letter: ch }, emblem: m.moon.emblem, planetName: m.name, letterMoon: true };
+        return { id: 'l-' + m.planet, name: `ירח ה${NAMES[ch].replace(/[\u0591-\u05C7]/g, '')} של ${KQ.MoonNames.short(m)}`, color: m.moon.color, say: `יָרֵחַ ${'אהחער'.includes(ch) ? 'הָ' : 'הַ'}${NAMES[ch]} שֶׁל ${KQ.MoonNames.short(m)}`,   // "ירח הכף של כדור הארץ" – said in one breath picture: { letter: ch }, emblem: m.moon.emblem, planetName: m.name, letterMoon: true };
       });
     },
 
