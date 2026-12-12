@@ -168,7 +168,16 @@ window.KOBI_CONFIG = {
     { id: 's-statues5',    name: 'ירח האספן',          color: '#ffb02e', picture: { landmark: 'eiffel' }, hint: '5 פסלים בחללית' },
     { id: 's-statues',     name: 'ירח המוזיאון',        color: '#c9a6ff', picture: { landmark: 'pisa' }, hint: 'כל הפסלים בחללית' },
     { id: 's-wonders',     name: 'ירח שבעת הפלאות',     color: '#ffd23f', picture: { landmark: 'tajmahal' }, hint: 'כל 7 פלאי תבל בחללית' },
+    // first game of each mode (js/core/unlock.js) – each opens the next game on a new save
+    { id: 's-first-quiz',    name: 'ירח המסע הראשון',       color: '#5be08f', picture: { planet: 'earth' }, hint: 'שיחקת משחק אחד במסביב לעולם' },
+    { id: 's-first-catch',   name: 'ירח התפיסה הראשונה',    color: '#ff9a4d', picture: { art: 'flagnet' }, hint: 'שיחקת משחק אחד בתפוס את הדגל' },
+    { id: 's-first-letters', name: 'ירח האות הראשונה',      color: '#b07cff', picture: { letter: 'ב' }, hint: 'שיחקת משחק אחד במסע האותיות' },
+    { id: 's-first-odd',     name: 'ירח העין החדה',         color: '#3fd6c6', picture: { art: 'magnifier' }, hint: 'שיחקת משחק אחד במצא את היוצא דופן' },
     // achievements (counted by js/core/ach.js)
+    { id: 's-allafrica',  name: 'ירח כל אפריקה',        color: '#ffb02e', picture: { map: 'africa' }, hint: 'מצאת את כל המדינות של אפריקה' },
+    { id: 's-alleurope',  name: 'ירח כל אירופה',        color: '#6fa8ff', picture: { landmark: 'eiffel' }, hint: 'מצאת את כל המדינות של אירופה' },
+    { id: 's-alloceania', name: 'ירח כל אוסטרליה ואוקיאניה', color: '#3fd6c6', picture: { flag: 'au' }, hint: 'מצאת את כל המדינות של אוסטרליה ואוקיאניה' },
+    { id: 's-allworld',   name: 'ירח כל העולם',         color: '#ffd23f', picture: { map: 'world' }, emblem: 'crown', hint: 'מצאת את כל המדינות בעולם – הדרכון מלא!', gold: true },
     { id: 's-streak10',  name: 'ירח הרצף הקטן',        color: '#ffa0d0', picture: { art: 'bolt' }, hint: '10 תשובות נכונות ברצף במסביב לעולם' },
     { id: 's-streak50',  name: 'ירח הרצף הענק',        color: '#ff3d8a', picture: { art: 'bolt' }, hint: '50 תשובות נכונות ברצף במסביב לעולם', gold: true },
     { id: 's-lstreak10', name: 'ירח האותיות המהירות',  color: '#c58bff', picture: { letter: 'א' }, hint: '10 אותיות ברצף בלי טעות' },
@@ -226,7 +235,8 @@ window.KOBI_CONFIG = {
   // Override any Hebrew country name: { gb: 'אנגליה' }
   nameOverrides: {},
   // how the voice should say a word (niqqud), wherever it appears in a sentence
-  sayWords: { 'ספיירו': 'סְפַּיְרוֹ', 'קראש': 'קְרָאשׁ', 'בובספוג': 'בּוֹבְּסְפוֹג', 'ג׳רי': 'גֶ׳רִי', // how the voice should say names (niqqud), applied to whole words
+  sayWords: { 'ירח': 'יָרֵחַ', 'הירח': 'הַיָּרֵחַ', 'ירחים': 'יְרֵחִים', 'מהירח': 'מֵהַיָּרֵחַ', 'נוגה': 'נֹגַהּ', 'לנוגה': 'לְנֹגַהּ',
+    'ספיירו': 'סְפַּיְרוֹ', 'קראש': 'קְרָאשׁ', 'בובספוג': 'בּוֹבְּסְפוֹג', 'ג׳רי': 'גֶ׳רִי', // how the voice should say names (niqqud), applied to whole words
     'פרו': 'פֶּרוּ',
     'הלמינגס': 'הַלֶּמִינְגְס',
     'למינג': 'לֶמִינְג',

@@ -85,15 +85,24 @@
       // a "continue" button beside a mode, only when there is a journey to go back to
       // a big "play" arrow with the stars of the saved run inside it
       const cont = (sv, id, cls) => sv ? `<button class="mode-cont ${cls}" id="${id}" aria-label="להמשיך"><svg class="mc-arrow" viewBox="0 0 40 40"><path d="M9 4.5Q9 2 11.3 3.2L36 17.6Q38.2 19 36 20.4L11.3 34.8Q9 36 9 33.5Z" fill="#fff"/></svg><b>${sv.score}${A().ICON.star}</b></button>` : '';   // a small button: an arrow, and the stars beside it
+      // the games, in the order they open (js/core/unlock.js); a closed one is grey with a lock
+      const U = KQ.Unlock, sd = game.store.data;
+      const btn = (mode, id, cls, ico, txt, sv, goId) => {
+        const open = U.open(mode, game), fresh = open && U.fresh === mode;
+        return `<div class="mode-row"><button class="mode-btn ${cls}${open ? '' : ' locked'}${fresh ? ' just-opened' : ''}" id="${id}"><span class="mb-ico">${ico}</span><span class="mb-txt">${txt}</span>${open ? '' : `<span class="mb-lock">${A().ICON.lock}</span>`}</button>${open ? cont(sv, goId, cls) : ''}</div>`;
+      };
+      const modeRow = {
+        quiz: () => btn('quiz', 'm-play', 'adventure', A().ICON.rocket, 'מסביב לעולם', sd.savedRun, 'm-play-go'),
+        catch: () => btn('catch', 'm-catch', 'catchgame', A().ICON.flag, 'תפוס את הדגל', sd.catchSave, 'm-catch-go'),
+        letters: () => btn('letters', 'm-letters', 'letters', A().ICON.letters, 'מסע האותיות בחלל', sd.savedLetters, 'm-letters-go'),
+        odd: () => btn('odd', 'm-odd', 'oddgame', A().ICON.odd, 'מצא את היוצא דופן', sd.savedOdd, 'm-odd-go'),
+      };
       const el = $('menu');
       el.innerHTML = `${stars(90)}
         <div class="logo one-line"><div class="l1">${esc(cfg.title.main)} ${esc(cfg.title.sub)}</div></div>
         <div class="menu-side">
           <div class="modes">
-            <div class="mode-row"><button class="mode-btn adventure" id="m-play"><span class="mb-ico">${A().ICON.rocket}</span><span class="mb-txt">מסביב לעולם</span></button>${cont(game.store.data.savedRun, 'm-play-go', 'adventure')}</div>
-            <div class="mode-row"><button class="mode-btn letters" id="m-letters"><span class="mb-ico">${A().ICON.letters}</span><span class="mb-txt">מסע האותיות בחלל</span></button>${cont(game.store.data.savedLetters, 'm-letters-go', 'letters')}</div>
-            <div class="mode-row"><button class="mode-btn oddgame" id="m-odd"><span class="mb-ico">${A().ICON.odd}</span><span class="mb-txt">מצא את היוצא דופן</span></button>${cont(game.store.data.savedOdd, 'm-odd-go', 'oddgame')}</div>
-            <div class="mode-row"><button class="mode-btn catchgame" id="m-catch"><span class="mb-ico">${A().ICON.flag}</span><span class="mb-txt">תפוס את הדגל</span></button>${cont(game.store.data.catchSave, 'm-catch-go', 'catchgame')}</div>
+            ${KQ.Unlock.ORDER.map((o) => modeRow[o.mode]()).join('')}
             <button class="mode-btn travel" id="m-free"><span class="mb-ico">${A().ICON.globe}</span><span class="mb-txt">טיול חופשי</span></button>
           </div>
         </div>
@@ -138,6 +147,21 @@
       if ($('m-letters-go')) $('m-letters-go').onclick = () => KQ.Letters.open(true);
       $('m-odd').onclick = () => KQ.Odd.open();
       if ($('m-odd-go')) $('m-odd-go').onclick = () => KQ.Odd.open(true);
+      // a closed game: shake, and say which game opens it
+      el.querySelectorAll('.mode-btn.locked').forEach((b) => {
+        const o = U.ORDER.find((x) => x.btn === b.id), prev = o && U.before(o.mode);
+        b.onclick = () => {
+          KQ.Audio.play('wrong'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+          if (prev) KQ.Voice.say(`המשחק ייפתח אחרי שתשחק ב${prev.name}!`);
+        };
+      });
+      if (U.fresh) {                                    // a game that has just opened: a little show
+        const b = el.querySelector('.mode-btn.just-opened'); U.fresh = null;
+        if (b) setTimeout(() => {
+          const r = b.getBoundingClientRect(); KQ.FX.confetti(r.left + r.width / 2, r.top + r.height / 2, 60, 1); KQ.Audio.play('yay');
+          KQ.Voice.say(`נפתח משחק חדש: ${b.querySelector('.mb-txt').textContent}!`);
+        }, 400);
+      }
       $('m-records').onclick = () => { KQ.Audio.play('click'); this.openRecords(game); };
       $('m-settings').onclick = () => { KQ.Audio.play('click'); this.openSettings(game); };
       let taps = 0, tapTimer;

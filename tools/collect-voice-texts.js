@@ -2,7 +2,7 @@
 global.window = globalThis; global.document = { getElementById: () => null };
 const R = (p) => require(require('path').join(__dirname, '..', p));
 R('config.js'); R('js/data/world.js'); R('js/data/meta.js'); R('js/data/landmarks.js'); R('js/data/animals.js'); R('js/data/moons.js'); R('js/data/planets.js'); R('js/data/shop.js');
-R('js/ui/free.js');
+R('js/ui/free.js'); R('js/core/unlock.js');
 const C = KOBI_CONFIG, out = new Map();
 // words the voice should say a special way (config.sayWords), e.g. פרו -> פֶּרוּ
 const SAYW = Object.entries(C.sayWords || {}).sort((a, b) => b[0].length - a[0].length); // longer names first (גינאה ביסאו before גינאה)
@@ -47,5 +47,8 @@ add('מצא את היוצא דופן!');
 ['תום מסביב לעולם!', 'החללית של תום!', 'הדרכון של תום!'].forEach((t) => add(t));
 countries.forEach((c) => { const n = 'מדבקה של ' + names.get(c.c); add(n + '!'); add('קנית ' + n + '!'); });
 ['לב נוסף', 'מריו', 'אסטרו בוט', 'סוניק', 'צ׳ייס', 'גריזי', 'הלמינגס', 'בובספוג', 'ספיירו', 'קראש', 'טום', 'ג׳רי'].forEach((n) => add(n + '!'));
+// games that open one by one (js/core/unlock.js)
+KQ.Unlock.ORDER.forEach((o, i) => { add('נפתח משחק חדש: ' + o.name + '!'); const n = KQ.Unlock.ORDER[i + 1]; if (n) add(`המשחק ייפתח אחרי שתשחק ב${o.name}!`); });
+add('מצא את היוצא דופן!');
 require('fs').writeFileSync(require('path').join(__dirname, 'voice-texts.json'), JSON.stringify([...out.values()], null, 0));
 console.log(out.size, 'sentences');

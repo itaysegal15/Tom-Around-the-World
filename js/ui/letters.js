@@ -280,6 +280,7 @@
     gameOver(finished) {
       const r = run; if (!r) return;
       r.busy = true; game.state = 'over';
+      KQ.Unlock.played('letters');
       const d = game.store.data, best = d.lettersBest || 0, rec = r.score > best && r.score > 0;
       if (rec) d.lettersBest = r.score;
       game.store.save();

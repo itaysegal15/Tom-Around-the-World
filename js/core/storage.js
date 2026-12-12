@@ -63,7 +63,7 @@
   Store.setActive = function (i) { try { ls().setItem(SLOT_KEY, String(i)); } catch (e) { /* blocked */ } };
   // a new, empty save in slot i with a name and a colour (keeps the sound settings of the current one)
   Store.create = function (i, name, color, settings) {
-    const d = defaults(); d.profile = { name, color, created: Date.now() };
+    const d = defaults(); d.profile = { name, color, created: Date.now() }; d.gated = true;   // a new save opens the games one by one (js/core/unlock.js)
     if (settings) d.settings = Object.assign(d.settings, settings, { dev: false });
     d.updatedAt = Date.now(); Store.put(i, d); if (Store.onSave) Store.onSave();
   };

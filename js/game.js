@@ -488,6 +488,7 @@
     const r = this.run, d = this.store.data;
     this.state = 'over';
     d.games++;
+    KQ.Unlock.played('quiz');
     const newRecord = r.score > d.best && r.score > 0;
     if (newRecord) d.best = r.score;
     this.store.save();

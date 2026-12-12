@@ -278,6 +278,7 @@
       const r = run, d = game.store.data, best = d.catchBest || 0, rec = r.score > best;
       if (rec) { d.catchBest = r.score; game.store.save(); }
       this.stop(); game.state = 'over';
+      KQ.Unlock.played('catch');
       const A = KQ.Art;
       const box = document.createElement('div'); box.className = 'fc-over';
       box.innerHTML = `<div class="modal-card"><h2>${rec && r.score ? 'שיא חדש!' : 'כל הכבוד!'}</h2>

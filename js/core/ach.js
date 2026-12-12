@@ -5,7 +5,7 @@
    outside a game (menu, room, shop) they are shown at once. */
 (function () {
   const REGIONS = ['europe', 'asia', 'africa', 'namerica', 'samerica', 'oceania'];
-  let game = null, pending = [], showing = false;
+  let game = null, pending = [], showing = false, gen = 0;   // gen: which save the queue belongs to
 
   const stats = () => {
     const d = game.store.data;
@@ -33,17 +33,22 @@
     ['s-days5', (s) => n(s.days) >= 5],
     ['s-pass50', () => passport().length >= 50], ['s-pass100', () => passport().length >= 100],
     ['s-continents', () => { const have = new Set(passport().map((c) => c.r)); return REGIONS.every((r) => have.has(r)); }],
+    ['s-allafrica', () => allOf('africa')], ['s-alleurope', () => allOf('europe')], ['s-alloceania', () => allOf('oceania')],
+    ['s-allworld', () => game.countries && passport().length >= game.countries.length],
     ['s-guests', () => KQ.Guests && KQ.Guests.list.every((g) => !g.moon || game.store.hasMoon(g.moon))],
   ];
+  // every country of this continent is in the passport
+  function allOf(r) { const have = new Set(passport().map((c) => c.c)), all = (game.countries || []).filter((c) => c.r === r); return all.length > 0 && all.every((c) => have.has(c.c)); }
   function passport() { return KQ.Crew ? KQ.Crew.discovered(game) : []; }
 
   const Ach = {
     init(g) {
-      game = g;
+      game = g; pending = []; gen++;                               // a moon waiting from another save is not this save's
       const s = stats(), day = new Date().toISOString().slice(0, 10);
       if (!s.days[day]) { s.days[day] = 1; game.store.save(); }
       // coins: count every gain
-      const prev = KQ.Store && KQ.Store.onCoins;
+      if (KQ.Store && !KQ.Store.onCoins_orig) KQ.Store.onCoins_orig = KQ.Store.onCoins || (() => {});
+      const prev = KQ.Store && KQ.Store.onCoins_orig;   // the first handler only (init runs again on every save switch)
       if (KQ.Store) KQ.Store.onCoins = (k, total) => { if (k > 0) { stats().coins += k; game.store.save(); this.check(); } prev && prev(k, total); };
       setTimeout(() => this.check(), 1500);
     },
@@ -69,20 +74,23 @@
       const m = game.mode;
       if ((m === 'quiz' || m === 'letters' || m === 'odd') && game.run) return true;
       if (KQ.Catch && KQ.Catch.playing()) return true;
+      if (document.querySelector('#intro.on')) return true;   // the opening / choosing a save
       return document.body.classList.contains('moon-on') || !!document.querySelector('.space.on, .scope-view');
     },
     later() { clearTimeout(this.t); this.t = setTimeout(() => { if (!this.busy()) this.flush(); else this.later(); }, 900); },
     // show the waiting moons one after the other
     async flush(x, y) {
-      if (showing) return; showing = true;
+      if (showing) return; showing = true; const my = gen;
       try {
         for (const id of this.take()) {
           const moon = window.KOBI_CONFIG.secretMoons.find((m) => m.id === id);
+          if (my !== gen) break;                           // another save was chosen meanwhile
           if (!moon || game.store.hasMoon(id)) continue;
           KQ.Coins.at(x == null ? innerWidth / 2 : x, y == null ? innerHeight / 2 : y);
           game.store.addMoon(id);
           if (game.run && game.run.moons) game.run.moons.push(moon);
           await new Promise((res) => KQ.Screens.discover(moon, x, y, res));
+          if (KQ.Unlock) KQ.Unlock.moonShown(id);               // a first-game moon opens the next game
           game.refreshHud && game.refreshHud();
         }
       } finally { showing = false; }

@@ -1586,3 +1586,12 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 #menu .modes .mode-btn { font-size: clamp(15px, 5.3dvh, 28px); }
 #menu .modes .mode-btn .mb-ico { width: clamp(28px, 10.4dvh, 59px); height: clamp(28px, 10.4dvh, 59px); }
 #menu .menu-saturn { left: 38%; top: 15%; width: 30dvh; }   /* ×1.5, kept clear of the games list */
+/* a game that is not open yet: grey, with a lock at the side (its name still shows) */
+#menu .mode-btn.locked { background: linear-gradient(#9aa3b8, #6b7389) !important; box-shadow: 0 5px 0 #454c60, 0 8px 18px rgba(0,0,0,.3) !important; animation: none !important; color: #e9ecf5; }
+#menu .mode-btn.locked .mb-ico { filter: grayscale(1); opacity: .7; }
+#menu .mode-btn .mb-lock { margin-inline-start: auto; width: clamp(24px, 8dvh, 40px); height: clamp(24px, 8dvh, 40px); flex: none; display: grid; place-items: center; }
+#menu .mode-btn .mb-lock svg { width: 100%; height: 100%; }
+#menu .mode-btn.shake { animation: lockShake .4s !important; }
+@keyframes lockShake { 0%, 100% { translate: 0 0; } 20% { translate: -8px 0; } 40% { translate: 7px 0; } 60% { translate: -5px 0; } 80% { translate: 3px 0; } }
+#menu .mode-btn.just-opened { animation: justOpened 1.2s ease-out 2 !important; }
+@keyframes justOpened { 0% { scale: 1; filter: brightness(1.6); } 40% { scale: 1.07; } 100% { scale: 1; filter: none; } }

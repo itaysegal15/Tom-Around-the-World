@@ -382,6 +382,7 @@
     gameOver(finished) {
       const r = run; if (!r) return;
       r.busy = true; game.state = 'over'; cancelAnimationFrame(r.raf);
+      KQ.Unlock.played('odd');
       const d = game.store.data, best = d.oddBest || 0, rec = r.score > best && r.score > 0;
       if (rec) d.oddBest = r.score;
       game.store.save();
