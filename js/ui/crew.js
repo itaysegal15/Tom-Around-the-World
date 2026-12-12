@@ -51,7 +51,8 @@
         <aside class="fcard crew-card" id="crew-card" hidden></aside>`;
       this.paint(el, d.wall);
       this.stickers(el, game);
-      this.wheel(el.querySelector('.statues-row'), '.statue-btn', 12, (b) => {
+      // the row goes from wall to wall; it only starts rolling when there are more than fit
+      this.wheel(el.querySelector('.statues-row'), '.statue-btn', (h) => Math.max(4, Math.floor(h.clientWidth / Math.min(80, innerHeight * 0.17))), (b) => {
         KQ.Audio.play('pop'); b.classList.remove('wob'); void b.offsetWidth; b.classList.add('wob');
         KQ.Shop.openItem(KQ.Shop.find(b.dataset.id), { from: 'room' });
       });
