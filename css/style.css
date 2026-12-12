@@ -1417,3 +1417,9 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 #menu .modes .mode-btn { height: clamp(32px, 11dvh, 64px); }
 #menu .modes { gap: clamp(4px, 1.5dvh, 10px); }
 #menu .logo.one-line { white-space: nowrap; text-align: center; }
+/* continue: only an arrow, the stars inside it */
+.mode-cont { padding: 0; }
+.mode-cont > svg.mc-arrow { width: 78%; height: 78%; filter: drop-shadow(0 2px 0 rgba(0,0,0,.2)); }
+.mode-cont > b { position: absolute; left: 50%; top: 50%; translate: -42% -50%; direction: ltr; display: flex; align-items: center; gap: 1px; color: #3a2a55; text-shadow: none; font-size: clamp(13px, 4.6dvh, 22px); }
+.mode-cont > b svg { width: .95em; }
+.mode-cont > b { font-size: clamp(12px, 4dvh, 19px); }

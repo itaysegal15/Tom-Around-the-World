@@ -80,7 +80,8 @@
     renderMenu(game) {
       const cfg = CFG();
       // a "continue" button beside a mode, only when there is a journey to go back to
-      const cont = (sv, id, cls) => sv ? `<button class="mode-cont ${cls}" id="${id}" aria-label="להמשיך">${A().ICON.play}<b>${A().ICON.star}${sv.score}</b><span>להמשיך</span></button>` : '';
+      // a big "play" arrow with the stars of the saved run inside it
+      const cont = (sv, id, cls) => sv ? `<button class="mode-cont ${cls}" id="${id}" aria-label="להמשיך"><svg class="mc-arrow" viewBox="0 0 40 40"><path d="M9 4.5Q9 2 11.3 3.2L36 17.6Q38.2 19 36 20.4L11.3 34.8Q9 36 9 33.5Z" fill="#fff" stroke="rgba(0,0,0,.18)" stroke-width="1.5" stroke-linejoin="round"/></svg><b>${sv.score}${A().ICON.star}</b></button>` : '';
       const el = $('menu');
       el.innerHTML = `${stars(90)}
         <div class="logo one-line"><div class="l1">${esc(cfg.title.main)} ${esc(cfg.title.sub)}</div></div>
