@@ -1423,3 +1423,7 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 .mode-cont > b { position: absolute; left: 50%; top: 50%; translate: -42% -50%; direction: ltr; display: flex; align-items: center; gap: 1px; color: #3a2a55; text-shadow: none; font-size: clamp(13px, 4.6dvh, 22px); }
 .mode-cont > b svg { width: .95em; }
 .mode-cont > b { font-size: clamp(12px, 4dvh, 19px); }
+/* free travel animals: a big emoji on a soft round badge */
+.landmark.animal { width: clamp(50px, 15dvh, 74px); height: clamp(50px, 15dvh, 74px); margin: calc(clamp(50px, 15dvh, 74px) * -1) 0 0 calc(clamp(50px, 15dvh, 74px) * -.5); border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.95), rgba(220,240,255,.85)); border: 3px solid #ffd23f; box-shadow: 0 4px 0 rgba(0,0,0,.3); display: grid; place-items: center; padding: 0; }
+.landmark.animal .an-emoji { font-size: clamp(30px, 9.5dvh, 48px); line-height: 1; font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif; }
+.lm-bubble i { display: block; font-style: normal; font-size: .85em; color: #7a4dff; margin: 2px 0 4px; }

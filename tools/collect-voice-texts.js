@@ -1,7 +1,7 @@
 // collects every sentence the game can say: [key text, spoken text, style]
 global.window = globalThis; global.document = { getElementById: () => null };
 const R = (p) => require(require('path').join(__dirname, '..', p));
-R('config.js'); R('js/data/world.js'); R('js/data/meta.js'); R('js/data/landmarks.js'); R('js/data/planets.js'); R('js/data/shop.js');
+R('config.js'); R('js/data/world.js'); R('js/data/meta.js'); R('js/data/landmarks.js'); R('js/data/animals.js'); R('js/data/planets.js'); R('js/data/shop.js');
 R('js/ui/free.js');
 const C = KOBI_CONFIG, out = new Map();
 // words the voice should say a special way (config.sayWords), e.g. פרו -> פֶּרוּ
@@ -22,6 +22,7 @@ C.secretMoons.forEach((m) => add(m.name));
 add('כבר יש לך את הירח הזה!');
 ['אירופה!', 'אסיה!', 'אפריקה!', 'צפון אמריקה!', 'דרום אמריקה!', 'אוסטרליה!', 'אנטארקטיקה!', 'הטלסקופ!', 'האוקיינוס השקט!', 'האוקיינוס האטלנטי!', 'האוקיינוס ההודי!', 'האוקיינוס הארקטי!', 'האוקיינוס הדרומי!'].forEach((t) => add(t, null, 'cheer')); // the room's telescope
 KQ.LANDMARKS.forEach((l) => { add(l.name + '!'); add(l.fact, null, 'info'); });
+Object.values(KQ.ANIMALS).forEach((a) => { add(a.name + '!'); add(a.kind + '.', null, 'info'); add(a.fact, null, 'info'); }); // free travel animals
 KQ.SOLAR.forEach((b) => { add(b.name + '!'); b.facts.forEach((f) => add(f, null, 'info')); });
 // shop, spaceship room and surprise guests
 add('החנות של ' + C.player.nickname + '!');

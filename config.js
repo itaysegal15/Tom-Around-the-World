@@ -171,7 +171,7 @@ window.KOBI_CONFIG = {
     { id: 's-lstreak20', name: 'ירח אלוף האותיות',     color: '#8a4dff', picture: { letter: 'ת' }, hint: '20 אותיות ברצף בלי טעות' },
     { id: 's-cstreak10', name: 'ירח התופס',            color: '#ffb15e', picture: { art: 'flagnet' }, hint: '10 דגלים ברצף בתפוס את הדגל' },
     { id: 's-cstreak20', name: 'ירח התופס הגדול',      color: '#ff7a1a', picture: { art: 'flagnet' }, hint: '20 דגלים ברצף בתפוס את הדגל' },
-    { id: 's-free5',     name: 'ירח המטייל',           color: '#7ed957', picture: { landmark: 'arc' }, hint: '5 מקומות מפורסמים בטיול חופשי אחד' },
+    { id: 's-free5',     name: 'ירח המטייל',           color: '#7ed957', picture: { landmark: 'arc' }, hint: '5 חיות בטיול חופשי אחד' },
     { id: 's-catch50',   name: 'ירח החמישים',          color: '#ffcf7a', picture: { flag: 'gb' }, hint: 'תפסת 50 דגלים בתפוס את הדגל' },
     { id: 's-catch100',  name: 'ירח המאה',             color: '#ffa94d', picture: { flag: 'ca' }, hint: 'תפסת 100 דגלים בתפוס את הדגל' },
     { id: 's-catch250',  name: 'ירח אלוף התפיסה',      color: '#ff8a3c', picture: { flag: 'au' }, hint: 'תפסת 250 דגלים בתפוס את הדגל', gold: true },

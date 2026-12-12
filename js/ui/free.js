@@ -192,18 +192,21 @@
     },
 
     // ------------------------------------------------------------------ landmarks
+    // the country's typical animals (1–3) stand on it; tap one to hear about it
     showLandmarks(c) {
-      const list = (KQ.LANDMARKS || []).filter((l) => l.country === c.c);
-      list.forEach((l, i) => {
+      const ids = (KQ.COUNTRY_ANIMALS || {})[c.c] || [], gi = (KQ.GEOINFO || {})[c.c]; if (!gi) return;
+      const n = ids.length, gap = Math.min(78, innerWidth * 0.1);
+      ids.forEach((id, i) => {
+        const a = KQ.ANIMALS[id]; if (!a) return;
         const el = document.createElement('button');
-        el.className = 'landmark';
-        el.innerHTML = l.image ? `<img src="${esc(l.image)}" alt="">` : (KQ.LandmarkArt[l.art] || '');
-        el.setAttribute('aria-label', l.name);
+        el.className = 'landmark animal';
+        el.innerHTML = `<span class="an-emoji">${a.emoji}</span>`;
+        el.setAttribute('aria-label', a.name);
         $('overlay').appendChild(el);
-        map.addAnchor('lm' + i, l.at, el, 0, 0);
-        el.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); this.landmarkFact(l, el); });
+        map.addAnchor('lm' + i, [gi[0], gi[1]], el, (i - (n - 1) / 2) * gap, (i % 2) * 14);
+        el.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); this.landmarkFact(a, el); });
         landmarkEls.push({ el, key: 'lm' + i });
-        el.animate([{ scale: 0 }, { scale: 1.15 }, { scale: 1 }], { duration: 500, delay: 300 + i * 150, easing: 'ease-out', fill: 'backwards' });
+        el.animate([{ scale: 0 }, { scale: 1.2 }, { scale: 1 }], { duration: 500, delay: 300 + i * 160, easing: 'ease-out', fill: 'backwards' });
       });
     },
     clearLandmarks() {
@@ -219,14 +222,15 @@
       const r = el.getBoundingClientRect();
       const b = document.createElement('div');
       b.className = 'lm-bubble';
-      b.innerHTML = `<b>${esc(l.name)}</b><span>${esc(l.fact)}</span>`;
+      b.innerHTML = `<b>${esc(l.name)}</b>${l.kind ? `<i>${esc(l.kind)}</i>` : ''}<span>${esc(l.fact)}</span>`;
       b.style.left = Math.max(10, Math.min(innerWidth - 270, r.left + r.width / 2 - 130)) + 'px';
       b.style.top = Math.max(10, r.top - 10) + 'px';
       $('app').appendChild(b);
       b.addEventListener('pointerdown', () => b.remove());
       setTimeout(() => b.remove(), 9000);
       KQ.FX.burst(r.left + r.width / 2, r.top + r.height / 2, '#ffd23f', 16);
-      KQ.Voice.sequence([{ text: l.name + '!' }, { text: l.fact }], null, { rate: 0.88, pause: 350 });
+      KQ.Voice.stop();
+      KQ.Voice.sequence([{ text: l.name + '!' }, ...(l.kind ? [{ text: l.kind + '.' }] : []), { text: l.fact }], null, { rate: 0.88, pause: 350 });
     },
 
     // ------------------------------------------------------------------ panels: search & passport
