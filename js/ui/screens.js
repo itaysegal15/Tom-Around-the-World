@@ -146,15 +146,39 @@
       };
     },
 
+    // how this moon is won ("הגעת עד כוכב חמה במסביב לעולם!")
+    hintOf(m) {
+      if (m.hint) return m.hint;
+      const all = this.allMoons(), f = [...all.planets, ...all.secrets, ...all.letters, ...all.odd, ...all.catchm].find((x) => x.id === m.id);
+      return f ? f.hint : '';
+    },
+    // read a moon aloud: its name, then how it is won (also shown in a small bubble next to it when el is given)
+    sayMoon(m, el) {
+      const hint = this.hintOf(m);
+      KQ.Voice.stop();
+      if (el) {
+        document.querySelectorAll('.moon-bubble').forEach((b) => b.remove());
+        const r = el.getBoundingClientRect(), b = document.createElement('div');
+        b.className = 'lm-bubble moon-bubble'; b.innerHTML = `<b>${esc(m.name)}</b>${hint ? `<span>${esc(hint)}</span>` : ''}`;
+        document.body.appendChild(b);
+        const bw = b.offsetWidth, bh = b.offsetHeight; b.style.translate = '0 0';
+        b.style.left = Math.max(10, Math.min(innerWidth - bw - 10, r.left + r.width / 2 - bw / 2)) + 'px';
+        let top = r.bottom + 8; if (top + bh > innerHeight - 10) top = Math.max(10, r.top - bh - 8);
+        b.style.top = top + 'px';
+        b.addEventListener('pointerdown', () => b.remove()); setTimeout(() => b.remove(), 7000);
+      }
+      const name = m.say ? { text: m.name, say: m.say } : { text: m.name + '!' };
+      return KQ.Voice.sequence(hint ? [name, { text: hint }] : [name], null, { pause: 250 });
+    },
     allMoons() {
       const cfg = CFG();
       return {
         // all 12 planet stops (2 rows of 6); the last one stays a mystery until it is reached
-        planets: cfg.milestones.map((m) => Object.assign({ planetName: m.secret ? '???' : m.name, hint: 'הגעת עד ' + m.name + '!' }, m.moon)),
+        planets: cfg.milestones.map((m) => Object.assign({ planetName: m.secret ? '???' : m.name, hint: KQ.MoonNames.hint('quiz', m) }, m.moon)),
         secrets: cfg.secretMoons.map((m) => Object.assign({ secret: true }, m)),
-        letters: KQ.Letters.moons().map((m) => Object.assign({ hint: 'הגעת עד ' + m.planetName + ' במסע האותיות!' }, m)),
-        catchm: KQ.Catch.moons().map((m) => Object.assign({ hint: 'הגעת עד ' + m.planetName + ' בתפוס את הדגל!' }, m)),
-        odd: KQ.Odd.moons().map((m) => Object.assign({ hint: 'הגעת עד ' + m.planetName + ' במצא את היוצא דופן!' }, m)),
+        letters: KQ.Letters.moons().map((m, i) => Object.assign({ hint: KQ.MoonNames.hint('letters', cfg.milestones[i]) }, m)),
+        catchm: KQ.Catch.moons().map((m, i) => Object.assign({ hint: KQ.MoonNames.hint('catch', cfg.milestones[i]) }, m)),
+        odd: KQ.Odd.moons().map((m, i) => Object.assign({ hint: KQ.MoonNames.hint('odd', cfg.milestones[i]) }, m)),
       };
     },
 
@@ -182,7 +206,7 @@
         const m = [...planets, ...secrets, ...letters, ...odd, ...catchm].find((x) => x.id === b.dataset.id);
         KQ.Audio.play('sparkle');
         const r = b.getBoundingClientRect(); KQ.FX.burst(r.left + r.width / 2, r.top + r.height / 2, m.color, 20);
-        KQ.Voice.say(m.say ? { text: m.name, say: m.say } : m.name);
+        this.sayMoon(m, b);
       }));
       // developer mode: tapping a hidden moon peeks at it (red frame = not ours yet); tap again hides it
       el.querySelectorAll('.moon-tile:not(.have)').forEach((b) => {
@@ -348,7 +372,7 @@
         const el = document.createElement('div');
         el.className = 'moon-show' + (moon.gold ? ' gold' : '');
         el.innerHTML = `<div class="ms-rays"></div><div class="ms-moon">${A_().moon(moon)}</div>
-          <div class="ms-text"><div class="ms-new">ירח חדש!</div><div class="ms-name">${esc(moon.name)}</div>${moon.hint ? `<div class="ms-hint">${esc(moon.hint)}</div>` : ''}</div>`;
+          <div class="ms-text"><div class="ms-new">ירח חדש!</div><div class="ms-name">${esc(moon.name)}</div>${this.hintOf(moon) ? `<div class="ms-hint">${esc(this.hintOf(moon))}</div>` : ''}</div>`;
         $('app').appendChild(el); document.body.classList.add('moon-on'); // no characters while the moon is shown
         const m = el.querySelector('.ms-moon');
         const SPIN = 1900, t0 = performance.now();
@@ -371,8 +395,9 @@
           FX.burst(cx, cy, '#ffffff', 40); FX.burst(cx, cy, moon.color || '#ffd23f', 40);
           FX.fireworks(cx, H * 0.3, moon.gold ? '#ffd23f' : null); setTimeout(() => FX.fireworks(cx, H * 0.3), 600);
           FX.confetti(W * 0.2, H * 0.95, 60, 1.3); FX.confetti(W * 0.8, H * 0.95, 60, 1.3);
-          KQ.Voice.say(moon.name + '!');
-          setTimeout(leave, moon.gold ? 3200 : 2600);
+          // its name, then how it was won; it stays until both were said
+          const said = this.sayMoon(moon);
+          Promise.all([Promise.race([said, new Promise((r) => setTimeout(r, 9000))]), new Promise((r) => setTimeout(r, moon.gold ? 3200 : 2600))]).then(leave);
         };
         const leave = () => {
           if (finished) return; finished = true;

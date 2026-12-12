@@ -1,7 +1,7 @@
 // collects every sentence the game can say: [key text, spoken text, style]
 global.window = globalThis; global.document = { getElementById: () => null };
 const R = (p) => require(require('path').join(__dirname, '..', p));
-R('config.js'); R('js/data/world.js'); R('js/data/meta.js'); R('js/data/landmarks.js'); R('js/data/animals.js'); R('js/data/planets.js'); R('js/data/shop.js');
+R('config.js'); R('js/data/world.js'); R('js/data/meta.js'); R('js/data/landmarks.js'); R('js/data/animals.js'); R('js/data/moons.js'); R('js/data/planets.js'); R('js/data/shop.js');
 R('js/ui/free.js');
 const C = KOBI_CONFIG, out = new Map();
 // words the voice should say a special way (config.sayWords), e.g. פרו -> פֶּרוּ
@@ -37,8 +37,10 @@ add('תפוס את הדגל!');
 ['מסע האותיות בחלל!', 'סיימת את מסע האותיות! כל הכבוד!'].forEach((t) => add(t));
 const NAMES = { 'א': 'אָלֶף', 'ב': 'בֵּית', 'ג': 'גִּימֶל', 'ד': 'דָּלֶת', 'ה': 'הֵא', 'ו': 'וָו', 'ז': 'זַיִן', 'ח': 'חֵית', 'ט': 'טֵית', 'י': 'יוֹד', 'כ': 'כָּף', 'ל': 'לָמֶד', 'מ': 'מֵם', 'נ': 'נוּן', 'ס': 'סָמֶךְ', 'ע': 'עַיִן', 'פ': 'פֵּא', 'צ': 'צָדִי', 'ק': 'קוֹף', 'ר': 'רֵישׁ', 'ש': 'שִׁין', 'ת': 'תָּו', 'ך': 'כָף סוֹפִית', 'ם': 'מֵם סוֹפִית', 'ן': 'נוּן סוֹפִית', 'ף': 'פֵא סוֹפִית', 'ץ': 'צָדִי סוֹפִית' };
 Object.entries(NAMES).forEach(([ch, n]) => add('האות ' + ch + '!', 'הָאוֹת ' + n + '!'));
-C.milestones.forEach((m) => { const ch = [...m.name].find((x) => /[\u05D0-\u05EA]/.test(x)); add(`ירח ה־${ch}׳ של ${m.name}`, `יָרֵחַ הָאוֹת ${NAMES[ch]} שֶׁל ${m.name}`); });
-C.milestones.forEach((m) => { add(`ירח העין החדה של ${m.name}`); add(`ירח המרוץ של ${m.name}`); }); // the odd-flag game
+const MN = KQ.MoonNames;
+C.milestones.forEach((m) => { const ch = MN.letter(m); add(`ירח ה־${ch}׳ של ${MN.short(m)}`, `יָרֵחַ הָאוֹת ${NAMES[ch]} שֶׁל ${MN.short(m)}`); });
+C.milestones.forEach((m) => { add(MN.odd(m)); add(MN.race(m)); add(MN.odd(m) + '!'); add(MN.race(m) + '!'); ['quiz', 'letters', 'odd', 'catch'].forEach((g) => add(MN.hint(g, m))); add(m.moon.name + '!'); }); // moon names and how they are won
+C.secretMoons.forEach((m) => { add(m.name + '!'); if (m.hint) add(m.hint); });
 add('מצא את היוצא דופן!');
 ['מסביב לעולם!', 'מסע האותיות בחלל!', 'תפוס את הדגל!', 'טיול חופשי!'].forEach((t) => add(t)); // the home screen read aloud
 ['תום מסביב לעולם!', 'החללית של תום!', 'הדרכון של תום!'].forEach((t) => add(t));

@@ -200,7 +200,7 @@
     later(fn, ms) { const t = setTimeout(fn, ms); timers.push(t); return t; },
     clearTimers() { timers.forEach(clearTimeout); timers = []; },
     moons() {
-      return CFG().milestones.map((m) => ({ id: 'o-' + m.planet, name: `ירח העין החדה של ${m.name}`, color: m.moon.color, picture: { planet: m.planet, rings: m.planet === 'saturn' }, emblem: m.moon.emblem, planetName: m.name, oddMoon: true }));
+      return CFG().milestones.map((m) => ({ id: 'o-' + m.planet, name: KQ.MoonNames.odd(m), color: m.moon.color, picture: { planet: m.planet, rings: m.planet === 'saturn' }, emblem: m.moon.emblem, planetName: m.name, oddMoon: true }));
     },
     open(resume) { KQ.Audio.unlock(); KQ.Audio.play('click'); KQ.Voice.stop(); this.start(resume); },
     start(resume) {

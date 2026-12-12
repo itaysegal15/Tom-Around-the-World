@@ -134,8 +134,8 @@
     // the letters game's own moons: one per planet, with the planet's first letter
     moons() {
       return CFG().milestones.map((m) => {
-        const ch = [...m.name].find(isLetter);
-        return { id: 'l-' + m.planet, name: `ירח ה־${ch}׳ של ${m.name}`, color: m.moon.color, say: `יָרֵחַ הָאוֹת ${NAMES[ch]} שֶׁל ${m.name}`, picture: { letter: ch }, emblem: m.moon.emblem, planetName: m.name, letterMoon: true };
+        const ch = KQ.MoonNames.letter(m);   // the first letter of the planet's own name (חמה -> ח)
+        return { id: 'l-' + m.planet, name: `ירח ה־${ch}׳ של ${KQ.MoonNames.short(m)}`, color: m.moon.color, say: `יָרֵחַ הָאוֹת ${NAMES[ch]} שֶׁל ${KQ.MoonNames.short(m)}`, picture: { letter: ch }, emblem: m.moon.emblem, planetName: m.name, letterMoon: true };
       });
     },
 

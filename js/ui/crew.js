@@ -78,7 +78,7 @@
         const m = secrets.find((x) => x.id === b.dataset.id);
         b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');
         const r = b.getBoundingClientRect();
-        KQ.FX.burst(r.left + r.width / 2, r.top + r.height / 2, m.color, 18); KQ.Audio.play('sparkle'); KQ.Voice.say(m.name);
+        KQ.FX.burst(r.left + r.width / 2, r.top + r.height / 2, m.color, 18); KQ.Audio.play('sparkle'); KQ.Screens.sayMoon(m, b);
       });
       KQ.Screens.show('crew');
       KQ.Audio.music('menu');

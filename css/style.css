@@ -1432,3 +1432,4 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 .card .name { height: calc(clamp(13px, 4.6dvh, 21px) * 1.15); line-height: calc(clamp(13px, 4.6dvh, 21px) * 1.15); } @media (max-height: 340px) { .card .name { height: 15px; line-height: 15px; } }
 .fc-chars { flex-direction: column; flex-wrap: nowrap; align-items: center; } .fc-row { display: flex; justify-content: center; gap: inherit; }
 .guest.pixel img, img.g-img.pixel, .fc-player img.pixel { image-rendering: auto; } /* sprites are now smooth, high-res */
+.cap-hint { font: 400 clamp(13px, 4dvh, 19px) var(--ui); color: #ffe46b; text-shadow: 0 2px 0 #1b2466; margin-top: 2px; } .moon-bubble { z-index: 95; }

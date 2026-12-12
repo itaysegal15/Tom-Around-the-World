@@ -102,7 +102,7 @@
     devWin() { if (run && run.target) { const i = run.opts.indexOf(run.target.c); run.y = [1, 3, 5][i] / 6; const p = $('fc-player'); if (p) p.style.top = run.y * 100 + '%'; } },
     // this game's own moons: one per planet, every 15 flags (it starts at the Sun)
     moons() {
-      return CFG().milestones.map((m) => ({ id: 'c-' + m.planet, name: `ירח המרוץ של ${m.name}`, color: m.moon.color, picture: { planet: m.planet, rings: m.planet === 'saturn' }, emblem: m.moon.emblem, planetName: m.name, catchMoon: true }));
+      return CFG().milestones.map((m) => ({ id: 'c-' + m.planet, name: KQ.MoonNames.race(m), color: m.moon.color, picture: { planet: m.planet, rings: m.planet === 'saturn' }, emblem: m.moon.emblem, planetName: m.name, catchMoon: true }));
     },
     async reachPlanet(n) {
       const r = run, list = CFG().milestones;

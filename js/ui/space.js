@@ -61,7 +61,7 @@
         <div class="space-moon"><div class="moon-spin"></div></div>
         <div class="space-ship"><div class="flame big"><i></i><i></i></div>${KQ.Art.ship()}</div>
         <div class="catch-flash"></div>
-        <div class="space-caption"><div class="cap-new"></div><div class="cap-name"></div></div>
+        <div class="space-caption"><div class="cap-new"></div><div class="cap-name"></div><div class="cap-hint"></div></div>
         <button class="skip-btn" aria-label="דלג">${KQ.Art.ICON.skip}<span>דלג</span></button>`;
       if ($('.space-ship .ship-img', root)) $('.space-ship', root).classList.add('img-ship');
       canvas = $('.warp', root); ctx = canvas.getContext('2d');
@@ -85,6 +85,7 @@
         $('.st-big', root).textContent = ms.name + '!';
         $('.cap-new', root).textContent = alreadyHad ? 'כבר באוסף!' : 'ירח חדש!';
         $('.cap-name', root).textContent = ms.moon.name;
+        const hint = KQ.Screens.hintOf(ms.moon); if ($('.cap-hint', root)) $('.cap-hint', root).textContent = hint;
         pose.ship = { x: -160, y: H * 0.6, a: -8, s: 1 };
         pose.moon = { x: C.x, y: C.y, s: 0, r: 0 };
         apply();
@@ -173,9 +174,9 @@
           tween(500, (p) => { const e = easeOut(p); pose.moon.r = r0 + (r1 - r0) * e; pose.moon.x = C.x; pose.moon.y = C.y - 10 * e; pose.moon.s = 0.9 + 0.45 * e; pose.ship.x = C.x - (W * 0.16) * e; pose.ship.y = C.y + (H * 0.12) * e; pose.ship.a = -12 * e; });
           // a named moon (the letters game) is read out; the moon only flies away once its name was said
           at(1300, () => {
-            const said = ms.moon.say ? V.say({ text: ms.moon.name, say: ms.moon.say }) : (!alreadyHad ? V.line('moonCollected') : null);
+            const said = alreadyHad && !ms.moon.say ? null : KQ.Screens.sayMoon(ms.moon);   // its name, then how it was won
             const wait = new Promise((r) => at(1300, r));
-            (ms.moon.say ? Promise.all([said, wait]) : wait).then(() => { if (alive()) flyAway(); });
+            (said ? Promise.all([Promise.race([said, new Promise((r) => at(9000, r))]), wait]) : wait).then(() => { if (alive()) flyAway(); });
           });
         });
 
