@@ -22,7 +22,11 @@
       const B = KQ.SOLAR, A = KQ.Art, at = this.shipIndex(score);
       const el = $('solar');
       const size = (id) => ({ sun: 1.5, jupiter: 1.25, saturn: 1.15, uranus: 0.95, neptune: 0.95, earth: 0.8, venus: 0.75, mars: 0.7, mercury: 0.6, pluto: 0.5, haumea: 0.5, makemake: 0.5, eris: 0.5 }[id] || 0.8);
-      el.innerHTML = `<div class="starfield"></div>
+      // the sky: twinkling stars, shooting stars and a few little rockets passing by
+      const sky = Array.from({ length: 70 }, (_, i) => `<i class="ss-star" style="left:${(i * 53) % 100}%;top:${(i * 31 + (i % 7) * 9) % 100}%;--z:${1 + (i % 3)}px;--d:${(i % 9) * 0.4}s"></i>`).join('')
+        + [0, 1, 2].map((k) => `<i class="ss-shoot" style="top:${8 + k * 14}%;--d:${k * 2.7}s"></i>`).join('')
+        + [0, 1].map((k) => `<span class="ss-rocket r${k}">${A.ICON.rocket}</span>`).join('');
+      el.innerHTML = `<div class="starfield"></div><div class="solar-sky">${sky}</div>
         <div class="panel-head solar-head"><button class="back-btn" id="so-back" aria-label="חזרה">${A.ICON.back}</button><h2>המסע שלי בחלל</h2></div>
         <div class="solar-track" id="so-track"><div class="solar-row">
           <div class="solar-path"><i class="done" style="--p:${(at / (B.length - 1)) * 100}%"></i></div>

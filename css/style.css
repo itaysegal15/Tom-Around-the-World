@@ -1643,3 +1643,24 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 .fc-player { transition: none; will-change: transform; }
 .fc-player .tom-char, .fc-player .tom-char .tom-head { filter: none; }
 .fc-player .tom-char::after { content: ''; position: absolute; left: 18%; right: 18%; bottom: -3%; height: 7%; border-radius: 50%; background: rgba(0,0,0,.35); z-index: -1; }
+.fc-player.walking .tom-char { animation: none; }   /* legs swing; no extra bouncing of the whole body (smoother on phones) */
+/* catch v82: fans stand on the grass right under the top bar (no blue stand, none cut at the sides); no question text; a taller track */
+.catch.playing { padding-top: calc(var(--hud-h) + var(--sat) - 2px); }
+.catch.playing .fc-stands { height: clamp(38px, 11dvh, 64px); margin: 0 0 2px; }
+.fc-crowd { background: none; box-shadow: none; overflow: visible; border-radius: 0; }
+.fan-row, .fan-row.front { position: absolute; inset: 0; display: flex; justify-content: space-evenly; align-items: flex-end; }
+.fan { position: relative; left: auto; bottom: 0; width: auto; min-width: 0; height: 100%; aspect-ratio: 24 / 34; flex: none; }
+.catch.playing .fc-stands .fc-ask { display: none; }
+/* solar journey: names hang under the planets so the dashed route runs through their centres; a livelier sky */
+.solar-row .body .b-name { position: absolute; top: 100%; left: 50%; translate: -50% 0; margin-top: 2px; }
+.solar-sky { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.ss-star { position: absolute; width: var(--z); height: var(--z); border-radius: 50%; background: #fff; box-shadow: 0 0 4px #fff; animation: ssTw 2.4s ease-in-out var(--d) infinite; }
+@keyframes ssTw { 50% { opacity: .25; scale: .6; } }
+.ss-shoot { position: absolute; right: -10%; width: 120px; height: 2px; background: linear-gradient(90deg, rgba(255,255,255,0), #fff); border-radius: 2px; rotate: -18deg; opacity: 0; animation: ssShoot 8s linear var(--d) infinite; }
+@keyframes ssShoot { 0% { translate: 0 0; opacity: 0; } 2% { opacity: 1; } 12% { translate: -70vw 22vw; opacity: 0; } 100% { opacity: 0; translate: -70vw 22vw; } }
+.ss-rocket { position: absolute; width: clamp(26px, 8dvh, 40px); opacity: .85; }
+.ss-rocket svg { width: 100%; }
+.ss-rocket.r0 { top: 16%; animation: ssFly0 18s linear infinite; }
+.ss-rocket.r1 { bottom: 10%; animation: ssFly1 24s linear 6s infinite; }
+@keyframes ssFly0 { from { left: -10%; rotate: 45deg; } to { left: 110%; rotate: 45deg; } }
+@keyframes ssFly1 { from { left: 110%; rotate: -135deg; } to { left: -10%; rotate: -135deg; } }

@@ -35,15 +35,21 @@
       game = g; el = $('catch');
       // slide a finger up and down anywhere on the screen to move the player
       let drag = false;
-      el.addEventListener('pointerdown', (e) => { if (!run || !$('fc-field') || e.target.closest('button, .fc-over')) return; drag = true; this.setY(e.clientY); });
-      addEventListener('pointermove', (e) => { if (drag && run) this.setY(e.clientY); });
+      // the field's place is measured once per touch, and the player is moved at most once a frame
+      let rect = null, wantY = null, raf = 0;
+      const apply = () => { raf = 0; if (wantY != null && run) this.setY(wantY, rect); wantY = null; };
+      el.addEventListener('pointerdown', (e) => {
+        if (!run || !$('fc-field') || e.target.closest('button, .fc-over')) return;
+        drag = true; rect = $('fc-field').getBoundingClientRect(); this.setY(e.clientY, rect);
+      });
+      addEventListener('pointermove', (e) => { if (!drag || !run) return; wantY = e.clientY; if (!raf) raf = requestAnimationFrame(apply); }, { passive: true });
       addEventListener('pointerup', () => (drag = false));
       addEventListener('pointercancel', () => (drag = false));
       addEventListener('resize', () => { if (run) place($('fc-player'), run.y); });
     },
-    setY(cy) {
+    setY(cy, rect) {
       const field = $('fc-field'), p = $('fc-player'); if (!field || !p) return;
-      const f = field.getBoundingClientRect();
+      const f = rect || field.getBoundingClientRect();
       const ny = Math.max(0.08, Math.min(0.92, (cy - f.top) / f.height));
       if (Math.abs(ny - run.y) > 0.002) run.moving = performance.now();
       run.y = ny; place(p, ny, f.height);
@@ -170,7 +176,7 @@
       let i = 0;
       run.walkIv = setInterval(() => {
         if (!run || run.cheer) return;
-        const walking = performance.now() - run.moving < 160;
+        const walking = performance.now() - run.moving < 350;   // no flicker on and off between finger moves
         p.classList.toggle('walking', walking);
         if (c.id === 'tom') return;
         const img = p.querySelector('img'); if (!img) return;
@@ -196,7 +202,7 @@
         field.appendChild(d);
         return d;
       });
-      $('fc-ask').innerHTML = `תפוס את הדגל של <b>${esc(target.he)}</b>`;
+      $('fc-ask').innerHTML = `<b>${esc(target.he)}</b>`;   // (hidden – the narrator says the country)
       $('fc-ask').classList.remove('in'); void $('fc-ask').offsetWidth; $('fc-ask').classList.add('in');
       KQ.Audio.play('whoosh');
       flags.forEach((d, i) => d.animate([{ opacity: 0, translate: '60px 0' }, { opacity: 1, translate: '0 0' }], { duration: 400, delay: i * 80, fill: 'backwards' }));
@@ -270,7 +276,7 @@
       const skin = ['#f6d3b3', '#e8b48a', '#c98d5e', '#8d5a3b', '#f3c9a0', '#5c3a24'], hair = ['#2b1a10', '#5a3a1e', '#e0b14a', '#141414', '#a0522d', '#d9d9d9'];
       const shirt = ['#ff5a5a', '#3fa9ff', '#ffd23f', '#7ed957', '#c58bff', '#ff9a3c', '#ff7ac6', '#ffffff', '#2fd6c6'];
       const pick = (a, i, k) => a[(i * k + 3) % a.length];
-      const man = (i, row) => `<i class="fan" style="--d:${((i * 37) % 10) / 10}s;left:${(i + (row ? 0.5 : 0)) * 3.4}%"><svg viewBox="0 0 24 34">
+      const man = (i, row) => `<i class="fan" style="--d:${((i * 37) % 10) / 10}s"><svg viewBox="0 0 24 34">
         <g class="arm l"><path d="M7 17 3 10" stroke="${pick(skin, i, 5)}" stroke-width="3" stroke-linecap="round"/></g>
         <g class="arm r"><path d="M17 17 21 10" stroke="${pick(skin, i, 5)}" stroke-width="3" stroke-linecap="round"/></g>
         <rect x="6" y="15" width="12" height="17" rx="5" fill="${pick(shirt, i, 7 + row)}"/>
@@ -278,7 +284,7 @@
         <path d="M6 9a6 6 0 0 1 12 0c-2-2-4-2.6-6-2.6S8 7 6 9Z" fill="${pick(hair, i, 11)}"/>
         <circle cx="10" cy="10.5" r=".9" fill="#222"/><circle cx="14" cy="10.5" r=".9" fill="#222"/><path d="M10 13q2 1.6 4 0" stroke="#222" stroke-width=".9" fill="none" stroke-linecap="round"/>
         ${i % 4 === 1 ? `<path d="M19 10V2" stroke="#8a5a2e" stroke-width="1.2"/><path d="M19 2h6v4h-6Z" fill="${pick(shirt, i, 3)}"/>` : ''}</svg></i>`;
-      const n = 30;
+      const n = Math.max(12, Math.floor((innerWidth - 40) / Math.max(24, innerHeight * 0.085)));   // as many whole fans as fit
       return `<div class="fan-row front">${Array.from({ length: n }, (_, i) => man(i, 0)).join('')}</div>`;
     },
     // a good catch: the whole crowd jumps, waves and throws confetti
