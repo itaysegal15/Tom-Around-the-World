@@ -1558,3 +1558,9 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 .fcard .fc-close, .fcard .fc-speak { top: 8px; width: 40px; height: 40px; }
 .fcard .fc-close { left: 8px; }
 .fcard .fc-speak { left: 56px; box-shadow: 0 3px 0 #08508f; }
+/* home: bigger, roomier games list that fills the height; the title takes the space above it */
+#menu .menu-side { padding-top: clamp(56px, 17dvh, 140px); padding-bottom: clamp(8px, 3dvh, 20px); }
+#menu .modes { gap: clamp(6px, 2.6dvh, 16px); width: min(100%, 340px); }
+#menu .modes .mode-btn, #menu .modes .mode-cont { height: clamp(36px, 14dvh, 80px); }
+#menu .modes .mode-btn { font-size: clamp(16px, 5.6dvh, 30px); }
+#menu .modes .mode-btn .mb-ico { width: clamp(30px, 11dvh, 62px); height: clamp(30px, 11dvh, 62px); }
