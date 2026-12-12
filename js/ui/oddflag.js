@@ -177,10 +177,13 @@
         if (!god) { r.hearts--; r.justLost = true; }
       }
       this.drawHud();
-      await sleep(ok ? 450 : 650); if (!alive()) return;
-      await this.smash(q.oddEl); if (!alive()) return;
+      // first the answer is shown and said, only then Tom's ship comes to smash the odd flag
+      if (!ok) q.oddEl.classList.add('reveal');
+      await sleep(500); if (!alive()) return;
       await KQ.Voice.say(q.c.he + '!'); if (!alive()) return;   // the name again
-      if (ok) { await KQ.Voice.say(game.fresh('success', CFG().messages.success)); if (!alive()) return; }
+      await KQ.Voice.say(game.fresh(ok ? 'success' : 'failure', CFG().messages[ok ? 'success' : 'failure'])); if (!alive()) return;
+      await sleep(250); if (!alive()) return;
+      await this.smash(q.oddEl); if (!alive()) return;
       if (r.hearts <= 0) return this.gameOver();
       if (ok && r.score % PER_PLANET === 0) { await this.reachPlanet(r.score / PER_PLANET); if (!alive()) return; }
       await KQ.Ach.flush(); if (!alive()) return;
@@ -201,14 +204,14 @@
         const rot = flip ? ang - 180 : ang;
         const place = (x, y) => { s.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${rot}deg)`; };
         s.classList.add('go'); place(...from); KQ.Audio.play('launch');
-        const t0 = performance.now(), D1 = 620, D2 = 700; let hit = false;
+        const t0 = performance.now(), D1 = 1240, D2 = 1400;   // half speed let hit = false;
         const step = (now) => {
           if (!run) return res();
           const p = Math.min(1, (now - t0) / D1);
           if (!hit) {
             const e = p * p;                                    // speeding up into the flag
             place(from[0] + dx * e, from[1] + dy * e);
-            if (p >= 1) { hit = true; this.shatter(target, ux, uy); setTimeout(res, 900); }
+            if (p >= 1) { hit = true; this.shatter(target, ux, uy); setTimeout(res, 1100); }
           } else {
             const q2 = Math.min(1, (now - t0 - D1) / D2);
             place(tx + (to[0] - tx) * q2, ty + (to[1] - ty) * q2);

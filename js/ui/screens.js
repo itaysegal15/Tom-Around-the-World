@@ -37,6 +37,19 @@
     show(id) { $(id).classList.add('on'); },
     hide(id) { $(id).classList.remove('on'); },
 
+    // read the home screen aloud: each game's name while its button lights up
+    async readMenu() {
+      KQ.Audio.play('click'); KQ.Voice.stop();
+      const tok = this._readTok = {};
+      const btns = [...document.querySelectorAll('#menu .modes .mode-btn')];
+      await KQ.Voice.say(CFG().title.main + ' ' + CFG().title.sub + '!');
+      for (const b of btns) {
+        if (this._readTok !== tok || !b.isConnected) return;
+        b.classList.add('reading');
+        await KQ.Voice.say(b.querySelector('.mb-txt').textContent.trim() + '!');
+        b.classList.remove('reading');
+      }
+    },
     renderMenu(game) {
       const cfg = CFG();
       // a "continue" button beside a mode, only when there is a journey to go back to
@@ -49,12 +62,8 @@
             <div class="mode-row"><button class="mode-btn adventure" id="m-play"><span class="mb-ico">${A().ICON.rocket}</span><span class="mb-txt">מסביב לעולם</span></button>${cont(game.store.data.savedRun, 'm-play-go', 'adventure')}</div>
             <div class="mode-row"><button class="mode-btn letters" id="m-letters"><span class="mb-ico">${A().ICON.letters}</span><span class="mb-txt">מסע האותיות בחלל</span></button>${cont(game.store.data.savedLetters, 'm-letters-go', 'letters')}</div>
             <div class="mode-row"><button class="mode-btn oddgame" id="m-odd"><span class="mb-ico">${A().ICON.odd}</span><span class="mb-txt">מצא את היוצא דופן</span></button>${cont(game.store.data.savedOdd, 'm-odd-go', 'oddgame')}</div>
-            <button class="mode-btn travel" id="m-free"><span class="mb-ico">${A().ICON.globe}</span><span class="mb-txt">טיול חופשי</span></button>
             <div class="mode-row"><button class="mode-btn catchgame" id="m-catch"><span class="mb-ico">${A().ICON.flag}</span><span class="mb-txt">תפוס את הדגל</span></button>${cont(game.store.data.catchSave, 'm-catch-go', 'catchgame')}</div>
-          </div>
-          <div class="btn-row">
-            <button class="btn small purple big-ico" id="m-moons"><span class="bi">${A().ICON.moon}</span><span>אוסף הירחים שלי</span></button>
-            <button class="btn small blue big-ico" id="m-records"><span class="bi">${A().ICON.trophy}</span><span>השיאים שלי</span></button>
+            <button class="mode-btn travel" id="m-free"><span class="mb-ico">${A().ICON.globe}</span><span class="mb-txt">טיול חופשי</span></button>
           </div>
         </div>
         <div class="menu-art">
@@ -62,8 +71,16 @@
           <div class="menu-saturn" id="m-saturn">${A().planet('saturn')}</div>
           <div class="hero" id="m-hero" role="button" aria-label="החללית שלי">${cfg.player.homeImage ? `<img src="${esc(KQ.ShipPaint.src('home'))}" alt="" draggable="false">` : A().ship()}<i class="hero-glow"></i></div>
         </div>
-        <button class="hud-btn corner-btn" id="m-settings" aria-label="הגדרות">${A().ICON.gear}</button>
-        <button class="shop-btn" id="m-shop" aria-label="חנות"><span class="sb-ico">${KQ.Art.ICON.shop}</span>${KQ.Coins.pill()}</button>`;
+        <div class="menu-top">
+          <button class="hud-btn corner-btn" id="m-settings" aria-label="הגדרות">${A().ICON.gear}</button>
+          <button class="shop-btn" id="m-shop" aria-label="חנות"><span class="sb-ico">${KQ.Art.ICON.shop}</span>${KQ.Coins.pill()}</button>
+          <button class="menu-tool pass" id="m-pass" aria-label="הדרכון שלי">${A().ICON.passport}<b>${KQ.Crew.discovered(game).length}</b></button>
+          <button class="menu-tool" id="m-moons" aria-label="אוסף הירחים שלי">${A().ICON.moon}</button>
+          <button class="menu-tool" id="m-records" aria-label="השיאים שלי">${A().ICON.trophy}</button>
+          <button class="menu-tool" id="m-read" aria-label="להקריא">${A().ICON.speaker}</button>
+        </div>
+        <div class="fpanel crew-panel" id="menu-panel" hidden></div>
+        <aside class="fcard crew-card" id="menu-card" hidden></aside>`;
       // globe texture
       requestAnimationFrame(() => {
         if (!this._tex) this._tex = globeTexture();
@@ -73,6 +90,8 @@
         tex.style.setProperty('--tex-w', Math.round(h * this._tex.ratio) + 'px');
       });
       $('m-play').onclick = () => game.startFromMenu();
+      $('m-pass').onclick = () => KQ.Crew.openPassport(game, 'menu-panel', 'menu-card');
+      $('m-read').onclick = () => this.readMenu();
       if ($('m-play-go')) $('m-play-go').onclick = () => game.startFromMenu(true);
       if ($('m-catch-go')) $('m-catch-go').onclick = () => { KQ.Audio.unlock(); KQ.Catch.continueSaved(); };
       $('m-free').onclick = () => game.startFree();

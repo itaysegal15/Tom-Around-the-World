@@ -239,7 +239,6 @@
       hoop.classList.remove('score'); void hoop.offsetWidth; hoop.classList.add('score');
       KQ.Audio.play('swish'); KQ.FX.confetti(rc, ry, 40);
       st.vx = (rc - cx) * 2; // drop straight through the net
-      if (d.baskets === 3) KQ.Ach.give('s-basket3');   // 3 in one visit
       KQ.Ach.bump('baskets');                           // 10 altogether -> s-basket
       return true;
     },
@@ -249,19 +248,19 @@
       const d = game.store.data, set = new Set(Object.keys(d.found || {}));
       return game.countries.filter((c) => set.has(c.c)).sort((a, b) => a.he.localeCompare(b.he, 'he'));
     },
-    openPassport(game) {
+    openPassport(game, panelId = 'crew-panel', cardId = 'crew-card') {
       KQ.Audio.play('click'); KQ.Voice.say('הדרכון של תום!');
       const list = this.discovered(game), I = KQ.Art.ICON;
       const conts = new Set(list.map((c) => c.r));
-      const p = $('crew-panel');
+      const p = $(panelId);
       p.innerHTML = `<button class="fc-close" id="cp-close" aria-label="סגירה">${I.close}</button>
         <div class="pp-head"><span class="ico">${I.passport}</span><h3>הדרכון של ${window.KOBI_CONFIG.player.nickname}</h3><span class="pp-count"><b>${list.length}</b> מדינות מתוך ${game.countries.length}</span></div>
         <div class="pp-grid">${list.length ? list.map((c, i) => `<button class="stamp" data-c="${c.c}" style="--r:${((i * 37) % 17) - 8}deg"><img src="flags/${c.c}.svg" alt=""><span>${c.he}</span></button>`).join('') : `<div class="pp-empty">${I.globe}</div>`}</div>`;
       p.hidden = false; p.classList.remove('in'); void p.offsetWidth; p.classList.add('in');
-      $('cp-close').onclick = () => { KQ.Audio.play('click'); p.hidden = true; $('crew-card').hidden = true; KQ.Voice.stop(); };
+      $('cp-close').onclick = () => { KQ.Audio.play('click'); p.hidden = true; $(cardId).hidden = true; KQ.Voice.stop(); };
       p.querySelectorAll('.stamp').forEach((b) => b.onclick = () => {
         KQ.Audio.play('pop');
-        KQ.Free.renderCard($('crew-card'), game.byCode[b.dataset.c], { onClose: () => { $('crew-card').hidden = true; } });
+        KQ.Free.renderCard($(cardId), game.byCode[b.dataset.c], { onClose: () => { $(cardId).hidden = true; } });
       });
     },
 

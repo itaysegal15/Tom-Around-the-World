@@ -188,8 +188,10 @@
       state.timer = setInterval(schedule, 80);
     },
     setSfx(on) { state.sfx = on; if (sfxBus) sfxBus.gain.value = on ? 0.55 : 0; },
-    setMusic(on) { state.music = on; if (musicBus && ctx) musicBus.gain.setTargetAtTime(on ? 0.16 : 0, ctx.currentTime, 0.1); },
-    duck(on) { if (musicBus && state.music) musicBus.gain.setTargetAtTime(on ? 0.05 : 0.16, ctx.currentTime, 0.15); },
+    setMusic(on) { state.music = on; if (musicBus && ctx) musicBus.gain.setTargetAtTime(on && !state.hush ? 0.16 : 0, ctx.currentTime, 0.1); },
+    duck(on) { if (musicBus && state.music && !state.hush) musicBus.gain.setTargetAtTime(on ? 0.05 : 0.16, ctx.currentTime, 0.15); },
+    // the room's speaker is playing: the background music stays silent whatever else happens
+    hush(on) { state.hush = on; if (musicBus && ctx) musicBus.gain.setTargetAtTime(on || !state.music ? 0 : 0.16, ctx.currentTime, 0.05); },
     pauseAll() { if (ctx && ctx.state === 'running') ctx.suspend(); },
     resumeAll() { if (ctx && ctx.state === 'suspended') ctx.resume(); },
   };

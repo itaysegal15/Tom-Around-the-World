@@ -18,13 +18,47 @@
   const mul = (a, b) => [a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3], a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
     a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1], a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0]];
 
-  const REGION = { europe: '#7ed957', asia: '#ffcf4a', africa: '#ff9b42', namerica: '#4fd1a5', samerica: '#b8e04a', oceania: '#ff8fd0' };
-  const REGION_NAME = { europe: 'אירופה', asia: 'אסיה', africa: 'אפריקה', namerica: 'צפון אמריקה', samerica: 'דרום אמריקה', oceania: 'אוקיאניה' };
+  const REGION = { europe: '#7ed957', asia: '#ffcf4a', africa: '#ff9b42', namerica: '#4fd1a5', samerica: '#b8e04a', oceania: '#ff8fd0', antarctica: '#f2f8ff' };
+  const REGION_NAME = { europe: 'אירופה', asia: 'אסיה', africa: 'אפריקה', namerica: 'צפון אמריקה', samerica: 'דרום אמריקה', oceania: 'אוסטרליה', antarctica: 'אנטארקטיקה' };
+  // land that isn't one of the game's countries (Greenland, Antarctica, small islands): by where it is
+  function continentAt([lon, lat]) {
+    if (lat < -60) return 'antarctica';
+    if (lon < -10 && lon > -75 && lat > 58) return 'namerica';       // Greenland
+    if (lon < -140 || (lon > 110 && lat < -10)) return 'oceania';
+    if (lon >= -170 && lon < -30) return lat > 8 ? 'namerica' : 'samerica';
+    if (lon >= -30 && lon < 45 && lat > 36) return 'europe';
+    if (lon >= -30 && lon < 60 && lat <= 36) return 'africa';
+    return 'asia';
+  }
   let regionOf = null;
   function regions() {
-    if (!regionOf) { regionOf = {}; (KQ.COUNTRIES || []).forEach((c) => { regionOf[c.c] = c.r; }); }
+    if (!regionOf) {
+      regionOf = new Map(); const R = {}; (KQ.COUNTRIES || []).forEach((c) => { R[c.c] = c.r; });
+      KQ.GeoData.features.forEach((f) => regionOf.set(f, R[f.properties.c] || continentAt(d3.geoCentroid(f))));
+    }
     return regionOf;
   }
+  /* The oceans, roughly, as boxes of [west, east, south, north] (enough for a child's globe). */
+  const OCEANS = [
+    { id: 'pacific', name: 'האוקיינוס השקט', color: '#2f7fe0', boxes: [[147, 180, -58, 66], [120, 147, -10, 66], [-180, -100, -58, 66], [-100, -70, -58, 8], [-100, -82, 8, 17]] },
+    { id: 'atlantic', name: 'האוקיינוס האטלנטי', color: '#1f63c8', boxes: [[-70, 20, -58, 66], [-100, -70, 17, 66], [-82, -70, 8, 17]] },
+    { id: 'indian', name: 'האוקיינוס ההודי', color: '#2a8ad0', boxes: [[20, 120, -58, 30], [120, 147, -58, -10]] },
+    { id: 'arctic', name: 'האוקיינוס הארקטי', color: '#5aa6e6', boxes: [[-180, -90, 66, 89.9], [-90, 0, 66, 89.9], [0, 90, 66, 89.9], [90, 180, 66, 89.9]] },
+    { id: 'southern', name: 'האוקיינוס הדרומי', color: '#3f8fd8', boxes: [[-180, -90, -89.9, -58], [-90, 0, -89.9, -58], [0, 90, -89.9, -58], [90, 180, -89.9, -58]] },
+  ];
+  function boxShape([w, e, s, n]) {
+    const ring = [];
+    for (let x = w; x <= e; x += 2) ring.push([x, s]);
+    for (let y = s; y <= n; y += 2) ring.push([e, y]);
+    for (let x = e; x >= w; x -= 2) ring.push([x, n]);
+    for (let y = n; y >= s; y -= 2) ring.push([w, y]);
+    ring.push(ring[0]);
+    let f = { type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] } };
+    if (d3.geoArea(f) > 2 * Math.PI) f = { type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring.slice().reverse()] } };
+    return f;
+  }
+  OCEANS.forEach((o) => { o.shapes = o.boxes.map(boxShape); });
+  const oceanAt = ([lon, lat]) => OCEANS.find((o) => o.boxes.some(([w, e, s, n]) => lon >= w && lon <= e && lat >= s && lat <= n)) || OCEANS[0];
 
   /* A globe drawn on a canvas. cx, cy, r: centre and radius as parts of the canvas size.
      Drag in any direction to turn it; let go and it keeps spinning, then settles to a slow turn. */
@@ -43,9 +77,14 @@
       const sea = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.1, cx, cy, r);
       sea.addColorStop(0, '#5fb8ff'); sea.addColorStop(1, '#0b3f96');
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = sea; ctx.fill();
+      if (o.oceans) for (const oc of OCEANS) {   // each ocean a slightly different blue; the chosen one lights up
+        ctx.globalAlpha = g.hiOcean === oc.id ? 0.95 : 0.5; ctx.fillStyle = g.hiOcean === oc.id ? '#7fdcff' : oc.color;
+        for (const sh of oc.shapes) { ctx.beginPath(); path(sh); ctx.fill(); }
+      }
+      ctx.globalAlpha = 1;
       ctx.lineWidth = Math.max(0.6, r / 220); ctx.strokeStyle = 'rgba(20,40,90,.55)';
       for (const f of feats) {
-        const reg = R[f.properties.c] || 'other', col = REGION[reg] || '#d6dde6';
+        const reg = R.get(f) || 'other', col = REGION[reg] || '#d6dde6';
         ctx.beginPath(); path(f);
         ctx.globalAlpha = g.hi && reg !== g.hi ? 0.35 : 1;
         ctx.fillStyle = col; ctx.fill(); ctx.stroke();
@@ -89,7 +128,7 @@
         const b = canvas.getBoundingClientRect(), ll = proj.invert([(e.clientX - b.left) * dpr, (e.clientY - b.top) * dpr]);
         if (ll && d3.geoDistance(ll, proj.invert([W * o.cx, H * o.cy])) < Math.PI / 2) {
           const f = feats.find((ft) => d3.geoContains(ft, ll));
-          o.onTap(f ? R[f.properties.c] : null, e.clientX, e.clientY);
+          o.onTap(f ? R.get(f) : null, e.clientX, e.clientY, f ? null : oceanAt(ll));
         }
       }
     };
@@ -179,6 +218,7 @@
       if (!this.raf) { this.last = performance.now(); const f = (t) => { this.raf = requestAnimationFrame(f); this.tick(t); }; this.raf = requestAnimationFrame(f); }
     },
     unmount() {
+      if (Jukebox.on) KQ.Audio.hush(false);
       Jukebox.stop(true); cancelAnimationFrame(this.raf); this.raf = 0;
       if (this.globe) this.globe.alive = false;
       if (this.room) { this.room.classList.remove('party'); KQ.Crew.list().forEach((st) => { if (st.body) st.body.style.rotate = ''; }); }
@@ -190,15 +230,20 @@
     openScope() {
       KQ.Audio.play('whoosh');
       const ov = document.createElement('div'); ov.className = 'scope-view';
-      ov.innerHTML = `<div class="scope-ring"><canvas class="scope-canvas"></canvas><div class="scope-label" id="scope-label">גע ביבשת!</div></div>
+      ov.innerHTML = `<div class="scope-ring"><canvas class="scope-canvas"></canvas><div class="scope-label" id="scope-label">גע ביבשת או באוקיינוס!</div></div>
         <button class="fc-close scope-close" aria-label="סגירה">${KQ.Art.ICON.close}</button>`;
       this.room.parentNode.appendChild(ov);
       let g = null;
-      g = Globe(ov.querySelector('.scope-canvas'), { cx: 0.5, cy: 0.5, r: 0.47, idle: 6, onTap: (reg, x, y) => {
+      g = Globe(ov.querySelector('.scope-canvas'), { cx: 0.5, cy: 0.5, r: 0.47, idle: 6, oceans: true, onTap: (reg, x, y, ocean) => {
+        const lab = ov.querySelector('#scope-label'), pop = () => { lab.classList.remove('pop'); void lab.offsetWidth; lab.classList.add('pop'); };
+        if (ocean) {   // the sea: which ocean
+          g.hi = null; g.hiOcean = ocean.id; KQ.Audio.play('swish'); KQ.FX.burst(x, y, '#7fdcff', 16);
+          lab.textContent = ocean.name; lab.style.color = '#7fdcff'; pop();
+          KQ.Voice.say(ocean.name + '!'); KQ.Ach.mark('oceans', ocean.id); return;
+        }
         if (!reg || !REGION_NAME[reg]) return;
-        g.hi = reg; KQ.Audio.play('sparkle'); KQ.FX.burst(x, y, REGION[reg], 16);
-        const lab = ov.querySelector('#scope-label'); lab.textContent = REGION_NAME[reg]; lab.style.color = REGION[reg];
-        lab.classList.remove('pop'); void lab.offsetWidth; lab.classList.add('pop');
+        g.hi = reg; g.hiOcean = null; KQ.Audio.play('sparkle'); KQ.FX.burst(x, y, REGION[reg], 16);
+        lab.textContent = REGION_NAME[reg]; lab.style.color = REGION[reg]; pop();
         KQ.Voice.say(REGION_NAME[reg] + '!'); KQ.Ach.mark('scope', reg);
       } });
       ov.querySelector('.scope-close').onclick = () => { KQ.Audio.play('click'); g.alive = false; ov.remove(); };
@@ -210,11 +255,11 @@
       const sp = this.room.querySelector('#speaker'), d = this.game.store.data;
       if (Jukebox.on) {
         Jukebox.stop(); sp.classList.remove('on'); this.room.classList.remove('party');
-        KQ.Audio.music('menu'); this.dance(false); return;
+        KQ.Audio.hush(false); this.dance(false); return;
       }
       const i = d.speakerSong == null ? 0 : (d.speakerSong + 1) % SONGS.length;   // the next song, in turn
       d.speakerSong = i; this.game.store.save();
-      KQ.Audio.music(null);
+      KQ.Audio.hush(true);
       if (!Jukebox.play(i)) return;
       sp.classList.add('on'); sp.querySelector('.sp-name').textContent = SONGS[i].name; KQ.Ach.mark('songs', i);
       this.room.classList.add('party'); this.room.style.setProperty('--beat', Jukebox.beat + 's');
@@ -240,7 +285,7 @@
       el.addEventListener('pointerdown', (e) => {
         e.stopPropagation(); e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {}
         if (b.holder) { b.holder.mode = 'idle'; b.holder = null; }
-        down = { h: [] }; b.rest = false; b.vx = b.vy = 0; b.held = true;
+        down = { h: [] }; b.rest = false; b.vx = b.vy = 0; b.held = true; b.scored = false;
       });
       el.addEventListener('pointermove', (e) => {
         if (!down) return;
@@ -273,7 +318,9 @@
         this.placeBall(); return;
       }
       if (!b.rest) {
+        const fy = this.floorY(), rad = b.el.offsetHeight / 2, prevMid = fy - b.y - rad;
         b.vy -= 2000 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+        if (b.vy < 0 && !b.scored) b.scored = KQ.Crew.hoopHit(b, prevMid, fy - b.y - rad, b.x);   // a basket with the ball!
         if (b.x < 20 || b.x > innerWidth - 20) { b.x = clamp(b.x, 20, innerWidth - 20); b.vx = -b.vx * 0.7; KQ.Audio.play('pop'); }
         if (b.y <= 0) { b.y = 0; if (b.vy < -160) { b.vy = -b.vy * 0.55; KQ.Audio.play('boing'); } else b.vy = 0; b.vx *= 0.985; }
         if (b.y === 0 && b.vy === 0 && Math.abs(b.vx) < 12) { b.rest = true; b.vx = 0; }

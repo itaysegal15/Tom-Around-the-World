@@ -20,7 +20,7 @@ C.milestones.forEach((m) => { add('הגעת אל ' + m.name + '!'); add(m.moon.n
 C.secretMoons.forEach((m) => add(m.name));
 (C.pets || []).forEach((p) => add(p.name + '!'));
 add('כבר יש לך את הירח הזה!');
-['אירופה!', 'אסיה!', 'אפריקה!', 'צפון אמריקה!', 'דרום אמריקה!', 'אוקיאניה!', 'הטלסקופ!'].forEach((t) => add(t, null, 'cheer')); // the room's telescope
+['אירופה!', 'אסיה!', 'אפריקה!', 'צפון אמריקה!', 'דרום אמריקה!', 'אוסטרליה!', 'אנטארקטיקה!', 'הטלסקופ!', 'האוקיינוס השקט!', 'האוקיינוס האטלנטי!', 'האוקיינוס ההודי!', 'האוקיינוס הארקטי!', 'האוקיינוס הדרומי!'].forEach((t) => add(t, null, 'cheer')); // the room's telescope
 KQ.LANDMARKS.forEach((l) => { add(l.name + '!'); add(l.fact, null, 'info'); });
 KQ.SOLAR.forEach((b) => { add(b.name + '!'); b.facts.forEach((f) => add(f, null, 'info')); });
 // shop, spaceship room and surprise guests
@@ -38,6 +38,7 @@ Object.entries(NAMES).forEach(([ch, n]) => add('האות ' + ch + '!', 'הָאו
 C.milestones.forEach((m) => { const ch = [...m.name].find((x) => /[\u05D0-\u05EA]/.test(x)); add(`ירח ה־${ch}׳ של ${m.name}`, `יָרֵחַ הָאוֹת ${NAMES[ch]} שֶׁל ${m.name}`); });
 C.milestones.forEach((m) => add(`ירח העין החדה של ${m.name}`)); // the odd-flag game
 add('מצא את היוצא דופן!');
+['מסביב לעולם!', 'מסע האותיות בחלל!', 'תפוס את הדגל!', 'טיול חופשי!'].forEach((t) => add(t)); // the home screen read aloud
 ['תום מסביב לעולם!', 'החללית של תום!', 'הדרכון של תום!'].forEach((t) => add(t));
 countries.forEach((c) => { const n = 'מדבקה של ' + names.get(c.c); add(n + '!'); add('קנית ' + n + '!'); });
 ['לב נוסף', 'מריו', 'אסטרו בוט', 'סוניק', 'צ׳ייס', 'גריזי', 'הלמינגס', 'בובספוג', 'ספיירו', 'קראש', 'טום', 'ג׳רי'].forEach((n) => add(n + '!'));

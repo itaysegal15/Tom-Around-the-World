@@ -13,7 +13,7 @@
     const s = d.stats;
     if (s.coins == null) s.coins = d.coins || 0;          // coins collected so far (spending doesn't lower it)
     ['catchTotal', 'baskets', 'fetch'].forEach((k) => { if (s[k] == null) s[k] = 0; });
-    ['catchChars', 'songs', 'scope', 'days'].forEach((k) => { if (!s[k]) s[k] = {}; });
+    ['catchChars', 'songs', 'scope', 'oceans', 'days'].forEach((k) => { if (!s[k]) s[k] = {}; });
     return s;
   };
   const n = (o) => Object.keys(o).length;
@@ -27,7 +27,8 @@
     ['s-loyal', (s) => Object.values(s.catchChars).some((v) => v >= 10)],
     ['s-basket', (s) => s.baskets >= 10],
     ['s-dj', (s) => n(s.songs) >= 5],
-    ['s-scope', (s) => REGIONS.every((r) => s.scope[r])],
+    ['s-scope', (s) => [...REGIONS, 'antarctica'].every((r) => s.scope[r])],
+    ['s-oceans', (s) => n(s.oceans) >= 5],
     ['s-fetch', (s) => s.fetch >= 10],
     ['s-days5', (s) => n(s.days) >= 5],
     ['s-pass50', () => passport().length >= 50], ['s-pass100', () => passport().length >= 100],
