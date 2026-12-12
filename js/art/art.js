@@ -286,7 +286,7 @@ ${ringBack ? ringEl('back') : ''}${id === 'haumea' ? `<g transform="translate(${
     } else if (p.letter) { // a big Hebrew letter (the letters game's moons)
       inner = `<circle cx="50" cy="50" r="30" fill="${shade(c, 45)}" opacity=".6"/><text x="50" y="66" text-anchor="middle" font-family="Varela Round, Arial, sans-serif" font-weight="700" font-size="46" fill="#fff" stroke="#1b2466" stroke-width="3" paint-order="stroke">${p.letter}</text>`;
     } else if (p.sprite) { // a character picture (e.g. the surprise guests) inside the window
-      inner = `<rect x="20" y="20" width="60" height="60" fill="${shade(c, 40)}" opacity=".55"/><image href="${p.sprite}" x="23" y="24" width="54" height="54" preserveAspectRatio="xMidYMid meet" style="image-rendering:${p.pixel ? 'pixelated' : 'auto'}"/>`;
+      inner = `<rect x="20" y="20" width="60" height="60" fill="${shade(c, 40)}" opacity=".55"/><image href="${p.sprite}" x="23" y="24" width="54" height="54" preserveAspectRatio="xMidYMid meet" style="image-rendering:auto"/>`;
     } else if (p.map) {
       inner = `<image href="${mapPicture(p.map)}" x="19" y="19" width="62" height="62"/>`;
     } else {
