@@ -153,7 +153,7 @@
       KQ.Eggs.menuVisit();
       $('m-moons').onclick = () => { KQ.Audio.play('click'); this.openCollection(game); };
       $('m-shop').onclick = () => KQ.Shop.open(game);
-      $('m-catch').onclick = () => { KQ.Audio.unlock(); KQ.Catch.open(); };   // (its own screen has "continue"; it asks there before a new game)
+      $('m-catch').onclick = fresh(sd.catchSave, () => { KQ.Audio.unlock(); KQ.Catch.open(); });
       $('m-letters').onclick = fresh(sd.savedLetters, () => KQ.Letters.open());
       if ($('m-letters-go')) $('m-letters-go').onclick = () => KQ.Letters.open(true);
       $('m-odd').onclick = fresh(sd.savedOdd, () => KQ.Odd.open());
@@ -320,8 +320,7 @@
           <div class="toggle-row"><span>מצב מפתח 🔒</span><button class="switch ${s.dev ? 'on' : ''}" id="s-dev" aria-label="מצב מפתח"></button></div></div>
         <div class="set-actions">
           <button class="btn small blue" id="s-slots">החלפת שמירה</button>
-          <button class="btn small purple" id="s-backup">גיבוי ושחזור 🔒</button>
-          <button class="btn small" id="s-about">אודות</button></div></div>`;
+          <button class="btn small purple" id="s-backup">גיבוי ושחזור 🔒</button></div></div>`;
       $('s-dev').onclick = () => {
         KQ.Audio.play('click');
         const flip = () => { s.dev = !s.dev; $('s-dev').classList.toggle('on', s.dev); game.applySettings(); game.store.save(); };
@@ -341,42 +340,6 @@
       $('s-close').onclick = () => { KQ.Audio.play('click'); this.hide('settings'); };
       $('s-backup').onclick = () => { KQ.Audio.play('click'); this.password().then((ok) => ok && this.openBackup(game)); };
       $('s-slots').onclick = () => { KQ.Audio.play('click'); this.hide('settings'); this.hide('pause'); if (game.run || game.mode !== 'menu') game.toMenu(); KQ.Intro.open({ slots: true }); };
-      $('s-about').onclick = () => { KQ.Audio.play('click'); this.openAbout(game); };
-      this.show('settings');
-    },
-
-    // Settings -> About: the version on this phone, when it was made, and whether all of the game is saved here
-    openAbout(game) {
-      const el = $('settings'), v = window.KQ_VERSION || '?', b = window.KQ_BUILT || '';
-      const date = b ? b.split('-').reverse().join('.') : '';
-      el.innerHTML = `<div class="modal-card settings-card set2 about-card"><div class="set-head"><h2>אודות</h2><button class="set-x" id="ab-close" aria-label="סגור">${A().ICON.close}</button></div>
-        <div class="ab-name">${esc(KOBI_CONFIG.title.main)} ${esc(KOBI_CONFIG.title.sub)}</div>
-        <div class="ab-rows">
-          <div class="ab-row"><span>גרסה</span><b>${esc(v)}</b></div>
-          ${date ? `<div class="ab-row"><span>עודכן</span><b>${esc(date)}</b></div>` : ''}
-          <div class="ab-row"><span>שמור בטלפון</span><b id="ab-saved">...</b></div>
-          <div class="ab-row"><span>עדכונים</span><b id="ab-upd">אוטומטיים</b></div>
-        </div>
-        <div class="set-actions"><button class="btn small blue" id="ab-check">בדיקת עדכון</button><button class="btn small purple" id="ab-back">חזרה להגדרות</button></div></div>`;
-      const mb = (n) => (n / 1048576).toFixed(0);
-      KQ.Preload.status().then((st) => {
-        const t = $('ab-saved'); if (!t) return;
-        if (!st) { t.textContent = 'לא זמין כאן'; return; }
-        const L = (x) => '\u2066' + x + ' MB\u2069';   // (MB stays left-to-right inside the Hebrew)
-        t.textContent = st.have >= st.total ? `הכל, ${L(mb(st.total))} ✓ עובד בלי אינטרנט` : `${L(mb(st.have))} מתוך ${L(mb(st.total))}`;
-      });
-      $('ab-close').onclick = () => { KQ.Audio.play('click'); this.hide('settings'); };
-      $('ab-back').onclick = () => this.openSettings(game);
-      $('ab-check').onclick = async () => {
-        KQ.Audio.play('click');
-        const u = $('ab-upd'); u.textContent = 'בודק...';
-        try {
-          const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
-          if (!reg) { u.textContent = 'לא זמין כאן'; return; }
-          await reg.update();
-          u.textContent = (reg.installing || reg.waiting) ? 'יש גרסה חדשה! תיכנס בפתיחה הבאה' : 'זו הגרסה הכי חדשה ✓';
-        } catch (e) { u.textContent = navigator.onLine === false ? 'אין אינטרנט כרגע' : 'לא הצלחתי לבדוק'; }
-      };
       this.show('settings');
     },
 
@@ -505,16 +468,15 @@
           hurry = !!skipped;
           const hint = this.hintOf(moon), nameItem = moon.say ? { text: moon.name, say: moon.say } : { text: moon.name + '!' };
           said = (async () => {   // (waits for whatever is being said – e.g. "a new record!" – to end)
-            await Promise.race([KQ.Voice.say(nameItem), new Promise((r) => setTimeout(r, 4000))]);
+            await Promise.race([KQ.Voice.say(nameItem), new Promise((r) => setTimeout(r, 6000))]);
             if (hurry || !hint || finished) return;
             await new Promise((r) => setTimeout(r, 250));
             if (hurry || finished) return;
-            await Promise.race([KQ.Voice.say({ text: hint }), new Promise((r) => setTimeout(r, 4500))]);
+            await Promise.race([KQ.Voice.say({ text: hint }), new Promise((r) => setTimeout(r, 8000))]);
           })();
           // (also a minimum time from the length of what is read, in case something else cuts the voice short)
-          const readMs = Math.min(7000, 1400 + ((moon.name || '') + (skipped ? '' : hint || '')).length * 75);
+          const readMs = Math.min(9000, 1400 + ((moon.name || '') + (skipped ? '' : hint || '')).length * 75);
           Promise.all([said, new Promise((r) => setTimeout(r, Math.max(readMs, moon.gold ? 3200 : 2600)))]).then(() => leave());
-          setTimeout(() => leave(), 9000);   // never longer than this, even when the voice is slow to come
         };
         const leave = () => {
           if (finished) return; finished = true;

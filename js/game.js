@@ -189,10 +189,6 @@
       onFrame: (x, y, a, t) => { if (t > 0.05 && t < 0.92 && frame++ % 2 === 0) KQ.FX.trail(x, y, a); },
     });
     if (this.run !== r) return;
-    // the 3 flags are drawn before the cards come up (no empty white card while a flag loads)
-    const imgs = [...$('cards').querySelectorAll('img')];
-    await Promise.race([Promise.all(imgs.map((im) => (im.decode ? im.decode().catch(() => {}) : null))), sleep(900)]);
-    if (this.run !== r) return;
     if (this.state === 'paused') { r.pendingArrive = true; return; }
     this.arrive();
   };
@@ -604,7 +600,7 @@
     if (this.mode === 'catch') { KQ.Catch.keep(); KQ.Catch.stop(); KQ.Catch.leaveHud(); KQ.Screens.hide('catch'); }
     this.mode = 'menu';
     this.run = null; this.state = 'idle';
-    KQ.Voice.stop();
+    KQ.Voice.reset();   // leaving the game: nothing it was saying goes on (also a paused line)
     cancelAnimationFrame(this.map.raf);
     $('hud').hidden = true; $('bar').hidden = true;
     this.map.clearTarget();

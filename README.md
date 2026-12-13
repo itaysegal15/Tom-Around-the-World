@@ -14,7 +14,7 @@ The Claude preview runs inside Claude's page. That page doesn't allow installing
 
 **GitHub Pages (alternative)**: create a repository, upload the folder contents, then go to Settings → Pages → "Deploy from branch". Then follow steps 3–5 with the `https://<user>.github.io/<repo>/` address.
 
-**Updating later:** run `python3 tools/make-sw.py <new version number>` (e.g. `109`), then upload. That rewrites `files.js` (every file with a content hash) and `sw.js`. The version shows in **Settings → אודות**. On the first start the game downloads everything (flags, pictures, sounds) with a % bar, so it then works fully offline; after an update only the changed files are downloaded.
+**Updating later:** replace the files on the host (drag the folder to Netlify again). If you added your own files, run `python3 tools/make-sw.py` first. Then change the `CACHE` name in `sw.js` (e.g. `kobi-atlas-v6`) so installed phones fetch the new version.
 
 **Fullscreen:** the installed app is always fullscreen. In a normal browser tab, **Settings → מסך מלא** switches fullscreen on and off. That uses the browser's Fullscreen API.
 

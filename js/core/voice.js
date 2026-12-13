@@ -32,7 +32,7 @@
   async function turn(cut) {
     if (cut || performance.now() - tapped < 600) { stop(); return token; }
     const t = token, t0 = performance.now();
-    while ((talking > 0 || paused || (synth && synth.speaking)) && performance.now() - t0 < 15000) {
+    while ((talking > 0 || paused) && performance.now() - t0 < 15000) {
       await sleepMs(80);
       if (t !== token) return -1;   // stopped meanwhile (a tap, leaving the game): this line is dropped
     }
@@ -40,10 +40,29 @@
   }
   const live = new Set(); // keep utterances referenced (Chrome drops events of garbage-collected ones)
 
-  function stop() {
+  const active = new Set();   // the lines being said now (their "finished" functions)
+  /* While the game is paused (another screen is open over it), the paused line is kept aside, and what
+     that screen says goes through its own small channel – so the paused line goes on later from where it was. */
+  let ov = null, ovTok = 0, ovDone = null;
+  function stopOverlay() { ovTok++; if (ov) { try { ov.pause(); } catch (e) {} ov = null; } if (ovDone) { const d = ovDone; ovDone = null; d(); } }
+  function overlayOne(item, t) {
+    return new Promise((res) => {
+      const src = item.audio || (window.KOBI_VOICE_PACK || {})[item.text];
+      if (!enabled || t !== ovTok || !src) return setTimeout(res, src || !enabled ? 0 : 400);
+      const a = ov = new Audio(/^https?:/.test(src) ? src : (window.KOBI_VOICE_BASE || '') + src);
+      let over = false; const end = () => { if (over) return; over = true; if (ovDone === end) ovDone = null; res(); };
+      ovDone = end; a.onended = a.onerror = end; a.play().catch(end);
+      setTimeout(end, 900 + (item.text || '').length * 110 + 3000);
+    });
+  }
+  // everything stops – also a paused line (leaving the game)
+  function reset() { paused = false; pausedAudio = null; stopOverlay(); stopMain(); }
+  function stop() { if (paused) { stopOverlay(); return; } stopMain(); }   // while paused only the screen on top is stopped
+  function stopMain() {
     token++;
     if (currentAudio) { try { currentAudio.pause(); } catch (e) {} currentAudio = null; }
     if (synth && (synth.speaking || synth.pending)) { try { synth.cancel(); } catch (e) {} lastCancel = performance.now(); }
+    [...active].forEach((f) => f());   // what was cut is finished now (so the next line doesn't wait for it)
   }
 
   // speak one item: { text, audio }. Returns a promise resolved when finished (or timed out).
@@ -55,7 +74,8 @@
       if (!enabled || myToken !== token) { began(); return res(); }
       talking++;
       let over = false;
-      const resolve = () => { began(); if (!over) { over = true; talking = Math.max(0, talking - 1); } res(); };
+      const resolve = () => { began(); active.delete(resolve); if (!over) { over = true; talking = Math.max(0, talking - 1); } res(); };
+      active.add(resolve);
       setTimeout(began, 2500);   // never wait for ever for the start
       const done = () => { clearTimeout(guard); resolve(); };
       const est = 900 + (item.text || '').length * 110;
@@ -106,6 +126,7 @@
     hasHebrew() { return !!synth && failures < 3; },
     voiceName() { pickVoice(); return heVoice ? heVoice.name : ''; },
     stop,
+    reset,
     // the game is paused / another screen is open: the clip stops where it is, and goes on from there on resume()
     pause() {
       if (paused) return; paused = true;
@@ -113,7 +134,7 @@
       if (synth && synth.speaking) { try { synth.pause(); } catch (e) {} }
     },
     resume() {
-      if (!paused) return; paused = false;
+      if (!paused) return; stopOverlay(); paused = false;
       if (pausedAudio && pausedAudio === currentAudio) { pausedAudio.play().catch(() => { if (pausedAudio && pausedAudio.onended) pausedAudio.onended(); }); }
       pausedAudio = null;
       if (synth && synth.paused) { try { synth.resume(); } catch (e) {} }
@@ -135,6 +156,9 @@
        otherwise it waits for it to end. */
     say(item, opts = {}) {
       if (typeof item === 'string') item = { text: item };
+      if (paused) {   // a screen over the paused game: its own channel (the paused line stays where it is)
+        stopOverlay(); const p = overlayOne(item, ovTok); p.started = p; return p;
+      }
       let st; const started = new Promise((r) => (st = r));
       const p = turn(opts.cut).then(async (t) => {
         if (t < 0) { st(); return; }
@@ -159,6 +183,11 @@
     /* read a list in sequence; onEach(i) fires as each item starts (for highlighting). */
     /* opts: { rate, pitch, pause } – e.g. slower, warmer narration with longer pauses for country facts */
     async sequence(items, onEach, opts = {}) {
+      if (paused) {
+        stopOverlay(); const t = ovTok;
+        for (let i = 0; i < items.length; i++) { if (t !== ovTok) return; onEach && onEach(i); await overlayOne(items[i], t); }
+        onEach && onEach(-1); return;
+      }
       const t = await turn(opts.cut);
       if (t < 0) return;
       await waitUnpaused(); if (t !== token) return;
