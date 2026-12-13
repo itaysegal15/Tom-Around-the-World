@@ -258,5 +258,841 @@
  "puerto": {
   "page": "https://en.wikipedia.org/wiki/Puerto_Princesa_Subterranean_River_National_Park",
   "file": "https://commons.wikimedia.org/wiki/File:Puerto-Princesa_Subterranean_River_National_Park-112012.jpg"
+ },
+ "an-lion": {
+  "page": "https://en.wikipedia.org/wiki/Lion",
+  "file": "https://commons.wikimedia.org/wiki/File:020_The_lion_king_Snyggve_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg"
+ },
+ "an-tiger": {
+  "page": "https://en.wikipedia.org/wiki/Tiger",
+  "file": "https://commons.wikimedia.org/wiki/File:Bengal_tiger_(Panthera_tigris_tigris)_female_3_crop.jpg"
+ },
+ "an-leopard": {
+  "page": "https://en.wikipedia.org/wiki/Leopard",
+  "file": "https://commons.wikimedia.org/wiki/File:African_leopard_male_(cropped).jpg"
+ },
+ "an-cheetah": {
+  "page": "https://en.wikipedia.org/wiki/Cheetah",
+  "file": "https://commons.wikimedia.org/wiki/File:Male_cheetah_facing_left_in_South_Africa.jpg"
+ },
+ "an-jaguar": {
+  "page": "https://en.wikipedia.org/wiki/Jaguar",
+  "file": "https://commons.wikimedia.org/wiki/File:Standing_jaguar.jpg"
+ },
+ "an-snowleopard": {
+  "page": "https://en.wikipedia.org/wiki/Snow_leopard",
+  "file": "https://commons.wikimedia.org/wiki/File:Irbis4.JPG"
+ },
+ "an-vancat": {
+  "page": "https://en.wikipedia.org/wiki/Turkish_Van",
+  "file": "https://commons.wikimedia.org/wiki/File:Turkish_Van_cat_transparent_(cropped).png"
+ },
+ "an-elephant": {
+  "page": "https://en.wikipedia.org/wiki/African_bush_elephant",
+  "file": "https://commons.wikimedia.org/wiki/File:178_Male_African_bush_elephant_in_Etosha_National_Park_Photo_by_Giles_Laurent.jpg"
+ },
+ "an-asianelephant": {
+  "page": "https://en.wikipedia.org/wiki/Asian_elephant",
+  "file": "https://commons.wikimedia.org/wiki/File:Elephas_maximus_(Bandipur).jpg"
+ },
+ "an-giraffe": {
+  "page": "https://en.wikipedia.org/wiki/Giraffe",
+  "file": "https://commons.wikimedia.org/wiki/File:Giraffe_Mikumi_National_Park.jpg"
+ },
+ "an-zebra": {
+  "page": "https://en.wikipedia.org/wiki/Plains_zebra",
+  "file": "https://commons.wikimedia.org/wiki/File:Equus_quagga_burchellii_-_Etosha,_2014.jpg"
+ },
+ "an-horse": {
+  "page": "https://en.wikipedia.org/wiki/Horse",
+  "file": "https://commons.wikimedia.org/wiki/File:Nokota_Horses_cropped.jpg"
+ },
+ "an-hippo": {
+  "page": "https://en.wikipedia.org/wiki/Hippopotamus",
+  "file": "https://commons.wikimedia.org/wiki/File:Portrait_Hippopotamus_in_the_water.jpg"
+ },
+ "an-rhino": {
+  "page": "https://en.wikipedia.org/wiki/Rhinoceros",
+  "file": "https://commons.wikimedia.org/wiki/File:081_White_rhinoceros_(male)_in_the_Kalahari_Desert_of_Namibia_Photo_by_Giles_Laurent.jpg"
+ },
+ "an-gorilla": {
+  "page": "https://en.wikipedia.org/wiki/Gorilla",
+  "file": "https://commons.wikimedia.org/wiki/File:Gorille_des_plaines_de_l'ouest_\u00e0_l'Espace_Zoologique.jpg"
+ },
+ "an-chimp": {
+  "page": "https://en.wikipedia.org/wiki/Chimpanzee",
+  "file": "https://commons.wikimedia.org/wiki/File:015_Chimpanzee_at_Kibale_forest_National_Park_Photo_by_Giles_Laurent.jpg"
+ },
+ "an-orangutan": {
+  "page": "https://en.wikipedia.org/wiki/Orangutan",
+  "file": "https://commons.wikimedia.org/wiki/File:Orang_Utan,_Semenggok_Forest_Reserve,_Sarawak,_Borneo,_Malaysia.JPG"
+ },
+ "an-lemur": {
+  "page": "https://en.wikipedia.org/wiki/Ring-tailed_lemur",
+  "file": "https://commons.wikimedia.org/wiki/File:Ring-tailed_lemur_(Lemur_catta).jpg"
+ },
+ "an-proboscis": {
+  "page": "https://en.wikipedia.org/wiki/Proboscis_monkey",
+  "file": "https://commons.wikimedia.org/wiki/File:Proboscis_Monkey_in_Borneo.jpg"
+ },
+ "an-macaque": {
+  "page": "https://en.wikipedia.org/wiki/Japanese_macaque",
+  "file": "https://commons.wikimedia.org/wiki/File:Japanese_Snow_Monkey_(Macaque)_Mother_Grooms_Her_Young.jpg"
+ },
+ "an-barbary": {
+  "page": "https://en.wikipedia.org/wiki/Barbary_macaque",
+  "file": "https://commons.wikimedia.org/wiki/File:Macaca_sylvanus.Mother_and_baby.jpg"
+ },
+ "an-baboon": {
+  "page": "https://en.wikipedia.org/wiki/Baboon",
+  "file": "https://commons.wikimedia.org/wiki/File:Olive_baboon_Ngorongoro.jpg"
+ },
+ "an-mandrill": {
+  "page": "https://en.wikipedia.org/wiki/Mandrill",
+  "file": "https://commons.wikimedia.org/wiki/File:Mandrill_Albert_September_2015_Zoo_Berlin_(2).jpg"
+ },
+ "an-greenmonkey": {
+  "page": "https://en.wikipedia.org/wiki/Green_monkey",
+  "file": "https://commons.wikimedia.org/wiki/File:Gambia06Bijilo0015_(5421078756).jpg"
+ },
+ "an-sloth": {
+  "page": "https://en.wikipedia.org/wiki/Sloth",
+  "file": "https://commons.wikimedia.org/wiki/File:Bicho-pregui\u00e7a_3.jpg"
+ },
+ "an-kangaroo": {
+  "page": "https://en.wikipedia.org/wiki/Kangaroo",
+  "file": "https://commons.wikimedia.org/wiki/File:Forester_kangaroo_(Macropus_giganteus_tasmaniensis)_juvenile_hopping_Esk_Valley.jpg"
+ },
+ "an-koala": {
+  "page": "https://en.wikipedia.org/wiki/Koala",
+  "file": "https://commons.wikimedia.org/wiki/File:Koala_climbing_tree.jpg"
+ },
+ "an-panda": {
+  "page": "https://en.wikipedia.org/wiki/Giant_panda",
+  "file": "https://commons.wikimedia.org/wiki/File:Grosser_Panda.JPG"
+ },
+ "an-brownbear": {
+  "page": "https://en.wikipedia.org/wiki/Brown_bear",
+  "file": "https://commons.wikimedia.org/wiki/File:2010-kodiak-bear-1.jpg"
+ },
+ "an-blackbear": {
+  "page": "https://en.wikipedia.org/wiki/Asian_black_bear",
+  "file": "https://commons.wikimedia.org/wiki/File:Ursus_thibetanus_3_(Wroclaw_zoo).JPG"
+ },
+ "an-polarbear": {
+  "page": "https://en.wikipedia.org/wiki/Polar_bear",
+  "file": "https://commons.wikimedia.org/wiki/File:Polar_Bear_-_Alaska_(cropped).jpg"
+ },
+ "an-wolf": {
+  "page": "https://en.wikipedia.org/wiki/Wolf",
+  "file": "https://commons.wikimedia.org/wiki/File:Eurasian_wolf_2.jpg"
+ },
+ "an-arcticfox": {
+  "page": "https://en.wikipedia.org/wiki/Arctic_fox",
+  "file": "https://commons.wikimedia.org/wiki/File:Vulpes_lagopus_in_Iceland_(cropped_3).jpg"
+ },
+ "an-fennec": {
+  "page": "https://en.wikipedia.org/wiki/Fennec_fox",
+  "file": "https://commons.wikimedia.org/wiki/File:Fennec_Fox_Vulpes_zerda.jpg"
+ },
+ "an-dalmatian": {
+  "page": "https://en.wikipedia.org/wiki/Dalmatian_dog",
+  "file": "https://commons.wikimedia.org/wiki/File:Sun_Dog_Dalmatian.jpg"
+ },
+ "an-moose": {
+  "page": "https://en.wikipedia.org/wiki/Moose",
+  "file": "https://commons.wikimedia.org/wiki/File:Alaska_moose.jpg"
+ },
+ "an-reindeer": {
+  "page": "https://en.wikipedia.org/wiki/Reindeer",
+  "file": "https://commons.wikimedia.org/wiki/File:Reinbukken_p\u00e5_frisk_gr\u00f8nt_beite._-_panoramio.jpg"
+ },
+ "an-gazelle": {
+  "page": "https://en.wikipedia.org/wiki/Gazelle",
+  "file": "https://commons.wikimedia.org/wiki/File:Chinkara_in_Tal_Chhapar_Sanctuary_November_2025_by_Tisha_Mukherjee_01.jpg"
+ },
+ "an-ibex": {
+  "page": "https://en.wikipedia.org/wiki/Nubian_ibex",
+  "file": "https://commons.wikimedia.org/wiki/File:PikiWiki_Israel_38769_Male_Ibex.jpg"
+ },
+ "an-bison": {
+  "page": "https://en.wikipedia.org/wiki/Bison",
+  "file": "https://commons.wikimedia.org/wiki/File:American_bison_k5680-1.jpg"
+ },
+ "an-cow": {
+  "page": "https://en.wikipedia.org/wiki/Cattle",
+  "file": "https://commons.wikimedia.org/wiki/File:Cow_(Fleckvieh_breed)_Oeschinensee_Slaunger_2009-07-07.jpg"
+ },
+ "an-sheep": {
+  "page": "https://en.wikipedia.org/wiki/Sheep",
+  "file": "https://commons.wikimedia.org/wiki/File:Flock_of_sheep.jpg"
+ },
+ "an-waterbuffalo": {
+  "page": "https://en.wikipedia.org/wiki/Water_buffalo",
+  "file": "https://commons.wikimedia.org/wiki/File:Water_buffalo_at_Rinca.jpg"
+ },
+ "an-beaver": {
+  "page": "https://en.wikipedia.org/wiki/Beaver",
+  "file": "https://commons.wikimedia.org/wiki/File:American_Beaver.jpg"
+ },
+ "an-llama": {
+  "page": "https://en.wikipedia.org/wiki/Llama",
+  "file": "https://commons.wikimedia.org/wiki/File:Llamas,_Vernagt-Stausee,_Italy.jpg"
+ },
+ "an-alpaca": {
+  "page": "https://en.wikipedia.org/wiki/Alpaca",
+  "file": "https://commons.wikimedia.org/wiki/File:Alpaca_in_Higashiyama_Zoo_-_1.jpg"
+ },
+ "an-camel": {
+  "page": "https://en.wikipedia.org/wiki/Dromedary",
+  "file": "https://commons.wikimedia.org/wiki/File:Camelus_dromedarius_in_Nuweiba.jpg"
+ },
+ "an-bactrian": {
+  "page": "https://en.wikipedia.org/wiki/Bactrian_camel",
+  "file": "https://commons.wikimedia.org/wiki/File:Camelus_bactrianus_(55026866188).jpg"
+ },
+ "an-otter": {
+  "page": "https://en.wikipedia.org/wiki/Otter",
+  "file": "https://commons.wikimedia.org/wiki/File:Fischotter,_Lutra_Lutra.JPG"
+ },
+ "an-fruitbat": {
+  "page": "https://en.wikipedia.org/wiki/Pteropodidae",
+  "file": "https://commons.wikimedia.org/wiki/File:047_Indian_flying_fox_in_Keoladeo_National_Park_Photo_by_Giles_Laurent.jpg"
+ },
+ "an-whale": {
+  "page": "https://en.wikipedia.org/wiki/Fin_whale",
+  "file": "https://commons.wikimedia.org/wiki/File:Finhval_(1).jpg"
+ },
+ "an-dolphin": {
+  "page": "https://en.wikipedia.org/wiki/Dolphin",
+  "file": "https://commons.wikimedia.org/wiki/File:Tursiops_truncatus_01.jpg"
+ },
+ "an-seal": {
+  "page": "https://en.wikipedia.org/wiki/Harbor_seal",
+  "file": "https://commons.wikimedia.org/wiki/File:Common_seal_(Phoca_vitulina)_2.jpg"
+ },
+ "an-eagle": {
+  "page": "https://en.wikipedia.org/wiki/Bald_eagle",
+  "file": "https://commons.wikimedia.org/wiki/File:Bald_eagle_about_to_fly_in_Alaska_(2016).jpg"
+ },
+ "an-goldeneagle": {
+  "page": "https://en.wikipedia.org/wiki/Golden_eagle",
+  "file": "https://commons.wikimedia.org/wiki/File:015_Wild_Golden_Eagle_in_flight_at_Pfyn-Finges_(Switzerland)_Photo_by_Giles_Laurent.jpg"
+ },
+ "an-pheagle": {
+  "page": "https://en.wikipedia.org/wiki/Philippine_eagle",
+  "file": "https://commons.wikimedia.org/wiki/File:Pamarayeg_IIIx2_(cropped).jpg"
+ },
+ "an-condor": {
+  "page": "https://en.wikipedia.org/wiki/Andean_condor",
+  "file": "https://commons.wikimedia.org/wiki/File:AndeanCondorMale.jpg"
+ },
+ "an-falcon": {
+  "page": "https://en.wikipedia.org/wiki/Peregrine_falcon",
+  "file": "https://commons.wikimedia.org/wiki/File:Falco_peregrinus_m_Humber_Bay_Park_Toronto.jpg"
+ },
+ "an-parrot": {
+  "page": "https://en.wikipedia.org/wiki/Parrot",
+  "file": "https://commons.wikimedia.org/wiki/File:Rainbow_lorikeet_(Trichoglossus_moluccanus_moluccanus)_Sydney.jpg"
+ },
+ "an-quetzal": {
+  "page": "https://en.wikipedia.org/wiki/Resplendent_quetzal",
+  "file": "https://commons.wikimedia.org/wiki/File:Resplendent_quetzal_san_gerardo_de_dota_3.31.24_DSC_3989-topaz-denoiseraw.jpg"
+ },
+ "an-peacock": {
+  "page": "https://en.wikipedia.org/wiki/Indian_peafowl",
+  "file": "https://commons.wikimedia.org/wiki/File:Peacock_on_tree_(52077240794).jpg"
+ },
+ "an-rooster": {
+  "page": "https://en.wikipedia.org/wiki/Chicken",
+  "file": "https://commons.wikimedia.org/wiki/File:Male_and_female_chicken_sitting_together.jpg"
+ },
+ "an-flamingo": {
+  "page": "https://en.wikipedia.org/wiki/Flamingo",
+  "file": "https://commons.wikimedia.org/wiki/File:Flamingos_Laguna_Colorada.jpg"
+ },
+ "an-penguin": {
+  "page": "https://en.wikipedia.org/wiki/Penguin",
+  "file": "https://commons.wikimedia.org/wiki/File:South_Shetland-2016-Deception_Island\u2013Chinstrap_penguin_(Pygoscelis_antarctica)_04.jpg"
+ },
+ "an-owl": {
+  "page": "https://en.wikipedia.org/wiki/Owl",
+  "file": "https://commons.wikimedia.org/wiki/File:Bubo_bubo_sibiricus_-_01.JPG"
+ },
+ "an-swan": {
+  "page": "https://en.wikipedia.org/wiki/Mute_swan",
+  "file": "https://commons.wikimedia.org/wiki/File:CygneVaires.jpg"
+ },
+ "an-hoopoe": {
+  "page": "https://en.wikipedia.org/wiki/Common_hoopoe",
+  "file": "https://commons.wikimedia.org/wiki/File:Israel._Eurasian_Hoopoe_(6497645007).jpg"
+ },
+ "an-kiwi": {
+  "page": "https://en.wikipedia.org/wiki/Kiwi_(bird)",
+  "file": "https://commons.wikimedia.org/wiki/File:TeTuatahianui.jpg"
+ },
+ "an-hummingbird": {
+  "page": "https://en.wikipedia.org/wiki/Hummingbird",
+  "file": "https://commons.wikimedia.org/wiki/File:Trinidad_and_Tobago_hummingbirds_composite.jpg"
+ },
+ "an-corgi": {
+  "page": "https://en.wikipedia.org/wiki/Pembroke_Welsh_Corgi",
+  "file": "https://commons.wikimedia.org/wiki/File:Welsh_Pembroke_Corgi.jpg"
+ },
+ "an-paradise": {
+  "page": "https://en.wikipedia.org/wiki/Bird-of-paradise",
+  "file": "https://commons.wikimedia.org/wiki/File:Raggiana_Bird-of-Paradise_wild_5.jpg"
+ },
+ "an-dodo": {
+  "page": "https://en.wikipedia.org/wiki/Dodo",
+  "file": "https://commons.wikimedia.org/wiki/File:Oxford_Dodo_display.jpg"
+ },
+ "an-crocodile": {
+  "page": "https://en.wikipedia.org/wiki/Crocodile",
+  "file": "https://commons.wikimedia.org/wiki/File:Nile_crocodile_head.jpg"
+ },
+ "an-turtle": {
+  "page": "https://en.wikipedia.org/wiki/Sea_turtle",
+  "file": "https://commons.wikimedia.org/wiki/File:Chelonia_mydas_is_going_for_the_air_edit.jpg"
+ },
+ "an-giantturtle": {
+  "page": "https://en.wikipedia.org/wiki/Gal%C3%A1pagos_tortoise",
+  "file": "https://commons.wikimedia.org/wiki/File:Galapagos_giant_tortoise_Geochelone_elephantopus.jpg"
+ },
+ "an-komodo": {
+  "page": "https://en.wikipedia.org/wiki/Komodo_dragon",
+  "file": "https://commons.wikimedia.org/wiki/File:202306_Varanus_komodoensis.jpg"
+ },
+ "an-iguana": {
+  "page": "https://en.wikipedia.org/wiki/Green_iguana",
+  "file": "https://commons.wikimedia.org/wiki/File:Iguana_iguana_(male_resting).jpg"
+ },
+ "an-chameleon": {
+  "page": "https://en.wikipedia.org/wiki/Chameleon",
+  "file": "https://commons.wikimedia.org/wiki/File:Panther_Chameleon_738367_(cropped).jpg"
+ },
+ "an-anaconda": {
+  "page": "https://en.wikipedia.org/wiki/Green_anaconda",
+  "file": "https://commons.wikimedia.org/wiki/File:Sucuri_verde.jpg"
+ },
+ "an-frog": {
+  "page": "https://en.wikipedia.org/wiki/Poison_dart_frog",
+  "file": "https://commons.wikimedia.org/wiki/File:Blue-poison.dart.frog.and.Yellow-banded.dart.frog.arp.jpg"
+ },
+ "an-fish": {
+  "page": "https://en.wikipedia.org/wiki/Ocellaris_clownfish",
+  "file": "https://commons.wikimedia.org/wiki/File:Clown_fish_in_the_Andaman_Coral_Reef.jpg"
+ },
+ "an-butterfly": {
+  "page": "https://en.wikipedia.org/wiki/Monarch_butterfly",
+  "file": "https://commons.wikimedia.org/wiki/File:Monarch_Butterfly_Danaus_plexippus_Male_2664px.jpg"
+ },
+ "an-bee": {
+  "page": "https://en.wikipedia.org/wiki/Western_honey_bee",
+  "file": "https://commons.wikimedia.org/wiki/File:Apis_mellifera_Western_honey_bee.jpg"
+ },
+ "fd-pizza": {
+  "page": "https://en.wikipedia.org/wiki/Pizza_Margherita",
+  "file": "https://commons.wikimedia.org/wiki/File:Neapolitan_pizza_at_Trappica_(48701940197).jpg"
+ },
+ "fd-pasta": {
+  "page": "https://en.wikipedia.org/wiki/Spaghetti",
+  "file": "https://commons.wikimedia.org/wiki/File:Spaghettoni.jpg"
+ },
+ "fd-gelato": {
+  "page": "https://en.wikipedia.org/wiki/Gelato",
+  "file": "https://commons.wikimedia.org/wiki/File:Delicious_Gelato_on_display.jpg"
+ },
+ "fd-croissant": {
+  "page": "https://en.wikipedia.org/wiki/Croissant",
+  "file": "https://commons.wikimedia.org/wiki/File:Croissant-Petr_Kratochvil.jpg"
+ },
+ "fd-baguette": {
+  "page": "https://en.wikipedia.org/wiki/Baguette",
+  "file": "https://commons.wikimedia.org/wiki/File:Baguettes,_Paris,_France_-_panoramio.jpg"
+ },
+ "fd-crepe": {
+  "page": "https://en.wikipedia.org/wiki/Cr%C3%AApe",
+  "file": "https://commons.wikimedia.org/wiki/File:Crepes_dsc07085.jpg"
+ },
+ "fd-paella": {
+  "page": "https://en.wikipedia.org/wiki/Paella",
+  "file": "https://commons.wikimedia.org/wiki/File:01_Paella_Valenciana_original.jpg"
+ },
+ "fd-churros": {
+  "page": "https://en.wikipedia.org/wiki/Churro",
+  "file": "https://commons.wikimedia.org/wiki/File:Chocolate_con_churros_(27343655726).jpg"
+ },
+ "fd-pretzel": {
+  "page": "https://en.wikipedia.org/wiki/Pretzel",
+  "file": "https://commons.wikimedia.org/wiki/File:BrezelnSalz02_(cropped).JPG"
+ },
+ "fd-sausage": {
+  "page": "https://en.wikipedia.org/wiki/Bratwurst",
+  "file": "https://commons.wikimedia.org/wiki/File:German_Bratw\u00fcrste.jpg"
+ },
+ "fd-fishchips": {
+  "page": "https://en.wikipedia.org/wiki/Fish_and_chips",
+  "file": "https://commons.wikimedia.org/wiki/File:Fish_and_chips_blackpool.jpg"
+ },
+ "fd-stroopwafel": {
+  "page": "https://en.wikipedia.org/wiki/Stroopwafel",
+  "file": "https://commons.wikimedia.org/wiki/File:Stroopwafels_01.jpg"
+ },
+ "fd-waffle": {
+  "page": "https://en.wikipedia.org/wiki/Belgian_waffle",
+  "file": "https://commons.wikimedia.org/wiki/File:Waffle_with_strawberries_and_confectioner's_sugar.jpg"
+ },
+ "fd-fondue": {
+  "page": "https://en.wikipedia.org/wiki/Fondue",
+  "file": "https://commons.wikimedia.org/wiki/File:Fondue_dish.jpg"
+ },
+ "fd-swisschoc": {
+  "page": "https://en.wikipedia.org/wiki/Swiss_chocolate",
+  "file": "https://commons.wikimedia.org/wiki/File:L\u00e4derach.jpg"
+ },
+ "fd-schnitzel": {
+  "page": "https://en.wikipedia.org/wiki/Wiener_schnitzel",
+  "file": "https://commons.wikimedia.org/wiki/File:Wiener-Schnitzel02.jpg"
+ },
+ "fd-sachertorte": {
+  "page": "https://en.wikipedia.org/wiki/Sachertorte",
+  "file": "https://commons.wikimedia.org/wiki/File:Sachertorte_DSC03027.JPG"
+ },
+ "fd-goulash": {
+  "page": "https://en.wikipedia.org/wiki/Goulash",
+  "file": "https://commons.wikimedia.org/wiki/File:Gulyas080.jpg"
+ },
+ "fd-pierogi": {
+  "page": "https://en.wikipedia.org/wiki/Pierogi",
+  "file": "https://commons.wikimedia.org/wiki/File:Pierogi_z_mas\u0142em_-_2023.03.31.jpg"
+ },
+ "fd-borscht": {
+  "page": "https://en.wikipedia.org/wiki/Borscht",
+  "file": "https://commons.wikimedia.org/wiki/File:Borscht_served.jpg"
+ },
+ "fd-blini": {
+  "page": "https://en.wikipedia.org/wiki/Blini",
+  "file": "https://commons.wikimedia.org/wiki/File:50_\u0431\u043b\u0456\u043d\u043a\u043e\u045e_\u043d\u0430_\u0442\u0430\u043b\u0435\u0440\u0446\u044b_240_\u043c\u043c.jpg"
+ },
+ "fd-pelmeni": {
+  "page": "https://en.wikipedia.org/wiki/Pelmeni",
+  "file": "https://commons.wikimedia.org/wiki/File:Pelmeni_Russian.jpg"
+ },
+ "fd-gyros": {
+  "page": "https://en.wikipedia.org/wiki/Gyros",
+  "file": "https://commons.wikimedia.org/wiki/File:Pita_giros.JPG"
+ },
+ "fd-greeksalad": {
+  "page": "https://en.wikipedia.org/wiki/Greek_salad",
+  "file": "https://commons.wikimedia.org/wiki/File:Greece_Food_Horiatiki.JPG"
+ },
+ "fd-pasteldenata": {
+  "page": "https://en.wikipedia.org/wiki/Pastel_de_nata",
+  "file": "https://commons.wikimedia.org/wiki/File:Pasteis_de_Belem.jpg"
+ },
+ "fd-meatballs": {
+  "page": "https://en.wikipedia.org/wiki/Meatball",
+  "file": "https://commons.wikimedia.org/wiki/File:Soup_with_meatballs-01.jpg"
+ },
+ "fd-cinnamonbun": {
+  "page": "https://en.wikipedia.org/wiki/Cinnamon_roll",
+  "file": "https://commons.wikimedia.org/wiki/File:Cinnamon_roll_in_Stockholm.jpg"
+ },
+ "fd-smorrebrod": {
+  "page": "https://en.wikipedia.org/wiki/Sm%C3%B8rrebr%C3%B8d",
+  "file": "https://commons.wikimedia.org/wiki/File:Ida_Davidsen_udsnit_af_glasmontren.JPG"
+ },
+ "fd-salmon": {
+  "page": "https://en.wikipedia.org/wiki/Salmon_as_food",
+  "file": "https://commons.wikimedia.org/wiki/File:Sashimi_-_Maguro_Restaurant,_Bangna,_Bangkok_(44856596864).jpg"
+ },
+ "fd-karelian": {
+  "page": "https://en.wikipedia.org/wiki/Karelian_pasty",
+  "file": "https://commons.wikimedia.org/wiki/File:Karjalanpiirakka-20060227.jpg"
+ },
+ "fd-irishstew": {
+  "page": "https://en.wikipedia.org/wiki/Irish_stew",
+  "file": "https://commons.wikimedia.org/wiki/File:Irish_Beef_Stew_(34046928633).jpg"
+ },
+ "fd-trdelnik": {
+  "page": "https://en.wikipedia.org/wiki/Trdeln%C3%ADk",
+  "file": "https://commons.wikimedia.org/wiki/File:Trdeln\u00edk-Basket-20101.JPG"
+ },
+ "fd-sarmale": {
+  "page": "https://en.wikipedia.org/wiki/Stuffed_leaves",
+  "file": "https://commons.wikimedia.org/wiki/File:Yaprak_sarma,_Kayseri_style.jpg"
+ },
+ "fd-cevapi": {
+  "page": "https://en.wikipedia.org/wiki/%C4%86evapi",
+  "file": "https://commons.wikimedia.org/wiki/File:Cevapi_s_kajmakom.jpg"
+ },
+ "fd-burek": {
+  "page": "https://en.wikipedia.org/wiki/B%C3%B6rek",
+  "file": "https://commons.wikimedia.org/wiki/File:Burek_trokut_1.png"
+ },
+ "fd-khachapuri": {
+  "page": "https://en.wikipedia.org/wiki/Khachapuri",
+  "file": "https://commons.wikimedia.org/wiki/File:Old_Tbilisi,_Georgian_khachapuri,_Georgia.jpg"
+ },
+ "fd-icelandhotdog": {
+  "page": "https://en.wikipedia.org/wiki/B%C3%A6jarins_Beztu_Pylsur",
+  "file": "https://commons.wikimedia.org/wiki/File:B\u00e6jarins_bestu.jpg"
+ },
+ "fd-kugelis": {
+  "page": "https://en.wikipedia.org/wiki/Kugelis",
+  "file": "https://commons.wikimedia.org/wiki/File:Kugelis_2012.jpg"
+ },
+ "fd-falafel": {
+  "page": "https://en.wikipedia.org/wiki/Falafel",
+  "file": "https://commons.wikimedia.org/wiki/File:Falafels_2.jpg"
+ },
+ "fd-hummus": {
+  "page": "https://en.wikipedia.org/wiki/Hummus",
+  "file": "https://commons.wikimedia.org/wiki/File:Lebanese_style_hummus.jpg"
+ },
+ "fd-shakshuka": {
+  "page": "https://en.wikipedia.org/wiki/Shakshouka",
+  "file": "https://commons.wikimedia.org/wiki/File:Shakshuka_by_Calliopejen1.jpg"
+ },
+ "fd-kunafa": {
+  "page": "https://en.wikipedia.org/wiki/Knafeh",
+  "file": "https://commons.wikimedia.org/wiki/File:K\u00fcnefe.jpg"
+ },
+ "fd-tabbouleh": {
+  "page": "https://en.wikipedia.org/wiki/Tabbouleh",
+  "file": "https://commons.wikimedia.org/wiki/File:Tabouleh_1.JPG"
+ },
+ "fd-mansaf": {
+  "page": "https://en.wikipedia.org/wiki/Mansaf",
+  "file": "https://commons.wikimedia.org/wiki/File:Mansaf,_the_traditional_dish_of_Jordan.jpg"
+ },
+ "fd-kebab": {
+  "page": "https://en.wikipedia.org/wiki/Adana_kebab%C4%B1",
+  "file": "https://commons.wikimedia.org/wiki/File:Adana_kebab.jpg"
+ },
+ "fd-baklava": {
+  "page": "https://en.wikipedia.org/wiki/Baklava",
+  "file": "https://commons.wikimedia.org/wiki/File:Baklava(1).png"
+ },
+ "fd-turkishdelight": {
+  "page": "https://en.wikipedia.org/wiki/Turkish_delight",
+  "file": "https://commons.wikimedia.org/wiki/File:TurkishDelightDisplay.jpg"
+ },
+ "fd-koshari": {
+  "page": "https://en.wikipedia.org/wiki/Koshary",
+  "file": "https://commons.wikimedia.org/wiki/File:Egyptian_food_Koshary.jpg"
+ },
+ "fd-couscous": {
+  "page": "https://en.wikipedia.org/wiki/Couscous",
+  "file": "https://commons.wikimedia.org/wiki/File:Moroccan_cuscus,_from_Casablanca,_September_2018.jpg"
+ },
+ "fd-tajine": {
+  "page": "https://en.wikipedia.org/wiki/Tagine",
+  "file": "https://commons.wikimedia.org/wiki/File:Tajine-marocain-un-plat-varie-et-sain_(cropped).jpg"
+ },
+ "fd-jollof": {
+  "page": "https://en.wikipedia.org/wiki/Jollof_rice",
+  "file": "https://commons.wikimedia.org/wiki/File:Jollof_Rice_with_Stew.jpg"
+ },
+ "fd-injera": {
+  "page": "https://en.wikipedia.org/wiki/Injera",
+  "file": "https://commons.wikimedia.org/wiki/File:Injera_with_eight_kinds_of_stew.jpg"
+ },
+ "fd-bobotie": {
+  "page": "https://en.wikipedia.org/wiki/Bobotie",
+  "file": "https://commons.wikimedia.org/wiki/File:Bobotie,_South_African_dish.jpg"
+ },
+ "fd-biltong": {
+  "page": "https://en.wikipedia.org/wiki/Biltong",
+  "file": "https://commons.wikimedia.org/wiki/File:Sliced_Biltong.jpg"
+ },
+ "fd-ugali": {
+  "page": "https://en.wikipedia.org/wiki/Ugali",
+  "file": "https://commons.wikimedia.org/wiki/File:Ugali_&_Sukuma_Wiki.jpg"
+ },
+ "fd-nyamachoma": {
+  "page": "https://en.wikipedia.org/wiki/Nyama_choma",
+  "file": "https://commons.wikimedia.org/wiki/File:Goat_meat_being_roasted.jpg"
+ },
+ "fd-thieboudienne": {
+  "page": "https://en.wikipedia.org/wiki/Thieboudienne",
+  "file": "https://commons.wikimedia.org/wiki/File:Thieboudienne.JPG"
+ },
+ "fd-fufu": {
+  "page": "https://en.wikipedia.org/wiki/Fufu",
+  "file": "https://commons.wikimedia.org/wiki/File:Wrapped_fufu.jpg"
+ },
+ "fd-kabsa": {
+  "page": "https://en.wikipedia.org/wiki/Kabsa",
+  "file": "https://commons.wikimedia.org/wiki/File:Machboos_(cropped).JPG"
+ },
+ "fd-machboos": {
+  "page": "https://en.wikipedia.org/wiki/Kabsa",
+  "file": "https://commons.wikimedia.org/wiki/File:Machboos_(cropped).JPG"
+ },
+ "fd-chelokebab": {
+  "page": "https://en.wikipedia.org/wiki/Chelow_kabab",
+  "file": "https://commons.wikimedia.org/wiki/File:Kebab_Bakhtyari.jpg"
+ },
+ "fd-masgouf": {
+  "page": "https://en.wikipedia.org/wiki/Masgouf",
+  "file": "https://commons.wikimedia.org/wiki/File:Masgouf.jpg"
+ },
+ "fd-saltah": {
+  "page": "https://en.wikipedia.org/wiki/Saltah",
+  "file": "https://commons.wikimedia.org/wiki/File:Saltah.jpg"
+ },
+ "fd-romazava": {
+  "page": "https://en.wikipedia.org/wiki/Romazava",
+  "file": "https://commons.wikimedia.org/wiki/File:Madagaskar_stew_2019-10-01.jpg"
+ },
+ "fd-piripiri": {
+  "page": "https://en.wikipedia.org/wiki/Piri_piri",
+  "file": "https://commons.wikimedia.org/wiki/File:African_red_devil_peppers.jpg"
+ },
+ "fd-sushi": {
+  "page": "https://en.wikipedia.org/wiki/Sushi",
+  "file": "https://commons.wikimedia.org/wiki/File:Sushi_platter.jpg"
+ },
+ "fd-ramen": {
+  "page": "https://en.wikipedia.org/wiki/Ramen",
+  "file": "https://commons.wikimedia.org/wiki/File:Shoyu_Ramen\uff08Tokyo_Ramen\uff09_-_01.jpg"
+ },
+ "fd-dumplings": {
+  "page": "https://en.wikipedia.org/wiki/Jiaozi",
+  "file": "https://commons.wikimedia.org/wiki/File:\u53f0\u7063\u5357\u6295\u8349\u5c6f\u6c34\u9903Nantou,_Taiwan_Caotun_dumplings.jpg"
+ },
+ "fd-pekingduck": {
+  "page": "https://en.wikipedia.org/wiki/Peking_duck",
+  "file": "https://commons.wikimedia.org/wiki/File:Peking_Duck,_2014_(02).jpg"
+ },
+ "fd-kimchi": {
+  "page": "https://en.wikipedia.org/wiki/Kimchi",
+  "file": "https://commons.wikimedia.org/wiki/File:Various_kimchi.jpg"
+ },
+ "fd-bibimbap": {
+  "page": "https://en.wikipedia.org/wiki/Bibimbap",
+  "file": "https://commons.wikimedia.org/wiki/File:Dolsot-bibimbap.jpg"
+ },
+ "fd-curry": {
+  "page": "https://en.wikipedia.org/wiki/Curry",
+  "file": "https://commons.wikimedia.org/wiki/File:Taj_Mahal_-_Lamb_Curry_Madras.jpg"
+ },
+ "fd-samosa": {
+  "page": "https://en.wikipedia.org/wiki/Samosa",
+  "file": "https://commons.wikimedia.org/wiki/File:Samosas,_snack_food_at_Wikipedia's_16th_Birthday_celebration_in_Chittagong_(01).jpg"
+ },
+ "fd-naan": {
+  "page": "https://en.wikipedia.org/wiki/Naan",
+  "file": "https://commons.wikimedia.org/wiki/File:Annapurna_Naan.jpg"
+ },
+ "fd-padthai": {
+  "page": "https://en.wikipedia.org/wiki/Pad_thai",
+  "file": "https://commons.wikimedia.org/wiki/File:Phat_Thai_kung_Chang_Khien_street_stall.jpg"
+ },
+ "fd-mangostickyrice": {
+  "page": "https://en.wikipedia.org/wiki/Mango_sticky_rice",
+  "file": "https://commons.wikimedia.org/wiki/File:Mango_sticy_rice_(3859549574).jpg"
+ },
+ "fd-pho": {
+  "page": "https://en.wikipedia.org/wiki/Pho",
+  "file": "https://commons.wikimedia.org/wiki/File:Bowl_of_Meatball_pho.jpg"
+ },
+ "fd-banhmi": {
+  "page": "https://en.wikipedia.org/wiki/B%C3%A1nh_m%C3%AC",
+  "file": "https://commons.wikimedia.org/wiki/File:B\u00e1nh_m\u00ec_th\u1ecbt_n\u01b0\u1edbng.png"
+ },
+ "fd-nasigoreng": {
+  "page": "https://en.wikipedia.org/wiki/Nasi_goreng",
+  "file": "https://commons.wikimedia.org/wiki/File:Nasi_Goreng_Kampung_(11967588375).jpg"
+ },
+ "fd-satay": {
+  "page": "https://en.wikipedia.org/wiki/Satay",
+  "file": "https://commons.wikimedia.org/wiki/File:Sate_Udang.JPG"
+ },
+ "fd-nasilemak": {
+  "page": "https://en.wikipedia.org/wiki/Nasi_lemak",
+  "file": "https://commons.wikimedia.org/wiki/File:Nasi_Lemak_dengan_Chili_Nasi_Lemak_dan_Sotong_Pedas,_di_Penang_Summer_Restaurant.jpg"
+ },
+ "fd-chickenrice": {
+  "page": "https://en.wikipedia.org/wiki/Hainanese_chicken_rice",
+  "file": "https://commons.wikimedia.org/wiki/File:Hainanese_Chicken_Rice.jpg"
+ },
+ "fd-adobo": {
+  "page": "https://en.wikipedia.org/wiki/Adobo_(Filipino_dish)",
+  "file": "https://commons.wikimedia.org/wiki/File:Adobo_DSCF4391.jpg"
+ },
+ "fd-halohalo": {
+  "page": "https://en.wikipedia.org/wiki/Halo-halo",
+  "file": "https://commons.wikimedia.org/wiki/File:Halo-Halo.jpg"
+ },
+ "fd-amok": {
+  "page": "https://en.wikipedia.org/wiki/Fish_amok",
+  "file": "https://commons.wikimedia.org/wiki/File:Fish_Amok_with_Rice.jpg"
+ },
+ "fd-mohinga": {
+  "page": "https://en.wikipedia.org/wiki/Mohinga",
+  "file": "https://commons.wikimedia.org/wiki/File:Mohnga.jpg"
+ },
+ "fd-laap": {
+  "page": "https://en.wikipedia.org/wiki/Larb",
+  "file": "https://commons.wikimedia.org/wiki/File:LaoFood_LarbNeua.JPG"
+ },
+ "fd-momo": {
+  "page": "https://en.wikipedia.org/wiki/Momo_(food)",
+  "file": "https://commons.wikimedia.org/wiki/File:Momo_nepal.jpg"
+ },
+ "fd-emadatshi": {
+  "page": "https://en.wikipedia.org/wiki/Ema_datshi",
+  "file": "https://commons.wikimedia.org/wiki/File:Ema_datshi(Dry_red_chilli_version).jpg"
+ },
+ "fd-biryani": {
+  "page": "https://en.wikipedia.org/wiki/Biryani",
+  "file": "https://commons.wikimedia.org/wiki/File:\"Hyderabadi_Dum_Biryani\".jpg"
+ },
+ "fd-kottu": {
+  "page": "https://en.wikipedia.org/wiki/Kottu",
+  "file": "https://commons.wikimedia.org/wiki/File:Chicken_Kottu.jpg"
+ },
+ "fd-plov": {
+  "page": "https://en.wikipedia.org/wiki/Pilaf",
+  "file": "https://commons.wikimedia.org/wiki/File:Afghan_Palo.jpg"
+ },
+ "fd-beshbarmak": {
+  "page": "https://en.wikipedia.org/wiki/Beshbarmak",
+  "file": "https://commons.wikimedia.org/wiki/File:\u0411\u0435\u0448\u0431\u0430\u0440\u043c\u0430\u043a.jpg"
+ },
+ "fd-buuz": {
+  "page": "https://en.wikipedia.org/wiki/Buuz",
+  "file": "https://commons.wikimedia.org/wiki/File:Buuz.jpg"
+ },
+ "fd-bubbletea": {
+  "page": "https://en.wikipedia.org/wiki/Bubble_tea",
+  "file": "https://commons.wikimedia.org/wiki/File:Bubble_Tea.png"
+ },
+ "fd-pavlova": {
+  "page": "https://en.wikipedia.org/wiki/Pavlova",
+  "file": "https://commons.wikimedia.org/wiki/File:Pavlova_dessert.JPG"
+ },
+ "fd-meatpie": {
+  "page": "https://en.wikipedia.org/wiki/Meat_pie_(Australia_and_New_Zealand)",
+  "file": "https://commons.wikimedia.org/wiki/File:Meat_pie.jpg"
+ },
+ "fd-lamington": {
+  "page": "https://en.wikipedia.org/wiki/Lamington",
+  "file": "https://commons.wikimedia.org/wiki/File:Mocha_Flake_amingtons.jpg"
+ },
+ "fd-palusami": {
+  "page": "https://en.wikipedia.org/wiki/L%C5%AB%CA%BBau_(food)",
+  "file": "https://commons.wikimedia.org/wiki/File:Luaulau.png"
+ },
+ "fd-hamburger": {
+  "page": "https://en.wikipedia.org/wiki/Hamburger",
+  "file": "https://commons.wikimedia.org/wiki/File:RedDot_Burger.jpg"
+ },
+ "fd-hotdog": {
+  "page": "https://en.wikipedia.org/wiki/Hot_dog",
+  "file": "https://commons.wikimedia.org/wiki/File:Hot_dog_with_mustard.png"
+ },
+ "fd-pancakes": {
+  "page": "https://en.wikipedia.org/wiki/Pancake",
+  "file": "https://commons.wikimedia.org/wiki/File:Foodiesfeed.com_pouring-honey-on-pancakes-with-walnuts.jpg"
+ },
+ "fd-poutine": {
+  "page": "https://en.wikipedia.org/wiki/Poutine",
+  "file": "https://commons.wikimedia.org/wiki/File:Food_at_WIkimanian_2017_02.jpg"
+ },
+ "fd-maplesyrup": {
+  "page": "https://en.wikipedia.org/wiki/Maple_syrup",
+  "file": "https://commons.wikimedia.org/wiki/File:Maple_syrup.jpg"
+ },
+ "fd-tacos": {
+  "page": "https://en.wikipedia.org/wiki/Taco",
+  "file": "https://commons.wikimedia.org/wiki/File:001_Tacos_de_carnitas,_carne_asada_y_al_pastor.jpg"
+ },
+ "fd-guacamole": {
+  "page": "https://en.wikipedia.org/wiki/Guacamole",
+  "file": "https://commons.wikimedia.org/wiki/File:Guacamole_IMGP1271.jpg"
+ },
+ "fd-burrito": {
+  "page": "https://en.wikipedia.org/wiki/Burrito",
+  "file": "https://commons.wikimedia.org/wiki/File:Burrito.JPG"
+ },
+ "fd-asado": {
+  "page": "https://en.wikipedia.org/wiki/Asado",
+  "file": "https://commons.wikimedia.org/wiki/File:Asado_2005.jpg"
+ },
+ "fd-empanada": {
+  "page": "https://en.wikipedia.org/wiki/Empanada",
+  "file": "https://commons.wikimedia.org/wiki/File:Tapa_de_empanadillitas.JPG"
+ },
+ "fd-dulcedeleche": {
+  "page": "https://en.wikipedia.org/wiki/Dulce_de_leche",
+  "file": "https://commons.wikimedia.org/wiki/File:DulceDeLeche.jpg"
+ },
+ "fd-feijoada": {
+  "page": "https://en.wikipedia.org/wiki/Feijoada",
+  "file": "https://commons.wikimedia.org/wiki/File:Feijoada_\u00e0_transmontada.jpg"
+ },
+ "fd-brigadeiro": {
+  "page": "https://en.wikipedia.org/wiki/Brigadeiro",
+  "file": "https://commons.wikimedia.org/wiki/File:Brigadeiro.jpg"
+ },
+ "fd-ceviche": {
+  "page": "https://en.wikipedia.org/wiki/Ceviche",
+  "file": "https://commons.wikimedia.org/wiki/File:Cebiche_de_corvina.JPG"
+ },
+ "fd-arepa": {
+  "page": "https://en.wikipedia.org/wiki/Arepa",
+  "file": "https://commons.wikimedia.org/wiki/File:Arepitas_Food_Macro.jpg"
+ },
+ "fd-bandejapaisa": {
+  "page": "https://en.wikipedia.org/wiki/Bandeja_paisa",
+  "file": "https://commons.wikimedia.org/wiki/File:Bandeja_paisa,_plato_Colombiano.jpg"
+ },
+ "fd-pupusa": {
+  "page": "https://en.wikipedia.org/wiki/Pupusa",
+  "file": "https://commons.wikimedia.org/wiki/File:Pupusas_El_Salvador_Centro_America.JPG"
+ },
+ "fd-gallopinto": {
+  "page": "https://en.wikipedia.org/wiki/Gallo_pinto",
+  "file": "https://commons.wikimedia.org/wiki/File:Gallo_Pinto.jpg"
+ },
+ "fd-jerkchicken": {
+  "page": "https://en.wikipedia.org/wiki/Jerk_(cooking)",
+  "file": "https://commons.wikimedia.org/wiki/File:BBQJerk_Chicken.jpg"
+ },
+ "fd-ropavieja": {
+  "page": "https://en.wikipedia.org/wiki/Ropa_vieja",
+  "file": "https://commons.wikimedia.org/wiki/File:RealRopaVieja.jpg"
+ },
+ "fd-mofongo": {
+  "page": "https://en.wikipedia.org/wiki/Mofongo",
+  "file": "https://commons.wikimedia.org/wiki/File:Mofongo.jpg"
+ },
+ "fd-chivito": {
+  "page": "https://en.wikipedia.org/wiki/Chivito_(sandwich)",
+  "file": "https://commons.wikimedia.org/wiki/File:Chivito1.jpg"
+ },
+ "fd-saltenas": {
+  "page": "https://en.wikipedia.org/wiki/Salte%C3%B1a",
+  "file": "https://commons.wikimedia.org/wiki/File:Salte\u00f1as_de_Bolivia.jpg"
+ },
+ "fd-chipa": {
+  "page": "https://en.wikipedia.org/wiki/Chipa",
+  "file": "https://commons.wikimedia.org/wiki/File:Chipa_paraguaya_en_el_Circuito_Comercial_de_Encarnaci\u00f3n_(Paraguay).jpg"
+ },
+ "fd-encebollado": {
+  "page": "https://en.wikipedia.org/wiki/Encebollado",
+  "file": "https://commons.wikimedia.org/wiki/File:Semifinal_del_Campeonato_del_Encebollado_en_Esmeraldas_2015_(18062294436).jpg"
+ },
+ "fd-pepianguate": {
+  "page": "https://en.wikipedia.org/wiki/Pepi%C3%A1n",
+  "file": "https://commons.wikimedia.org/wiki/File:Cocinando_El_Pepian.jpg"
+ },
+ "fd-conch": {
+  "page": "https://en.wikipedia.org/wiki/Conch",
+  "file": "https://commons.wikimedia.org/wiki/File:Queen_Conch_(Lobatus_gigas).jpg"
  }
 }
