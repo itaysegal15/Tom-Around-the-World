@@ -77,7 +77,7 @@
   G.applySettings = function () {
     const s = this.store.data.settings;
     KQ.Audio.setSfx(s.sfx); KQ.Audio.setMusic(s.music); KQ.Voice.setEnabled(s.voice);
-    $('btn-sfx').classList.toggle('muted', !s.sfx && !s.voice);
+    $('btn-sfx').classList.toggle('muted', !s.sfx);   // (effects off = muted look, even when the narrator still talks)
     $('dev').hidden = !s.dev || this.mode === 'free';
     $('dev-god').classList.toggle('on', !!(s.dev && s.godMode));
     $('btn-music').classList.toggle('muted', !s.music);
@@ -164,6 +164,7 @@
     this.refreshHud();
     KQ.Audio.music('game');
     if (this.store.data.games === 0) KQ.Voice.line('welcome');
+    else KQ.Screens.announce('מסביב לעולם');
     this.nextQuestion();
   };
 
@@ -188,6 +189,10 @@
       fromCountry: r.last, toCountry: target,
       onFrame: (x, y, a, t) => { if (t > 0.05 && t < 0.92 && frame++ % 2 === 0) KQ.FX.trail(x, y, a); },
     });
+    if (this.run !== r) return;
+    // the 3 flags are drawn before the cards come up (no empty white card while a flag loads)
+    const imgs = [...$('cards').querySelectorAll('img')];
+    await Promise.race([Promise.all(imgs.map((im) => (im.decode ? im.decode().catch(() => {}) : null))), sleep(900)]);
     if (this.run !== r) return;
     if (this.state === 'paused') { r.pendingArrive = true; return; }
     this.arrive();
@@ -524,7 +529,7 @@
   // tapping the planet bar opens the solar-system route map (the run waits meanwhile)
   G.openSolar = function () {
     if (!this.run || this.state === 'over' || this.state === 'paused') return;
-    KQ.Audio.play('click'); KQ.Voice.pause();
+    KQ.Audio.play('click'); KQ.Voice.pause();   // (what the space-journey screen says goes on its own channel)
     this.prevState = this.state; this.state = 'paused';
     KQ.Solar.open(this.run.score * CFG().milestoneEvery / ({ letters: 5, odd: 10, catch: 15 }[this.mode] || CFG().milestoneEvery), () => this.resume()); // letters: a planet every 5
   };
@@ -576,7 +581,7 @@
     this._starting = true; setTimeout(() => (this._starting = false), 1200);
     KQ.Audio.unlock(); KQ.Audio.play('click');
     KQ.Screens.hide('menu');
-    setTimeout(() => KQ.Free.enter(), 80);
+    setTimeout(() => { KQ.Free.enter(); KQ.Screens.announce('טיול חופשי'); }, 80);
   };
 
   // a random line that is neither of the last two said (success / failure kept apart)

@@ -430,7 +430,7 @@
       KQ.Screens.show('odd');
       KQ.Audio.music('game');
       this.drawHud();
-      KQ.Voice.say('מצא את היוצא דופן!').then(() => { if (run && !run.dead) this.round(); });
+      KQ.Screens.announce('מצא את היוצא דופן').then(() => { if (run && !run.dead) this.round(); });
     },
     stop() {
       this.clearTimers(); document.body.classList.remove('lt-journey'); KQ.Space.skip();
