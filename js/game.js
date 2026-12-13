@@ -112,7 +112,7 @@
     this._starting = true; setTimeout(() => (this._starting = false), 1200);
     KQ.Audio.unlock(); KQ.Audio.play('click');
     const s = this.store.data.settings;
-    if (s.fullscreen) {
+    if (s.fullscreen && !KQ.appFull()) {
       const d = document.documentElement;
       const req = d.requestFullscreen || d.webkitRequestFullscreen;
       if (req && !document.fullscreenElement) {
@@ -548,7 +548,7 @@
   G.setFullscreen = function (on) {
     const d = document.documentElement;
     try {
-      if (on && !document.fullscreenElement) {
+      if (on && !document.fullscreenElement && !KQ.appFull()) {
         const req = d.requestFullscreen || d.webkitRequestFullscreen;
         const p = req && req.call(d, { navigationUI: 'hide' });
         if (p && p.then) p.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {});

@@ -47,10 +47,18 @@
   KQ.ShipPaint.refresh(); // the spaceship in Tom's colour
 
   // offline install support (only where service workers are allowed)
+  // the installed app already runs full screen by itself (Android shows its bars over it for a moment);
+  // asking the browser for full screen there only adds a toast and makes a swipe shrink the game
+  KQ.appFull = () => { try { return matchMedia('(display-mode: fullscreen)').matches; } catch (e) { return false; } };
+  // Android's back swipe must not close the game (it would restart from the opening): keep one step of history to eat it
+  try {
+    history.pushState({ kq: 1 }, '');
+    addEventListener('popstate', () => { history.pushState({ kq: 1 }, ''); });
+  } catch (e) { /* sandboxed */ }
   // full screen, always: if Android brings its bars back (a swipe, home/back), the next touch hides them again
   const reFull = () => {
     const g = KQ.game, d = document.documentElement, req = d.requestFullscreen || d.webkitRequestFullscreen;
-    if (!g || !g.store || !g.store.data.settings.fullscreen || document.fullscreenElement || !req) return;
+    if (KQ.appFull() || !g || !g.store || !g.store.data.settings.fullscreen || document.fullscreenElement || !req) return;
     try { const p = req.call(d, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } catch (e) { /* not allowed here */ }
   };
   document.addEventListener('pointerup', reFull, true);
