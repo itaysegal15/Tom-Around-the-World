@@ -48,6 +48,21 @@
 
   // offline install support (only where service workers are allowed)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* sandboxed */ }
+    try {
+      // installed app: check for a new version whenever it is opened or comes back to the front,
+      // and when one is ready, reload quietly – at once on the opening screen / home, or the next time Tom is back home
+      navigator.serviceWorker.register('sw.js').then((reg) => {
+        const check = () => reg.update().catch(() => {});
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+        setInterval(check, 30 * 60 * 1000);
+      }).catch(() => {});
+      let fresh = !navigator.serviceWorker.controller;   // the very first install is not an update
+      const calm = () => !KQ.game || !KQ.game.run && !document.querySelector('.screen.on:not(#menu):not(#intro):not(#loading)');
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (fresh) return; fresh = true;
+        const go = () => { if (calm()) location.reload(); else setTimeout(go, 3000); };
+        go();
+      });
+    } catch (e) { /* sandboxed */ }
   }
 })();
