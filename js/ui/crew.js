@@ -274,7 +274,12 @@
         <div class="pp-tabs">${tabs.map(([id, name, n, all]) => `<button class="pp-tab ${id === tab ? 'on' : ''}" data-tab="${id}">${name} <b>${n}</b><small>/${all}</small></button>`).join('')}</div>
         <div class="pp-grid ${tab !== 'countries' ? 'items' : ''}">${body}</div>`;
       p.hidden = false; if (!p.classList.contains('in')) { p.classList.remove('in'); void p.offsetWidth; p.classList.add('in'); }
-      $('cp-close').onclick = () => { KQ.Audio.play('click'); p.hidden = true; if ($(cardId)) $(cardId).hidden = true; KQ.Voice.stop(); document.querySelectorAll('.lm-bubble').forEach((b) => b.remove()); opts.onClose && opts.onClose(); };
+      const closeIt = () => { if (p.hidden) return; KQ.Audio.play('click'); p.hidden = true; if ($(cardId)) $(cardId).hidden = true; KQ.Voice.stop(); document.querySelectorAll('.lm-bubble').forEach((b) => b.remove()); opts.onClose && opts.onClose(); document.removeEventListener('click', outside, true); };
+      // closes with the X – or with a tap anywhere outside the passport (and outside a window it opened)
+      const outside = (e) => { if (p.hidden) return document.removeEventListener('click', outside, true); if (!e.target.closest || e.target.closest('#' + panelId + ', .lm-bubble, .fcard, #' + cardId + ', .modal, #confirm')) return; closeIt(); };
+      document.removeEventListener('click', this._ppOutside || (() => {}), true); this._ppOutside = outside;
+      setTimeout(() => document.addEventListener('click', outside, true), 0);
+      $('cp-close').onclick = closeIt;
       p.querySelectorAll('.pp-tab').forEach((b) => b.onclick = () => {
         document.querySelectorAll('.lm-bubble').forEach((x) => x.remove()); KQ.Voice.stop();
         this.openPassport(game, panelId, cardId, b.dataset.tab, opts); KQ.Voice.say(b.textContent.replace(/[\d/]+/g, '').trim() + '!');

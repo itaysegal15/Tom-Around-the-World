@@ -1798,3 +1798,6 @@ body.free-on #free .free-top .tool svg, body.free-on #free .free-top .seg svg { 
 #hud #f-pass { width: 42px; height: 42px; border-radius: 14px; }
 /* reading the home screen's games aloud: the one being read glows a little */
 #menu .mode-btn.reading { outline: 3px solid rgba(255,255,255,.9); outline-offset: 2px; filter: brightness(1.12); }
+
+/* the passport's X: a bigger area to tap */
+#cp-close::after { content: ''; position: absolute; inset: -12px; }
