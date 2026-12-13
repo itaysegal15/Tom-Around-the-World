@@ -229,7 +229,7 @@
       Sky.zoom = { t0: performance.now(), target };
       Music.end(ZOOM + SHIP);   // the same happy loop goes on and ends with a chord as the games appear
       KQ.Audio.play('whoosh');
-      later(() => { KQ.FX.confetti(W * 0.3, H, 40, 1.3); KQ.FX.confetti(W * 0.8, H, 40, 1.3); }, ZOOM * 0.45);
+      later(() => { KQ.FX.confetti(W * 0.3, H, 60, 1.3); KQ.FX.confetti(W * 0.8, H, 60, 1.3); }, ZOOM * 0.45);
       // a soft white flash on the Earth hides the swap from the drawn Earth to the home screen's Earth
       later(() => {
         const T = target(), f = document.createElement('div'); f.className = 'earth-flash';
@@ -251,7 +251,7 @@
           { transform: 'translate(0, 0) rotate(-360deg) scale(1)' },   // one way only: ends a full turn round = upright
         ], { duration: SHIP, easing: 'cubic-bezier(.3,.6,.4,1)' });
         KQ.Audio.play('whoosh');
-        later(() => { const r = hero.getBoundingClientRect(); KQ.FX.confetti(r.left + r.width / 2, r.top + r.height / 2, 30, 1.2); KQ.Audio.play('yay'); }, SHIP - 150);
+        later(() => { const r = hero.getBoundingClientRect(); KQ.FX.confetti(r.left + r.width / 2, r.top + r.height / 2, 60, 1.2); KQ.Audio.play('yay'); }, SHIP - 150);
         later(() => {                                        // the top bar, the title and the games pop in
           menu.classList.remove('arriving'); hero.classList.remove('flying-in');
           KQ.Screens.placeTitle();

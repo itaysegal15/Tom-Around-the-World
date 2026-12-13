@@ -469,7 +469,7 @@
       st.mode = 'idle'; this.setPose(st, Math.random() < 0.5 ? 'sit' : 'play'); st.until = now + rand(2200, 4200);
     },
     loop(now) {
-      if (!pets.length) { this.loopOn = false; return; }
+      if (!pets.length || !pets.some((st) => st.el.isConnected)) { this.loopOn = false; return; }   // the room is closed: stop
       const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
       const W = innerWidth;
       for (const st of pets) {

@@ -1744,3 +1744,8 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 .pw-dots { direction: ltr; } /* the dots light up left to right, like the keypad */
 .moon-show .ms-moon { width: min(46dvh, 228px); }
 .moon-show .ms-text { top: calc(44% + min(23dvh, 114px) + 6px); }
+
+/* starfield in 3 painted layers (see stars() in screens.js) */
+.starfield.layers i { inset: 0; width: auto; height: auto; border-radius: 0; background-color: transparent; animation: twinkle 2.4s ease-in-out infinite alternate; }
+.starfield.layers i.sf1 { animation-delay: -.8s; animation-duration: 2.9s; }
+.starfield.layers i.sf2 { animation-delay: -1.6s; animation-duration: 3.4s; }

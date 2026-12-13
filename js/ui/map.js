@@ -312,18 +312,31 @@
       else this.panBy(v.vx * 16, v.vy * 16);
     }
     const pulse = this.target && !this.solvedFlag;
-    if (pulse && now - (this.lastPulse || 0) > 45) { this.lastPulse = now; this.dirty = true; }
-    if (this.dirty && !this.animating) this.render(now);
+    if (this.animating) return;
+    if (this.dirty) { this.lastPulse = now; this.render(now); }
+    // the target's glow: only the glow is drawn again over the saved picture of the map (much lighter)
+    else if (pulse && now - (this.lastPulse || 0) > 45) { this.lastPulse = now; this.render(now, true); }
   };
 
-  M.render = function (now = performance.now()) {
+  /* The map is drawn in two parts: the base (sea, countries, flags, visited dots), kept in its own
+     canvas, and the top (the target's glow, the globe's light). glowOnly: only the top is drawn again. */
+  M.render = function (now = performance.now(), glowOnly) {
+    const ctx = this.ctx, dpr = this.dpr, W = this.canvas.width, H = this.canvas.height;
+    const base = this.baseCv || (this.baseCv = document.createElement('canvas'));
+    if (!glowOnly || this.dirty || base.width !== W || base.height !== H || this.baseMode !== this.mode) {
+      if (base.width !== W || base.height !== H) { base.width = W; base.height = H; }
+      const b = base.getContext('2d');
+      b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, W, H);
+      if (this.mode === 'globe') this.drawGlobe(b, dpr, 0, 'base'); else this.drawAtlas(b, dpr, 0, 'base');
+      this.baseMode = this.mode;
+    }
     this.dirty = false;
-    const ctx = this.ctx, dpr = this.dpr;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(base, 0, 0);
     const pulse = 0.5 + 0.5 * Math.sin(now / 260);
-    if (this.mode === 'globe') this.drawGlobe(ctx, dpr, pulse); else this.drawAtlas(ctx, dpr, pulse);
-    this.positionOverlay();
+    if (this.mode === 'globe') this.drawGlobe(ctx, dpr, pulse, 'top'); else this.drawAtlas(ctx, dpr, pulse, 'top');
+    if (!glowOnly) this.positionOverlay();
   };
 
   M.fillCountry = function (ctx, path, f, code, lw) {
@@ -402,10 +415,12 @@
     }
   };
 
-  M.drawGlobe = function (ctx, dpr, pulse) {
+  M.drawGlobe = function (ctx, dpr, pulse, part) {
     const proj = this.setupGlobe(), R = this.R(), cx = this.vp.cx, cy = this.vp.cy;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const path = d3.geoPath(proj, ctx);
+    const lw = 1;
+    if (part !== 'top') {
     // atmosphere glow
     const atm = ctx.createRadialGradient(cx, cy, R * 0.96, cx, cy, R * 1.16);
     atm.addColorStop(0, 'rgba(120,200,255,.75)'); atm.addColorStop(0.35, 'rgba(90,160,255,.28)'); atm.addColorStop(1, 'rgba(60,120,255,0)');
@@ -416,13 +431,15 @@
     ctx.beginPath(); path({ type: 'Sphere' }); ctx.fillStyle = oc; ctx.fill();
     if (this.g.k < 5) { ctx.beginPath(); path(this.graticule); ctx.strokeStyle = 'rgba(190,225,255,.16)'; ctx.lineWidth = 0.8; ctx.stroke(); }
     // countries (skip the ones on the far side)
-    const centre = [this.g.lon, this.g.lat], lw = 1;
+    const centre = [this.g.lon, this.g.lat];
     for (const f of GD().features) {
       const code = f.properties.c;
       if (code) { const i = GD().info(code); if (i && d3.geoDistance(centre, [i.lon, i.lat]) * R2D > 92 + i.rad) continue; }
       this.fillCountry(ctx, path, f, code, 0.9);
     }
     this.drawVisited(ctx, proj, lw);
+    }
+    if (part === 'base') return;
     this.drawHighlight(ctx, path, pulse, lw);
     // lighting: soft shadow toward the edge + a highlight
     const sh = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.35, R * 0.2, cx, cy, R * 1.02);
@@ -431,18 +448,19 @@
     ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(170,225,255,.55)'; ctx.stroke();
   };
 
-  M.drawAtlas = function (ctx, dpr, pulse) {
+  M.drawAtlas = function (ctx, dpr, pulse, part) {
     const k = this.atlasK();
     ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (this.vp.cx - this.a.x * k), dpr * (this.vp.cy - this.a.y * k));
     const path = d3.geoPath(this.atlasProj, ctx), lw = 1 / k;
+    if (part === 'top') { this.drawHighlight(ctx, path, pulse, lw); return; }
     const oc = ctx.createLinearGradient(0, 0, 0, AH);
     oc.addColorStop(0, '#1d7fe0'); oc.addColorStop(0.5, '#0f5cc4'); oc.addColorStop(1, '#0a3f96');
     ctx.fillStyle = oc; ctx.fillRect(0, 0, AW, AH);
     ctx.beginPath(); path(this.graticule); ctx.strokeStyle = 'rgba(190,225,255,.16)'; ctx.lineWidth = 0.8 * lw; ctx.stroke();
     for (const f of GD().features) this.fillCountry(ctx, path, f, f.properties.c, 0.9 * lw);
     this.drawVisited(ctx, this.atlasProj, lw);
-    this.drawHighlight(ctx, path, pulse, lw);
     ctx.lineWidth = 3 * lw; ctx.strokeStyle = 'rgba(170,225,255,.6)'; ctx.strokeRect(0, 0, AW, AH);
+    if (part !== 'base') this.drawHighlight(ctx, path, pulse, lw);
   };
 
   // ------------------------------------------------------------------ touch & mouse

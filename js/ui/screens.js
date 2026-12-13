@@ -6,13 +6,18 @@
   const CFG = () => window.KOBI_CONFIG;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+  // twinkling stars: 3 layers painted once (each holds a third of the stars) that fade in turn –
+  // 3 moving layers instead of one per star, so the phone draws much less every frame
   function stars(n) {
-    let h = '';
-    for (let i = 0; i < n; i++) {
-      const s = Math.random() < 0.15 ? 3 : 2;
-      h += `<i style="left:${(Math.random() * 100).toFixed(2)}%;top:${(Math.random() * 100).toFixed(2)}%;width:${s}px;height:${s}px;animation-delay:${(Math.random() * 2).toFixed(2)}s"></i>`;
-    }
-    return `<div class="starfield">${h}</div>`;
+    const layer = (k) => {
+      const g = [];
+      for (let i = 0; i < Math.ceil(n / 3); i++) {
+        const r = Math.random() < 0.15 ? 1.5 : 1;
+        g.push(`radial-gradient(circle at ${(Math.random() * 100).toFixed(2)}% ${(Math.random() * 100).toFixed(2)}%, #fff ${r}px, transparent ${r + 0.8}px)`);
+      }
+      return `<i class="sf${k}" style="background-image:${g.join(',')}"></i>`;
+    };
+    return `<div class="starfield layers">${layer(0)}${layer(1)}${layer(2)}</div>`;
   }
 
   // Paints the real world map into an image used as a rotating globe texture.
