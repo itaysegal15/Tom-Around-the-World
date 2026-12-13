@@ -38,7 +38,7 @@ add('תפוס את הדגל!');
 const NAMES = { 'א': 'אָלֶף', 'ב': 'בֵּית', 'ג': 'גִּימֶל', 'ד': 'דָּלֶת', 'ה': 'הֵא', 'ו': 'וָו', 'ז': 'זַיִן', 'ח': 'חֵית', 'ט': 'טֵית', 'י': 'יוֹד', 'כ': 'כָּף', 'ל': 'לָמֶד', 'מ': 'מֵם', 'נ': 'נוּן', 'ס': 'סָמֶךְ', 'ע': 'עַיִן', 'פ': 'פֵּא', 'צ': 'צָדִי', 'ק': 'קוֹף', 'ר': 'רֵישׁ', 'ש': 'שִׁין', 'ת': 'תָּו', 'ך': 'כָף סוֹפִית', 'ם': 'מֵם סוֹפִית', 'ן': 'נוּן סוֹפִית', 'ף': 'פֵא סוֹפִית', 'ץ': 'צָדִי סוֹפִית' };
 Object.entries(NAMES).forEach(([ch, n]) => add('האות ' + ch + '!', 'הָאוֹת ' + n + '!'));
 const MN = KQ.MoonNames;
-C.milestones.forEach((m) => { const ch = MN.letter(m), t = `ירח ה${NAMES[ch].replace(/[\u0591-\u05C7]/g, '')} של ${MN.short(m)}`, s = `יָרֵחַ ${'אהחער'.includes(ch) ? 'הָ' : 'הַ'}${NAMES[ch]} שֶׁל ${MN.short(m)}`; add(t, s); add(t + '!', s + '!'); });
+C.milestones.forEach((m) => { const ch = MN.letter(m), t = `ירח ה־${ch}׳ של ${MN.short(m)}`, s = `יָרֵחַ ${'אהחער'.includes(ch) ? 'הָ' : 'הַ'}־${ch}׳ שֶׁל ${MN.short(m)}`; add(t, s); add(t + '!', s + '!'); });
 C.milestones.forEach((m) => { add(MN.odd(m)); add(MN.race(m)); add(MN.odd(m) + '!'); add(MN.race(m) + '!'); ['quiz', 'letters', 'odd', 'catch'].forEach((g) => add(MN.hint(g, m))); add(m.moon.name + '!'); }); // moon names and how they are won
 C.secretMoons.forEach((m) => { add(m.name + '!'); if (m.hint) add(m.hint); });
 add('מצא את היוצא דופן!');
