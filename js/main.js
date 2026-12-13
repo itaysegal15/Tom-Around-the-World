@@ -12,8 +12,8 @@
   document.addEventListener('pointerdown', unlock);
   // generic click sound for any button without its own
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { KQ.Audio.pauseAll(); KQ.Voice.stop(); if (game.state === 'asking' || game.state === 'flying') game.pause(); }
-    else KQ.Audio.resumeAll();
+    if (document.hidden) { KQ.Audio.pauseAll(); KQ.Voice.pause(); if (game.state === 'asking' || game.state === 'flying' || game.state === 'busy') game.pause(); }
+    else { KQ.Audio.resumeAll(); if (game.state !== 'paused') KQ.Voice.resume(); }   // (a paused game goes on talking when it goes on)
   });
 
   KQ.FX.init($('fx'));
@@ -76,11 +76,15 @@
         setInterval(check, 30 * 60 * 1000);
       }).catch(() => {});
       let fresh = !navigator.serviceWorker.controller;   // the very first install is not an update
-      const calm = () => !KQ.game || !KQ.game.run && !document.querySelector('.screen.on:not(#menu):not(#intro):not(#loading)');
+      // a new version never reloads in front of Tom (that looked like a crash): only while the app is in the
+      // background, or on the very first screen before "Start" was tapped
+      const calm = () => (document.hidden && !(KQ.game && KQ.game.run)) || !!document.querySelector('#intro.on.title');
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (fresh) return; fresh = true;
-        const go = () => { if (calm()) location.reload(); else setTimeout(go, 3000); };
+        const go = () => { if (calm()) location.reload(); };
         go();
+        document.addEventListener('visibilitychange', go);
+        setInterval(go, 3000);
       });
     } catch (e) { /* sandboxed */ }
   }

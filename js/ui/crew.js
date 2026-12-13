@@ -258,7 +258,8 @@
       return Object.entries(KQ.FOODS || {}).filter(([id]) => ids[id]).map(([id, f]) => Object.assign({ type: 'food', id }, f));
     },
     // Tom's passport, in three parts: countries (from the games), animals and foods (from the free trip)
-    openPassport(game, panelId = 'crew-panel', cardId = 'crew-card', tab = 'countries') {
+    // opts (the free trip): onCountry(code), onItem(type, id), onClose() – what a tap does there
+    openPassport(game, panelId = 'crew-panel', cardId = 'crew-card', tab = 'countries', opts = {}) {
       KQ.Audio.play('click'); document.querySelectorAll('.lm-bubble').forEach((b) => b.remove()); if (tab === 'countries') KQ.Voice.say('הדרכון שלי!');
       const list = this.discovered(game), I = KQ.Art.ICON, animals = this.metAnimals(game), foods = this.metFoods(game);
       const allAnimals = new Set(Object.values(KQ.ANIMALS || {}).map((a) => a.name)).size, allFoods = Object.keys(KQ.FOODS || {}).length;
@@ -273,16 +274,18 @@
         <div class="pp-tabs">${tabs.map(([id, name, n, all]) => `<button class="pp-tab ${id === tab ? 'on' : ''}" data-tab="${id}">${name} <b>${n}</b><small>/${all}</small></button>`).join('')}</div>
         <div class="pp-grid ${tab !== 'countries' ? 'items' : ''}">${body}</div>`;
       p.hidden = false; if (!p.classList.contains('in')) { p.classList.remove('in'); void p.offsetWidth; p.classList.add('in'); }
-      $('cp-close').onclick = () => { KQ.Audio.play('click'); p.hidden = true; $(cardId).hidden = true; KQ.Voice.stop(); document.querySelectorAll('.lm-bubble').forEach((b) => b.remove()); };
+      $('cp-close').onclick = () => { KQ.Audio.play('click'); p.hidden = true; if ($(cardId)) $(cardId).hidden = true; KQ.Voice.stop(); document.querySelectorAll('.lm-bubble').forEach((b) => b.remove()); opts.onClose && opts.onClose(); };
       p.querySelectorAll('.pp-tab').forEach((b) => b.onclick = () => {
         document.querySelectorAll('.lm-bubble').forEach((x) => x.remove()); KQ.Voice.stop();
-        this.openPassport(game, panelId, cardId, b.dataset.tab); KQ.Voice.say(b.textContent.replace(/[\d/]+/g, '').trim() + '!');
+        this.openPassport(game, panelId, cardId, b.dataset.tab, opts); KQ.Voice.say(b.textContent.replace(/[\d/]+/g, '').trim() + '!');
       });
       p.querySelectorAll('.stamp:not(.item)').forEach((b) => b.onclick = () => {
         KQ.Audio.play('pop');
+        if (opts.onCountry) return opts.onCountry(b.dataset.c);
         KQ.Free.renderCard($(cardId), game.byCode[b.dataset.c], { onClose: () => { $(cardId).hidden = true; } });
       });
       p.querySelectorAll('.stamp.item').forEach((b) => b.onclick = () => {
+        if (opts.onItem) { KQ.Audio.play('pop'); return opts.onItem(b.dataset.t, b.dataset.id); }
         const src = b.dataset.t === 'food' ? KQ.FOODS[b.dataset.id] : KQ.ANIMALS[b.dataset.id];
         KQ.Free.landmarkFact(Object.assign({ type: b.dataset.t, id: b.dataset.id }, src), b);
       });
@@ -410,6 +413,8 @@
       if (!L.length) return null;
       let line; do { line = L[Math.floor(Math.random() * L.length)]; } while (L.length > 1 && line === this.lastTalk);
       this.lastTalk = line;
+      const st = KQ.game && KQ.game.store.data.settings;
+      if (st && !st.voice && !st.sfx) return null;   // all sound is off
       if (this.talkAudio) { try { this.talkAudio.pause(); } catch (e) {} }
       const a = this.talkAudio = new Audio(line.src);
       const done = new Promise((res) => {

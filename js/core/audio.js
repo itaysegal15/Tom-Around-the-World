@@ -55,6 +55,20 @@
       tone(330, t, 0.18, { type: 'square', vol: 0.09, slide: 0.7 });
       tone(240, t + 0.16, 0.3, { type: 'square', vol: 0.09, slide: 0.6 });
     },
+    // success: glitter, then a short "ta-daa!" (said before the country's name)
+    tada() {
+      const t = ctx.currentTime;
+      noise(t, 0.45, { vol: 0.06, from: 5000, to: 10000, q: 4 });
+      [91, 96, 100, 103].forEach((n, i) => tone(N(n), t + i * 0.05, 0.25, { type: 'sine', vol: 0.12 }));
+      tone(N(72), t + 0.22, 0.14, { type: 'square', vol: 0.08 }); tone(N(60), t + 0.22, 0.14, { type: 'triangle', vol: 0.14 });
+      [72, 76, 79, 84].forEach((n) => tone(N(n), t + 0.38, 0.55, { type: 'square', vol: 0.05 }));
+      tone(N(48), t + 0.38, 0.6, { type: 'triangle', vol: 0.18 });
+    },
+    // a mistake: a short game-show buzzer (before the "oops" line)
+    buzzer() {
+      const t = ctx.currentTime;
+      tone(N(43), t, 0.42, { type: 'sawtooth', vol: 0.1 }); tone(N(44), t, 0.42, { type: 'square', vol: 0.06 });
+    },
     heart() { const t = ctx.currentTime; tone(600, t, 0.25, { type: 'triangle', vol: 0.2, slide: 0.4 }); },
     moon() {
       const t = ctx.currentTime;

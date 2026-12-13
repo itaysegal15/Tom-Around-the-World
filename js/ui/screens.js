@@ -134,7 +134,13 @@
         const h = tex.getBoundingClientRect().height || 300;
         tex.style.setProperty('--tex-w', Math.round(h * this._tex.ratio) + 'px');
       });
-      $('m-play').onclick = () => game.startFromMenu();
+      // a new game while there is a saved one: ask first (the saved one would be lost)
+      const fresh = (saved, go) => () => {
+        if (!saved) return go();
+        KQ.Audio.play('click');
+        this.confirm('להתחיל משחק חדש?', 'המשחק השמור יימחק, ואפשר יהיה רק להתחיל מההתחלה.', 'כן, משחק חדש', 'לא').then((yes) => yes && go());
+      };
+      $('m-play').onclick = fresh(sd.savedRun, () => game.startFromMenu());
       $('m-pass').onclick = () => KQ.Crew.openPassport(game, 'menu-panel', 'menu-card');
       $('m-read').onclick = () => this.readMenu();
       requestAnimationFrame(() => this.placeTitle()); setTimeout(() => this.placeTitle(), 500);
@@ -147,10 +153,10 @@
       KQ.Eggs.menuVisit();
       $('m-moons').onclick = () => { KQ.Audio.play('click'); this.openCollection(game); };
       $('m-shop').onclick = () => KQ.Shop.open(game);
-      $('m-catch').onclick = () => { KQ.Audio.unlock(); KQ.Catch.open(); };
-      $('m-letters').onclick = () => KQ.Letters.open();
+      $('m-catch').onclick = fresh(sd.catchSave, () => { KQ.Audio.unlock(); KQ.Catch.open(); });
+      $('m-letters').onclick = fresh(sd.savedLetters, () => KQ.Letters.open());
       if ($('m-letters-go')) $('m-letters-go').onclick = () => KQ.Letters.open(true);
-      $('m-odd').onclick = () => KQ.Odd.open();
+      $('m-odd').onclick = fresh(sd.savedOdd, () => KQ.Odd.open());
       if ($('m-odd-go')) $('m-odd-go').onclick = () => KQ.Odd.open(true);
       // a closed game: shake, and say which game opens it
       el.querySelectorAll('.mode-btn.locked').forEach((b) => {
@@ -186,8 +192,7 @@
     },
     // read a moon aloud: its name, then how it is won (also shown in a small bubble next to it when el is given)
     sayMoon(m, el, nameOnly) {
-      const hint = nameOnly ? '' : this.hintOf(m);
-      KQ.Voice.stop();
+      const hint = nameOnly ? '' : this.hintOf(m);   // (a tap on a moon cuts what is said; on its own it waits its turn)
       if (el) {
         document.querySelectorAll('.moon-bubble').forEach((b) => b.remove());
         const r = el.getBoundingClientRect(), b = document.createElement('div');
@@ -462,8 +467,7 @@
           // left out if it hasn't started yet, and said to its end if it has (never cut in the middle)
           hurry = !!skipped;
           const hint = this.hintOf(moon), nameItem = moon.say ? { text: moon.name, say: moon.say } : { text: moon.name + '!' };
-          KQ.Voice.stop();
-          said = (async () => {
+          said = (async () => {   // (waits for whatever is being said – e.g. "a new record!" – to end)
             await Promise.race([KQ.Voice.say(nameItem), new Promise((r) => setTimeout(r, 6000))]);
             if (hurry || !hint || finished) return;
             await new Promise((r) => setTimeout(r, 250));

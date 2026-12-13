@@ -496,25 +496,27 @@
       const ok = f === q.oddEl, tok = r.token, alive = () => run === r && r.token === tok && !r.dead;
       if (f) { f.classList.add(ok ? 'right' : 'wrong'); f.insertAdjacentHTML('beforeend', `<b class="od-mark">${ok ? '✓' : '✗'}</b>`); }
       if (ok) {
-        KQ.Audio.play('correct'); KQ.Audio.play('yay');
+        KQ.Audio.play('tada');   // glitter and "ta-daa", half a second before the name
         r.score++; r.streak = (r.streak || 0) + 1;
         KQ.Ach.region(r, q.c, 'odd', 10);
         if (r.streak === 10) KQ.Ach.give('s-ostreak10'); if (r.streak === 30) KQ.Ach.give('s-ostreak30'); if (r.streak === 50) KQ.Ach.give('s-ostreak50');
         const fr = f.getBoundingClientRect(); KQ.Coins.earn(COINS, fr.left + fr.width / 2, fr.top);
       } else {
-        KQ.Audio.play('wrong'); if (navigator.vibrate) navigator.vibrate(60); r.streak = 0;
+        KQ.Audio.play('buzzer'); if (navigator.vibrate) navigator.vibrate(60); r.streak = 0;
         const god = game.store.data.settings.dev && game.store.data.settings.godMode;
         if (!god) { r.hearts--; r.justLost = true; }
       }
       this.drawHud();
-      // first the answer is shown and said, only then Tom's ship comes to smash the odd flag
       if (!ok) q.oddEl.classList.add('reveal');
-      await sleep(500); if (!alive()) return;
+      /* two lines: the country's name, then "well done" / "oops".
+         Right: Tom's ship comes just after the name and smashes the odd flag while "well done" is said.
+         Wrong: the ship comes only after both lines. */
+      await KQ.Voice.sayLater(ok ? 500 : 450, { text: q.c.he + '!' }, { cut: true }); if (!alive()) return;
       await game.unpaused(); if (!alive()) return;
-      await KQ.Voice.say(game.fresh(ok ? 'success' : 'failure', CFG().messages[ok ? 'success' : 'failure'])); if (!alive()) return;
-      await sleep(250); if (!alive()) return;
-      await game.unpaused(); if (!alive()) return;
-      await this.smash(q.oddEl); if (!alive()) return;
+      const line = KQ.Voice.say(game.fresh(ok ? 'success' : 'failure', CFG().messages[ok ? 'success' : 'failure']));
+      if (ok) await Promise.all([line, this.smash(q.oddEl)]);
+      else { await line; if (!alive()) return; await sleep(200); await game.unpaused(); if (!alive()) return; await this.smash(q.oddEl); }
+      if (!alive()) return;
       if (r.hearts <= 0) return this.gameOver();
       if (ok && r.score % PER_PLANET === 0) { await this.reachPlanet(r.score / PER_PLANET); if (!alive()) return; }
       await KQ.Ach.flush(); if (!alive()) return;

@@ -50,7 +50,9 @@
     setY(cy, rect) {
       const field = $('fc-field'), p = $('fc-player'); if (!field || !p) return;
       const f = rect || field.getBoundingClientRect();
-      const ny = Math.max(0.08, Math.min(0.92, (cy - f.top) / f.height));
+      // the player stays whole on the screen: its feet never go below the bottom edge
+      const ph = p.offsetHeight || f.height * 0.34, maxY = (innerHeight - 6 - ph / 2 - f.top) / f.height;
+      const ny = Math.max(0.08, Math.min(0.92, maxY, (cy - f.top) / f.height));
       if (Math.abs(ny - run.y) > 0.002) run.moving = performance.now();
       run.y = ny; place(p, ny, f.height);
     },
@@ -192,12 +194,16 @@
       r.used.add(target.c);
       const opts = eng.pickOptions(target, r.score).slice().sort(() => Math.random() - 0.5);
       r.target = target; r.opts = opts;
+      // the 3 flags are loaded and drawn before they appear (no empty white strip while a flag loads)
+      const imgs = opts.map((code) => { const im = new Image(); im.alt = ''; im.draggable = false; im.src = `flags/${code}.svg`; return im; });
+      await Promise.race([Promise.all(imgs.map((im) => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()))), sleep(1200)]);
+      if (r.dead || run !== r) return;
       const field = $('fc-field');
       field.querySelectorAll('.fcg-flag').forEach((f) => f.remove());
       const flags = opts.map((code, i) => {
         const d = document.createElement('div');
         d.className = 'fcg-flag'; d.dataset.c = code;
-        d.innerHTML = `<img src="flags/${code}.svg" alt="" draggable="false">`;
+        d.appendChild(imgs[i]);
         d.style.top = ((i * 2 + 1) / 6) * 100 + '%';
         field.appendChild(d);
         return d;
@@ -249,11 +255,11 @@
         KQ.Ach.bump('catchTotal'); KQ.Ach.region(r, r.target, 'catch', 10);
         got.classList.add('caught');
         flags.forEach((f) => f !== got && f.classList.add('gone'));
-        KQ.Audio.play('correct'); KQ.Audio.play('yay');
+        KQ.Audio.play('tada');
         KQ.FX.fireworks(innerWidth * 0.5, innerHeight * 0.35); KQ.FX.confetti(cx, cy, 60);
         KQ.Coins.earn(KQ.SHOP.earn.correct, cx, cy);
         this.cheer(); this.fans();
-        const m = game.fresh('success', msgs.success); const said = KQ.Voice.say(m); said.started.then(() => this.msg(m.text, 'good'));
+        const m = game.fresh('success', msgs.success); const said = KQ.Voice.sayLater(500, m, { cut: true }); said.started.then(() => this.msg(m.text, 'good'));
         await said; this.unmsg();
         await sleep(400);
         if (run === r && r.score % 15 === 0) await this.reachPlanet(r.score / 15);   // every 15 flags: on to the next planet
@@ -262,9 +268,9 @@
         r.hearts--; this.hearts(); r.streak = 0;
         got.classList.add('wrong');
         flags.forEach((f) => f.dataset.c === r.target.c ? f.classList.add('right') : f !== got && f.classList.add('gone'));
-        KQ.Audio.play('wrong'); setTimeout(() => KQ.Audio.play('heart'), 180);
+        KQ.Audio.play('buzzer'); setTimeout(() => KQ.Audio.play('heart'), 380);
         $('fc-player').animate([{ translate: '0 0' }, { translate: '-12px 0' }, { translate: '10px 0' }, { translate: '0 0' }], { duration: 400 });
-        const m = game.fresh('failure', msgs.failure); const said = KQ.Voice.say(m); said.started.then(() => this.msg(m.text, 'bad'));
+        const m = game.fresh('failure', msgs.failure); const said = KQ.Voice.sayLater(450, m, { cut: true }); said.started.then(() => this.msg(m.text, 'bad'));
         await said; this.unmsg();
         await sleep(500);
         if (r.hearts <= 0) return this.over();
@@ -303,11 +309,11 @@
     },
     pause() {
       const r = run; if (!r || r.paused) return;
-      r.paused = true; KQ.Audio.play('click'); KQ.Voice.stop();
+      r.paused = true; KQ.Audio.play('click'); KQ.Voice.pause();   // the voice stops where it is
       const box = document.createElement('div'); box.className = 'fc-over fc-paused';
       box.innerHTML = `<div class="modal-card"><h2>הפסקה</h2><div class="modal-actions"><button class="btn" id="fc-resume">${KQ.Art.ICON.play}<span>להמשיך</span></button><button class="btn small purple" id="fc-out">${KQ.Art.ICON.home}<span>יציאה</span></button></div></div>`;
       el.appendChild(box);
-      $('fc-resume').onclick = () => { KQ.Audio.play('click'); box.remove(); r.paused = false; };
+      $('fc-resume').onclick = () => { KQ.Audio.play('click'); box.remove(); r.paused = false; KQ.Voice.resume(); };
       $('fc-out').onclick = () => { box.remove(); this.keep(); this.close(); };
     },
     unmsg() { const m = $('fc-msg'); if (m) m.classList.remove('show'); },

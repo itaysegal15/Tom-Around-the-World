@@ -103,13 +103,19 @@
     extras: EXTRAS,
     // a narrator clip (extra friends, the heart)
     play(src) {   // resolves when the line has finished
+      const st = game && game.store.data.settings;
+      if (st && !st.voice && !st.sfx) return new Promise((r) => setTimeout(r, 600));   // all sound is off
       if (this.audio) { try { this.audio.pause(); } catch (e) {} }
       const a = this.audio = new Audio(src);
       return new Promise((res) => {
-        const end = () => { KQ.Audio.duck(false); res(); };
+        let over = false;
+        const end = () => { if (over) return; over = true; KQ.Audio.duck(false); res(); };
         KQ.Audio.duck(true); a.onended = a.onerror = end;
         a.play().catch(end);
-        setTimeout(res, 9000);
+        // never hang: if it hasn't started within 1.5 s it is skipped, and nothing waits more than 5 s
+        let started = false; a.addEventListener('playing', () => { started = true; }, { once: true });
+        setTimeout(() => { if (!started) { try { a.pause(); } catch (e) {} end(); } }, 1500);
+        setTimeout(end, 5000);
       });
     },
     init(g) {
@@ -151,7 +157,8 @@
         run.heartSeg = Math.floor(run.score / window.KOBI_CONFIG.milestoneEvery);
         run.hearts = Math.min(window.KOBI_CONFIG.lives, run.hearts + 1); game.refreshHud(); // never more than full
         KQ.Audio.play('heart'); KQ.Audio.play('sparkle'); KQ.FX.burst(e.clientX, e.clientY, '#ff5f8a', 30);
-        const talk = KQ.TALK && KQ.TALK.guests['g-heart'] ? this.play(KQ.TALK.guests['g-heart']) : KQ.Voice.say('לב נוסף!');
+        // (quietly when the narrator is talking: she is never cut off, and the heart doesn't wait for her)
+        const talk = KQ.Voice.busy() ? new Promise((r) => setTimeout(r, 700)) : KQ.TALK && KQ.TALK.guests['g-heart'] ? this.play(KQ.TALK.guests['g-heart']) : KQ.Voice.say('לב נוסף!');
         el.animate([{ scale: 1 }, { scale: 1.5 }], { duration: 300, fill: 'forwards' });
         talk.then(() => el.animate([{ scale: 1.5, opacity: 1 }, { scale: 2.2, opacity: 0 }], { duration: 500, easing: 'ease-out', fill: 'forwards' }).onfinish = () => this.done(el));
       });
@@ -195,7 +202,7 @@
     // runs fn once the narrator has finished (never waits more than 10 s)
     afterVoice(fn) {
       const t0 = performance.now();
-      const wait = () => (KQ.Voice.busy() && performance.now() - t0 < 10000 ? setTimeout(wait, 150) : fn());
+      const wait = () => (KQ.Voice.busy() && performance.now() - t0 < 5000 ? setTimeout(wait, 150) : fn());   // (never more than 5 s)
       setTimeout(wait, 150);
     },
     cheerTap(el, g, x, y, quiet) {

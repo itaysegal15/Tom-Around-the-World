@@ -139,7 +139,7 @@
         root.className = 'screen space on planet-' + ms.planet + (saturn ? ' saturn-show' : '');
         root.querySelectorAll('.pet, .peek-alien').forEach((x) => x.remove());
         // first the stage you are on (the Sun at the start), then it makes way for the new planet
-        const prev = prevBody(ms), SW = 2700;   // the swap takes this long; everything after it waits
+        const prev = prevBody(ms), SW = 2300;   // the swap takes this long; everything after it waits
         const Pel = $('.space-prev', root);
         Pel.innerHTML = prev === 'sun' ? KQ.Art.sun() : KQ.Art.planet(prev);
         Pel.getAnimations().forEach((a) => a.cancel()); Pel.style.opacity = ''; Pel.classList.toggle('wide', prev === 'saturn');
@@ -157,7 +157,7 @@
         speed = 0; targetSpeed = 5;
         cancelAnimationFrame(raf); drawWarp();
 
-        const catchAt = 7200 * L + SW;
+        const catchAt = 5600 * L + SW;
         A.music(null); A.play('launch');
         KQ.FX.atmo(ms.planet, catchAt + 3000);
         A.buildup(catchAt / 1000 - 0.2);
@@ -186,11 +186,11 @@
           if (!alive()) return;
           const sp = $('.space-planet', root); sp.style.transition = 'none';
           root.classList.add('arrive'); void sp.offsetWidth;   // stands at its first size at once (the swap moves its picture)
-          swap(nextSwap(), Pel, $('.sp-in', root), W, H).then(() => { sp.style.transition = ''; });
+          swap(nextSwap(), Pel, $('.sp-in', root), W, H).then(() => { sp.style.transition = ''; if (alive()) { A.play('fanfare'); A.play('sparkle'); } });   // the new planet is here: a happy tune
         });
-        at(SW + 400 * L, () => targetSpeed = 3);
-        at(SW + 2400 * L, () => { targetSpeed = 0.5; root.classList.add('planet-big'); });
-        at(SW + 3000 * L, () => {
+        at(SW + 300 * L, () => targetSpeed = 3);
+        at(SW + 1500 * L, () => { targetSpeed = 0.5; root.classList.add('planet-big'); });
+        at(SW + 2000 * L, () => {
           root.classList.add('title-in'); A.play('sparkle');
           if (saturn) { V.line('saturn'); FX.fireworks(W / 2, H * 0.4, '#ffe29a'); }
           else if (pluto) V.line('pluto');
@@ -198,7 +198,7 @@
         });
 
         // 2) the moon pops out of the planet, then moon and ship spiral around each other
-        const spiralStart = SW + 4000 * L, emerge = 600, spiralMs = catchAt - spiralStart - emerge;
+        const spiralStart = SW + 2700 * L, emerge = 600, spiralMs = catchAt - spiralStart - emerge;
         at(spiralStart, () => {
           if (!alive()) return;
           root.classList.add('moon-out'); A.play('moon');

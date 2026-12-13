@@ -173,13 +173,21 @@
     },
 
     // ------------------------------------------------------------------ a question
-    ask() {
+    async ask() {
       if (!run || run.dead) return;
+      const r0 = run; await game.unpaused(); if (run !== r0 || run.dead) return;   // another screen is open: the next question waits
       const q = run.q = makeQuestion(nextCountry());
       run.busy = false;
       $('lt-qbox').classList.remove('waiting');
-      $('lt-flag').innerHTML = `<img src="flags/${q.c.c}.svg" alt="">`;
-      $('lt-flag').classList.remove('in'); void $('lt-flag').offsetWidth; $('lt-flag').classList.add('in');
+      // the old flag shrinks away, then the new one grows in (loaded first, so it never pops in half-drawn)
+      const fl = $('lt-flag'), old = fl.querySelector('img'), src = `flags/${q.c.c}.svg`;
+      const pre = new Image(); pre.src = src; const loaded = pre.decode ? pre.decode().catch(() => {}) : Promise.resolve();
+      if (old) await fl.animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(.1) rotate(-14deg)', opacity: 0 }], { duration: 280, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {});
+      await Promise.race([loaded, sleep(800)]); if (run !== r0 || run.dead) return;
+      fl.classList.remove('in');
+      fl.innerHTML = `<img src="${src}" alt="">`;
+      fl.getAnimations().forEach((a) => a.cancel());
+      fl.animate([{ transform: 'scale(.1) rotate(14deg)', opacity: 0 }, { transform: 'scale(1.08) rotate(-2deg)', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 1 }], { duration: 460, easing: 'cubic-bezier(.3,1.2,.5,1)' });
       $('lt-word').className = 'lt-word';
       $('lt-word').innerHTML = q.chars.map((ch, i) => ch === ' ' ? '<span class="lt-gap"></span>'
         : !isLetter(ch) ? `<span class="lt-punct">${esc(ch)}</span>`
@@ -199,11 +207,11 @@
       if (ch === q.right) return this.correct(b);
       // wrong: shakes red, can't be chosen again, a heart is lost, the question stays
       b.disabled = true; b.classList.add('wrong'); r.streak = 0;
-      KQ.Audio.play('wrong'); if (navigator.vibrate) navigator.vibrate(60);
+      KQ.Audio.play('buzzer'); if (navigator.vibrate) navigator.vibrate(60);
       const god = game.store.data.settings.dev && game.store.data.settings.godMode;
       if (!god) { r.hearts--; r.justLost = true; game.refreshHud(); r.justLost = false; }
       const m = game.fresh('failure', CFG().messages.failure);
-      const said = KQ.Voice.say(m);
+      const said = KQ.Voice.sayLater(450, m, { cut: true });   // after the buzzer
       if (r.hearts <= 0) { r.busy = true; said.then(() => this.later(() => this.gameOver(), 300)); }
     },
 
@@ -248,7 +256,8 @@
       // 6) the name, then a happy line – one after the other, never on top of each other
       const t0 = performance.now();
       await Promise.race([letterSaid, sleep(3500)]); if (!alive()) return;   // "the letter X!" is never cut off by the name
-      await KQ.Voice.say(q.c.he + '!'); if (!alive()) return;
+      KQ.Audio.play('tada'); KQ.Audio.play('sparkle');   // the word is whole: glitter and "ta-daa", then its name
+      await KQ.Voice.sayLater(500, q.c.he + '!'); if (!alive()) return;
       await KQ.Voice.say(game.fresh('success', CFG().messages.success)); if (!alive()) return;
       await sleep(Math.max(250, 1600 - (performance.now() - t0))); if (!alive()) return; // a moment to enjoy it, even with the voice off
       if (r.score % PER_PLANET === 0) await this.reachPlanet(r.score / PER_PLANET);

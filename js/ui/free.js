@@ -291,14 +291,22 @@
       q.addEventListener('input', show); show();
       setTimeout(() => q.focus(), 200);
     },
-    openPassport() {
-      KQ.Audio.play('click');
-      const codes = KQ.Crew.discovered(game).map((c) => c.c);
-      const conts = new Set(codes.map((c) => game.byCode[c] && game.byCode[c].r).filter(Boolean));
-      const I = KQ.Art.ICON;
-      const p = this.openPanel(`<div class="pp-head"><span class="ico">${I.passport}</span><h3>הדרכון של ${esc(window.KOBI_CONFIG.player.nickname)}</h3><span class="pp-count"><b>${codes.length}</b> מדינות מתוך ${game.countries.length}</span></div>
-        <div class="pp-grid">${codes.length ? codes.map((c, i) => `<button class="stamp" data-c="${c}" style="--r:${((i * 37) % 17) - 8}deg"><img src="flags/${c}.svg" alt=""><span>${esc(game.byCode[c].he)}</span></button>`).join('') : `<div class="pp-empty">${I.globe}</div>`}</div>`);
-      p.querySelectorAll('.stamp').forEach((b) => b.onclick = () => { KQ.Audio.play('click'); this.select(b.dataset.c, { force: true }); });
+    // the same passport as in Tom's spaceship (countries, animals, foods); here a tap flies there:
+    // a country – to it; an animal or a food – to a country that has it (another one, if we are on one already)
+    openPassport(tab = 'countries') {
+      KQ.Crew.openPassport(game, 'f-panel', null, tab, {
+        onClose: () => this.closePanel(),
+        onCountry: (code) => { this.closePanel(); this.select(code, { force: true }); },
+        onItem: (type, id) => {
+          const has = (c) => type === 'food' ? ((KQ.COUNTRY_FOODS || {})[c] || []).includes(id)
+            : ((KQ.COUNTRY_ANIMALS || {})[c] || []).some((x) => (typeof x === 'string' ? x : x.id) === id);
+          let list = Object.keys(type === 'food' ? KQ.COUNTRY_FOODS || {} : KQ.COUNTRY_ANIMALS || {}).filter((c) => game.byCode[c] && has(c));
+          if (list.length > 1 && current) list = list.filter((c) => c !== current.c);
+          if (!list.length) return;
+          this.closePanel(); this.select(list[Math.floor(Math.random() * list.length)], { force: true });
+        },
+      });
+      const p = $('f-panel'); p.hidden = false;
     },
     current() { return current; },
   };

@@ -22,6 +22,22 @@
   }
 
   let lastCancel = 0, failures = 0;
+  // the narrator is never cut off by itself: a new line waits for the one being said, unless the user
+  // tapped just now (then what the tap asks for is said at once). Tapped: the time of the last tap.
+  let tapped = 0, paused = false, pausedAudio = null;
+  document.addEventListener('pointerdown', () => { tapped = performance.now(); }, true);
+  const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function waitUnpaused() { while (paused) await sleepMs(120); }
+  // before a new line: cut the old one only right after a tap; otherwise wait for it to end (at most 15 s)
+  async function turn(cut) {
+    if (cut || performance.now() - tapped < 600) { stop(); return token; }
+    const t = token, t0 = performance.now();
+    while ((talking > 0 || paused || (synth && synth.speaking)) && performance.now() - t0 < 15000) {
+      await sleepMs(80);
+      if (t !== token) return -1;   // stopped meanwhile (a tap, leaving the game): this line is dropped
+    }
+    return token;
+  }
   const live = new Set(); // keep utterances referenced (Chrome drops events of garbage-collected ones)
 
   function stop() {
@@ -43,7 +59,8 @@
       setTimeout(began, 2500);   // never wait for ever for the start
       const done = () => { clearTimeout(guard); resolve(); };
       const est = 900 + (item.text || '').length * 110;
-      let guard = setTimeout(resolve, est + 3000);
+      const guardFn = () => { if (paused) { guard = setTimeout(guardFn, 400); return; } resolve(); };   // (no timeout while paused)
+      let guard = setTimeout(guardFn, est + 3000);
       const packed = item.audio || (window.KOBI_VOICE_PACK || {})[item.text];
       const spoken = item.say || item.text; // `say`: the same words with niqqud, so the voice pronounces them right
       if (packed) {
@@ -89,6 +106,19 @@
     hasHebrew() { return !!synth && failures < 3; },
     voiceName() { pickVoice(); return heVoice ? heVoice.name : ''; },
     stop,
+    // the game is paused / another screen is open: the clip stops where it is, and goes on from there on resume()
+    pause() {
+      if (paused) return; paused = true;
+      if (currentAudio && !currentAudio.paused) { pausedAudio = currentAudio; try { currentAudio.pause(); } catch (e) {} }
+      if (synth && synth.speaking) { try { synth.pause(); } catch (e) {} }
+    },
+    resume() {
+      if (!paused) return; paused = false;
+      if (pausedAudio && pausedAudio === currentAudio) { pausedAudio.play().catch(() => { if (pausedAudio && pausedAudio.onended) pausedAudio.onended(); }); }
+      pausedAudio = null;
+      if (synth && synth.paused) { try { synth.resume(); } catch (e) {} }
+    },
+    isPaused() { return paused; },
     // fade the clip playing now out over ms, then stop (the phone's own voice can't fade: it just stops)
     fade(ms = 400) {
       const a = currentAudio;
@@ -101,15 +131,25 @@
     },
     // ms left of the clip playing now (null when unknown)
     remaining() { const a = currentAudio; return a && !a.paused && !a.ended && isFinite(a.duration) && a.duration ? (a.duration - a.currentTime) * 1000 : null; },
-    /* say(item) or say('text'). Interrupts whatever is playing. */
-    say(item) {
+    /* say(item) or say('text'). Right after a tap (or with opts.cut) it interrupts what is being said;
+       otherwise it waits for it to end. */
+    say(item, opts = {}) {
       if (typeof item === 'string') item = { text: item };
-      stop();
-      const t = token;
       let st; const started = new Promise((r) => (st = r));
-      const p = speakOne(item, t, st);
+      const p = turn(opts.cut).then(async (t) => {
+        if (t < 0) { st(); return; }
+        await waitUnpaused();
+        if (t !== token) { st(); return; }
+        return speakOne(item, t, st);
+      });
       p.started = started;   // resolves when the voice is actually heard (a caption can appear just then)
       return p;
+    },
+    // say it after ms (e.g. after a "ta-daa" or a buzzer); the promise has .started like say()
+    sayLater(ms, item, opts) {
+      let st; const started = new Promise((r) => (st = r));
+      const p = new Promise((r) => setTimeout(r, ms)).then(() => { const q = Voice.say(item, opts); q.started.then(st); return q; });
+      p.started = started; return p;
     },
     line(key) {
       const l = cfg().lines[key];
@@ -119,8 +159,9 @@
     /* read a list in sequence; onEach(i) fires as each item starts (for highlighting). */
     /* opts: { rate, pitch, pause } – e.g. slower, warmer narration with longer pauses for country facts */
     async sequence(items, onEach, opts = {}) {
-      stop();
-      const t = token;
+      const t = await turn(opts.cut);
+      if (t < 0) return;
+      await waitUnpaused(); if (t !== token) return;
       const pack = window.KOBI_VOICE_PACK || {};
       // the phone's own voice waits a long moment before every new sentence, so when any part
       // has no recorded clip, everything is said as ONE sentence and the highlights follow by timing
@@ -154,6 +195,7 @@
         onEach && onEach(i);
         await speakOne(items[i], t);
         if (i < items.length - 1) await new Promise((r) => setTimeout(r, opts.pause != null ? Math.min(opts.pause, 250) : 60));
+        await waitUnpaused();
       }
       if (t === token) onEach && onEach(-1);
     },

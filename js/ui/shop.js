@@ -71,7 +71,7 @@
         <div class="panel-head shop-head"><button class="back-btn" id="sh-back" aria-label="חזרה">${A.ICON.back}</button><h2>החנות</h2>${game.store.data.settings.dev ? '<button class="dev-coins sh-dev" id="sh-dev50" aria-label="עוד 50 מטבעות">+50</button>' : ''}
           <div class="shop-tabs">${TABS.map((t) => `<button class="shop-tab ${t.id === tab ? 'on' : ''}" data-t="${t.id}"><span class="ico">${t.ico()}</span><span>${t.name}</span></button>`).join('')}</div>${KQ.Coins.pill('big')}</div>
         <div class="panel-body shop-body">${this.sections(tab).map((sec) => `
-          ${sec.title ? `<h3 class="shop-sec"><button class="sec-say" data-say="${esc(sec.title)}" aria-label="להקריא">${A.ICON.speaker}</button>${sec.title}${sec.progress ? ` <span class="shop-prog">${this.items(sec.kind).filter((x) => game.store.owns(x.id)).length}/${this.items(sec.kind).length}</span>` : ''}</h3>` : ''}${sec.note ? `<p class="shop-note">${sec.note}</p>` : ''}
+          ${sec.title ? `<h3 class="shop-sec"><button class="sec-say" data-say="${esc(sec.title)}" aria-label="להקריא">${A.ICON.speaker}</button>${sec.title}${sec.progress ? ` <span class="shop-prog">${this.items(sec.kind).filter((x) => game.store.owns(x.id)).length}/${this.items(sec.kind).length}</span>` : ''}</h3>` : ''}
           <div class="shop-grid k-${sec.kind}">${this.items(sec.kind).map((it) => this.tile(it)).join('')}</div>`).join('')}
         </div>`;
       $('sh-back').onclick = () => this.close();

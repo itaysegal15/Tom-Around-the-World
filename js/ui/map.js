@@ -303,8 +303,10 @@
   M.dataURLFlag = function (code) { return this.flagImage(code).then((cv) => (cv ? cv.toDataURL('image/png') : null)); };
 
   // ------------------------------------------------------------------ drawing
+  const B = document.body.classList;
   M.frame = function (now) {
     if (!this.active) return;
+    if (B.contains('letters-on') || B.contains('odd-on') || B.contains('catch-on')) return;   // a game covers the map: nothing to draw
     // inertia after a flick on the globe / atlas
     if (this.inertia) {
       const v = this.inertia; v.vx *= 0.93; v.vy *= 0.93;

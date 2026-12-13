@@ -69,13 +69,15 @@
   };
   G.toggle = function (k) {
     const s = this.store.data.settings;
-    s[k] = !s[k]; this.store.save(); this.applySettings();
+    s[k] = !s[k];
+    if (k === 'sfx') s.voice = s.sfx;   // the speaker button: all the sound except the music (effects and the voice)
+    this.store.save(); this.applySettings();
     KQ.Audio.play('click');
   };
   G.applySettings = function () {
     const s = this.store.data.settings;
     KQ.Audio.setSfx(s.sfx); KQ.Audio.setMusic(s.music); KQ.Voice.setEnabled(s.voice);
-    $('btn-sfx').classList.toggle('muted', !s.sfx);
+    $('btn-sfx').classList.toggle('muted', !s.sfx && !s.voice);
     $('dev').hidden = !s.dev || this.mode === 'free';
     $('dev-god').classList.toggle('on', !!(s.dev && s.godMode));
     $('btn-music').classList.toggle('muted', !s.music);
@@ -274,7 +276,7 @@
     const r = this.run, t = r.target, d = this.store.data, cfg = CFG();
     this.state = 'busy';
     el.classList.add('right');
-    KQ.Audio.play('correct');
+    // (the success sound – glitter and ta-daa – is in successFx)
     const rc = el.getBoundingClientRect();
     KQ.FX.confetti(rc.left + rc.width / 2, rc.top + 10, 46);
     KQ.Coins.earn(KQ.SHOP.earn.correct, rc.left + rc.width / 2, rc.top + rc.height / 2);
@@ -345,7 +347,7 @@
   G.successFx = async function (cardEl, c, m) {
     const map = this.map, FX = KQ.FX, A = KQ.Audio, r = this.run;
     const recs = CFG().voice.countryRecordings || {};
-    A.play('yay');
+    A.play('tada');   // glitter and "ta-daa", half a second before the country's name
     const real = map.ship, rr = (real.querySelector('.ship-svg') || real).getBoundingClientRect();
     const [sx, sy] = [rr.left + rr.width / 2, rr.top + rr.height / 2];
     const fl = document.createElement('div');
@@ -355,7 +357,7 @@
     real.style.visibility = 'hidden';
     const done = () => { fl.remove(); real.style.visibility = ''; };
     // 1) flips + confetti while saying the country
-    const say1 = KQ.Voice.say({ text: c.he + '!', audio: recs[c.c] || null });
+    const say1 = KQ.Voice.sayLater(500, { text: c.he + '!', audio: recs[c.c] || null }, { cut: true });
     const flips = fl.animate([
       { transform: 'translate(-50%,-50%) rotate(0) scale(1)' },
       { transform: 'translate(-50%,-110%) rotate(-360deg) scale(1.35)', offset: 0.45 },
@@ -449,7 +451,7 @@
   G.onWrong = function (el) {
     const r = this.run, cfg = CFG();
     el.classList.add('wrong');
-    KQ.Audio.play('wrong'); setTimeout(() => KQ.Audio.play('heart'), 180);
+    KQ.Audio.play('buzzer'); setTimeout(() => KQ.Audio.play('heart'), 380);   // a buzzer first, then the "oops" line
     const god = this.store.data.settings.dev && this.store.data.settings.godMode;
     if (!god) { r.hearts--; r.heartsLost++; }
     r.streak = 0; r.justLost = !god;
@@ -470,7 +472,7 @@
       }, 700);
       return;
     }
-    const said = KQ.Voice.say(m);
+    const said = KQ.Voice.sayLater(450, m, { cut: true });
     this.holdMsg(m.text, 'bad', said);
     this.lockUntilSaid(said);
   };
@@ -514,7 +516,7 @@
   // tapping the moon counter during a run opens the moon collection (the run waits meanwhile)
   G.openMoons = function () {
     if (!this.run || this.state === 'over' || this.state === 'paused') return;
-    KQ.Audio.play('click'); KQ.Voice.stop();
+    KQ.Audio.play('click'); KQ.Voice.pause();   // the game holds still (the voice too) until it is back
     this.prevState = this.state; this.state = 'paused';
     KQ.Screens.openCollection(this, () => this.resume());
   };
@@ -522,7 +524,7 @@
   // tapping the planet bar opens the solar-system route map (the run waits meanwhile)
   G.openSolar = function () {
     if (!this.run || this.state === 'over' || this.state === 'paused') return;
-    KQ.Audio.play('click'); KQ.Voice.stop();
+    KQ.Audio.play('click'); KQ.Voice.pause();
     this.prevState = this.state; this.state = 'paused';
     KQ.Solar.open(this.run.score * CFG().milestoneEvery / ({ letters: 5, odd: 10, catch: 15 }[this.mode] || CFG().milestoneEvery), () => this.resume()); // letters: a planet every 5
   };
@@ -530,7 +532,7 @@
   G.pause = function () {
     if (!this.run || this.state === 'over' || this.state === 'paused') return;
     KQ.Audio.play('click');
-    KQ.Voice.stop();
+    KQ.Voice.pause();   // stops where it is; goes on from there on resume
     this.prevState = this.state;
     this.state = 'paused';
     KQ.Screens.openPause(this);
@@ -541,6 +543,7 @@
   G.unpaused = async function () { while (this.state === 'paused') await new Promise((r) => setTimeout(r, 150)); };
   G.resume = function () {
     const r = this.run;
+    KQ.Voice.resume();
     this.state = this.prevState === 'flying' ? 'flying' : this.prevState === 'busy' ? 'busy' : 'asking';
     if (r && r.pendingArrive) { r.pendingArrive = false; this.state = 'flying'; this.arrive(); }
     else if (r && r.resumeNext) { r.resumeNext = false; this.nextQuestion(); }
