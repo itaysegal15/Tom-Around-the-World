@@ -47,6 +47,14 @@
   KQ.ShipPaint.refresh(); // the spaceship in Tom's colour
 
   // offline install support (only where service workers are allowed)
+  // full screen, always: if Android brings its bars back (a swipe, home/back), the next touch hides them again
+  const reFull = () => {
+    const g = KQ.game, d = document.documentElement, req = d.requestFullscreen || d.webkitRequestFullscreen;
+    if (!g || !g.store || !g.store.data.settings.fullscreen || document.fullscreenElement || !req) return;
+    try { const p = req.call(d, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } catch (e) { /* not allowed here */ }
+  };
+  document.addEventListener('pointerup', reFull, true);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(reFull, 300); });
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     try {
       // installed app: check for a new version whenever it is opened or comes back to the front,
