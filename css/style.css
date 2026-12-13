@@ -1176,7 +1176,7 @@ body.moon-on #pets, body.moon-on #chars, body.moon-on .ufo, body.moon-on .shooti
 @keyframes ltHole { to { box-shadow: 0 0 28px rgba(255,210,63,.95), inset 0 0 18px rgba(255,210,63,.5); } }
 .lt-slot.filled { animation: ltSnap .45s cubic-bezier(.3,1.8,.5,1); background: #fff; }
 @keyframes ltSnap { from { transform: scale(1.6); } }
-.lt-word.win { background: rgba(57,217,138,.25); box-shadow: 0 0 0 3px #39d98a, 0 0 34px rgba(57,217,138,.8); }
+.lt-word.win { }   /* no ring around the word: only its letters turn green (with the confetti and "ta-daa") */
 .lt-word.win .lt-slot { background: #d8ffe9; color: #0b6b3a; box-shadow: 0 4px 0 #2aa565; animation: ltJump .5s ease-out; }
 .lt-word.win .lt-slot:nth-child(2n) { animation-delay: .06s; }
 @keyframes ltJump { 40% { transform: translateY(-10px); } }
@@ -1782,3 +1782,19 @@ body.letters-on #map-host, body.odd-on #map-host, body.catch-on #map-host, body.
 .about-card .ab-row span { color: rgba(255,255,255,.7); }
 .set2 .set-actions { flex-wrap: wrap; }
 
+
+/* the free trip uses the regular top bar: no hearts, stars or planets bar; its own buttons on the right */
+body.free-on #hearts, body.free-on #hud .score, body.free-on #progress { display: none; }
+body.free-on #hud { justify-content: flex-end; }
+body.free-on #free .free-top { justify-content: flex-start; left: auto; }
+body.free-on #f-home { display: none; }
+#hud #f-pass { position: relative; }
+body.free-on #free .free-top { top: calc(var(--sat) + 6px); }
+body.free-on #free .free-top .tools { flex-wrap: nowrap; gap: 6px; max-width: none; }
+body.free-on #free .free-top .tool { flex: none; }
+body.free-on #free .free-top .tool { width: 42px; height: 42px; border-radius: 14px; }
+body.free-on #free .free-top .seg button { width: 40px; min-height: 36px; }
+body.free-on #free .free-top .tool svg, body.free-on #free .free-top .seg svg { width: 26px; height: 26px; }
+#hud #f-pass { width: 42px; height: 42px; border-radius: 14px; }
+/* reading the home screen's games aloud: the one being read glows a little */
+#menu .mode-btn.reading { outline: 3px solid rgba(255,255,255,.9); outline-offset: 2px; filter: brightness(1.12); }

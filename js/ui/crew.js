@@ -282,10 +282,12 @@
       p.querySelectorAll('.stamp:not(.item)').forEach((b) => b.onclick = () => {
         KQ.Audio.play('pop');
         if (opts.onCountry) return opts.onCountry(b.dataset.c);
+        document.querySelectorAll('.lm-bubble').forEach((x) => x.remove());   // (an animal's or food's window closes)
         KQ.Free.renderCard($(cardId), game.byCode[b.dataset.c], { onClose: () => { $(cardId).hidden = true; } });
       });
       p.querySelectorAll('.stamp.item').forEach((b) => b.onclick = () => {
         if (opts.onItem) { KQ.Audio.play('pop'); return opts.onItem(b.dataset.t, b.dataset.id); }
+        if ($(cardId)) $(cardId).hidden = true;   // one window at a time: a country's card closes
         const src = b.dataset.t === 'food' ? KQ.FOODS[b.dataset.id] : KQ.ANIMALS[b.dataset.id];
         KQ.Free.landmarkFact(Object.assign({ type: b.dataset.t, id: b.dataset.id }, src), b);
       });

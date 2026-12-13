@@ -73,13 +73,12 @@
     },
 
     // ---------------------------------------------------------------- choose a character
-    open() {
+    open(quiet) {
       KQ.Audio.play('click'); KQ.Voice.stop(); this.leaveHud();
       const A = KQ.Art, list = this.chars();
       el.innerHTML = `<div class="starfield"></div>
         <div class="panel-head"><button class="back-btn" id="fc-back" aria-label="חזרה">${A.ICON.back}</button><h2>תפוס את הדגל</h2>${KQ.Coins.pill('big')}</div>
-        ${(() => { const sv = game.store.data.catchSave, c = sv && list.find((x) => x.id === sv.id);
-          return c ? `<button class="btn small fc-continue" id="fc-cont">${A.ICON.play}<span>להמשיך עם ${esc(c.name)} (${sv.score})</span></button>` : '<p class="fc-pick">בחר דמות:</p>'; })()}
+        <p class="fc-pick">בחר דמות:</p>
         ${(() => { // two even rows (an odd number: the top row has one more, the bottom one is centred under it)
           const tile = (c) => { const ok = this.unlocked(c);
             return `<button class="fc-char ${ok ? '' : 'locked'}" data-id="${c.id}"><div class="fc-look">${this.look(c, 'face')}</div>
@@ -89,21 +88,15 @@
         })()}
         <p class="fc-tip">תפוס עוד דמויות במסע כדי לפתוח אותן!</p>`;
       $('fc-back').onclick = () => this.close();
-      if ($('fc-cont')) $('fc-cont').onclick = () => { const sv = game.store.data.catchSave; KQ.Audio.play('pop'); this.start(list.find((x) => x.id === sv.id), sv); };
       el.querySelectorAll('.fc-char').forEach((b) => b.onclick = () => {
         const c = list.find((x) => x.id === b.dataset.id);
         if (!this.unlocked(c)) { KQ.Audio.play('wrong'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return; }
-        // a new game while there is a saved one: ask first (the "continue" button above keeps it)
-        if (game.store.data.catchSave) {
-          KQ.Audio.play('click');
-          KQ.Screens.confirm('להתחיל משחק חדש?', 'המשחק השמור יימחק, ואפשר יהיה רק להתחיל מההתחלה.', 'כן, משחק חדש', 'לא').then((yes) => { if (yes) { KQ.Audio.play('pop'); this.start(c); } });
-          return;
-        }
         KQ.Audio.play('pop'); this.start(c);
       });
       KQ.Screens.show('catch');
       KQ.Audio.music('menu');
-      KQ.Screens.announce('תפוס את הדגל');
+      if (!quiet) KQ.Voice.say('בחרו דמות!', { cut: true });   // ("catch the flag!" with the fanfare comes on the track)
+      this.firstOnTrack = true;
     },
     close() { this.stop(); this.leaveHud(); KQ.Audio.play('click'); KQ.Voice.stop(); KQ.Screens.hide('catch'); KQ.Screens.renderMenu(game); KQ.Audio.music('menu'); },
     playing() { return !!run && !run.dead; },
@@ -146,8 +139,9 @@
     // leaving in the middle keeps the game, so it can be continued later
     // from the home screen: straight back into the saved game
     continueSaved() {
+      this.firstOnTrack = true;   // the fanfare and the game's name when the track appears
       const sv = game.store.data.catchSave; if (!sv) return this.open();
-      this.open(); const c = this.chars().find((x) => x.id === sv.id);
+      this.open(true); const c = this.chars().find((x) => x.id === sv.id);
       if (c) this.start(c, sv);
     },
     keep() {
@@ -171,7 +165,10 @@
       requestAnimationFrame(() => { const f = $('fc-field').getBoundingClientRect(); $('fc-stop').style.left = ($('fc-player').getBoundingClientRect().right + 12 - f.left) + 'px'; });
       KQ.Audio.music('game');
       this.walkLoop();
-      setTimeout(() => this.round(), 600);
+      // the first time on the track (since the home screen): the fanfare and "catch the flag!", then the first flags
+      const r0 = run;
+      if (this.firstOnTrack) { this.firstOnTrack = false; KQ.Screens.announce('תפוס את הדגל').then(() => { if (run === r0 && !r0.dead) this.round(); }); }
+      else setTimeout(() => this.round(), 600);
     },
     hearts() { run.justLost = true; game.refreshHud(); run.justLost = false; },
     lanes() { // y (px, centre) of the 3 lanes inside the field

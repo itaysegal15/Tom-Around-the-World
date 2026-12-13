@@ -49,7 +49,11 @@
       this.seenLm = new Set();
       const s = game.store.data.settings;
       game.mode = 'free'; game.run = null; game.state = 'free';
-      $('hud').hidden = true; $('bar').hidden = true; $('free').hidden = false;
+      // the regular top bar (pause, music, sound, coins, moons) + Tom's passport; the trip's own buttons on the right
+      $('hud').hidden = false; $('bar').hidden = true; $('free').hidden = false;
+      document.body.classList.add('free-on');
+      const pass = $('f-pass'); if (pass && pass.parentNode !== $('hud')) $('hud').insertBefore(pass, $('moons-pill'));
+      game.applySettings(); game.refreshHud();
       $('dev').hidden = true;
       map.active = true; map.interactive = true; map.highlight = 'outline';
       map.clearPaint(); map.clearTarget();
@@ -67,7 +71,8 @@
     },
     exit() {
       this.closeCard(); this.closePanel(); this.clearLandmarks();
-      $('free').hidden = true;
+      $('free').hidden = true; document.body.classList.remove('free-on');
+      const pass = $('f-pass'); if (pass && pass.parentNode === $('hud')) $('free').querySelector('.tools').appendChild(pass);
       map.onTap = null; map.highlight = 'fill'; map.setVisited([]); map.setFlagMode(false);
     },
     syncButtons() {

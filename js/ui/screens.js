@@ -156,7 +156,7 @@
       KQ.Eggs.menuVisit();
       $('m-moons').onclick = () => { KQ.Audio.play('click'); this.openCollection(game); };
       $('m-shop').onclick = () => KQ.Shop.open(game);
-      $('m-catch').onclick = () => { KQ.Audio.unlock(); KQ.Catch.open(); };   // (its own screen has "continue"; it asks there before a new game)
+      $('m-catch').onclick = fresh(sd.catchSave, () => { KQ.Audio.unlock(); KQ.Catch.open(); });   // (a new game: just choose a character; "continue" is here on the home screen)
       $('m-letters').onclick = fresh(sd.savedLetters, () => KQ.Letters.open());
       if ($('m-letters-go')) $('m-letters-go').onclick = () => KQ.Letters.open(true);
       $('m-odd').onclick = fresh(sd.savedOdd, () => KQ.Odd.open());
@@ -319,7 +319,7 @@
         <div class="map-choice"><span>תצוגת המפה</span><div class="seg big" id="s-map">
           <button data-v="globe" class="${(s.mapMode || 'globe') === 'globe' ? 'on' : ''}">${A().ICON.globe}<b>גלובוס</b></button>
           <button data-v="atlas" class="${s.mapMode === 'atlas' ? 'on' : ''}">${A().ICON.map}<b>אטלס שטוח</b></button></div></div>
-        <div class="toggles">${row('sfx', 'צלילים')}${row('music', 'מוזיקה')}${row('voice', 'קול מדבר')}${row('autoNarrate', 'הקראה בטיול')}${row('fullscreen', 'מסך מלא')}
+        <div class="toggles">${row('sfx', 'צלילים וקול')}${row('music', 'מוזיקה')}
           <div class="toggle-row"><span>מצב מפתח 🔒</span><button class="switch ${s.dev ? 'on' : ''}" id="s-dev" aria-label="מצב מפתח"></button></div></div>
         <div class="set-actions">
           <button class="btn small blue" id="s-slots">החלפת שמירה</button>
@@ -332,6 +332,7 @@
       };
       el.querySelectorAll('.switch[data-k]').forEach((b) => b.addEventListener('click', () => {
         const k = b.dataset.k; s[k] = !s[k]; b.classList.toggle('on', s[k]);
+        if (k === 'sfx') s.voice = s.sfx;   // sounds and the narrator together (only the music has its own switch)
         game.applySettings(); game.store.save(); KQ.Audio.play('click');
         if (k === 'fullscreen') game.setFullscreen(s[k]);
       }));

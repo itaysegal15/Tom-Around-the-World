@@ -535,6 +535,9 @@
   };
 
   G.pause = function () {
+    if (this.mode === 'free' && this.state !== 'paused') {   // the free trip: the same pause window (go on / settings / home)
+      KQ.Audio.play('click'); KQ.Voice.pause(); this.prevState = this.state; this.state = 'paused'; KQ.Screens.openPause(this); return;
+    }
     if (!this.run || this.state === 'over' || this.state === 'paused') return;
     KQ.Audio.play('click');
     KQ.Voice.pause();   // stops where it is; goes on from there on resume
@@ -549,6 +552,7 @@
   G.resume = function () {
     const r = this.run;
     KQ.Voice.resume();
+    if (this.mode === 'free') { this.state = this.prevState || 'free'; return; }
     this.state = this.prevState === 'flying' ? 'flying' : this.prevState === 'busy' ? 'busy' : 'asking';
     if (r && r.pendingArrive) { r.pendingArrive = false; this.state = 'flying'; this.arrive(); }
     else if (r && r.resumeNext) { r.resumeNext = false; this.nextQuestion(); }
