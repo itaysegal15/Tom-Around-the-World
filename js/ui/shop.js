@@ -22,6 +22,7 @@
       const statue = (k, price) => (x) => Object.assign({}, x, { kind: k, price, photo: x.art, art: () => A.statue(x) });
       if (kind === 'statues') return S().statues.filter((x) => !x.retired).map(statue('statues', P.statue));   // retired ones stay in rooms that own them
       if (kind === 'wonders') return S().wonders.map(statue('wonders', P.wonder));
+      if (kind === 'nature') return S().nature.map(statue('nature', P.nature));
       if (kind === 'colors') return S().colors.map((c) => Object.assign({}, c, { kind, price: c.free ? 0 : P.color, art: () => this.swatch(c), id: 'cl-' + c.id, color: c.id, name: c.name }));
       if (kind === 'shipcolors') return S().shipColors.map((c) => Object.assign({}, c, { kind, price: c.free ? 0 : P.color, id: 'sc-' + c.id, color: c.id,
         art: () => `<div class="ship-swatch"><img src="${KQ.ShipPaint.src('ship', c.id)}" alt="" draggable="false"></div>` }));
@@ -32,11 +33,12 @@
     },
     // the sections shown in each tab
     sections(t) {
-      if (t === 'statues') return [{ title: 'פסלים מהעולם', kind: 'statues' }, { title: '7 פלאי תבל', kind: 'wonders', note: 'אוספים את כל 7 – ומקבלים ירח סודי!' }];
+      if (t === 'statues') return [{ title: 'פסלים מהעולם', kind: 'statues' }, { title: '7 פלאי תבל', kind: 'wonders', note: 'אוספים את כל 7 – ומקבלים ירח סודי!', progress: true },
+        { title: '7 פלאי הטבע', kind: 'nature', note: 'אוספים את כל 7 – ומקבלים את ירח חוקר הטבע!', progress: true }];
       if (t === 'colors') return [{ title: 'צבע לחדר בחללית', kind: 'colors' }, { title: 'צבע לחללית', kind: 'shipcolors' }];
       return [{ title: '', kind: 'stickers', note: 'כל דגל שתזהה נכון במסע נכנס לחנות המדבקות!' }];
     },
-    find(id) { for (const k of ['statues', 'wonders', 'stickers', 'colors', 'shipcolors']) { const it = this.items(k).find((x) => x.id === id); if (it) return it; }
+    find(id) { for (const k of ['statues', 'wonders', 'nature', 'stickers', 'colors', 'shipcolors']) { const it = this.items(k).find((x) => x.id === id); if (it) return it; }
       const old = S().statues.find((x) => x.id === id && x.retired);   // a retired statue someone already owns
       return old ? Object.assign({}, old, { kind: 'statues', price: S().prices.statue, photo: old.art, art: () => KQ.ShopArt.statue(old) }) : null; },
     owned(it) { return it.price === 0 || game.store.owns(it.id); },
@@ -66,10 +68,10 @@
     render() {
       const el = $('shop'), A = KQ.Art;
       el.innerHTML = `<div class="starfield"></div>
-        <div class="panel-head"><button class="back-btn" id="sh-back" aria-label="חזרה">${A.ICON.back}</button><h2>החנות</h2>${KQ.Coins.pill('big')}</div>
-        <div class="shop-tabs">${TABS.map((t) => `<button class="shop-tab ${t.id === tab ? 'on' : ''}" data-t="${t.id}"><span class="ico">${t.ico()}</span><span>${t.name}</span></button>`).join('')}</div>
+        <div class="panel-head shop-head"><button class="back-btn" id="sh-back" aria-label="חזרה">${A.ICON.back}</button><h2>החנות</h2>
+          <div class="shop-tabs">${TABS.map((t) => `<button class="shop-tab ${t.id === tab ? 'on' : ''}" data-t="${t.id}"><span class="ico">${t.ico()}</span><span>${t.name}</span></button>`).join('')}</div>${KQ.Coins.pill('big')}</div>
         <div class="panel-body shop-body">${this.sections(tab).map((sec) => `
-          ${sec.title ? `<h3 class="shop-sec">${sec.title}</h3>` : ''}${sec.note ? `<p class="shop-note">${sec.note}</p>` : ''}
+          ${sec.title ? `<h3 class="shop-sec">${sec.title}${sec.progress ? ` <span class="shop-prog">${this.items(sec.kind).filter((x) => game.store.owns(x.id)).length}/${this.items(sec.kind).length}</span>` : ''}</h3>` : ''}${sec.note ? `<p class="shop-note">${sec.note}</p>` : ''}
           <div class="shop-grid k-${sec.kind}">${this.items(sec.kind).map((it) => this.tile(it)).join('')}</div>`).join('')}
         </div>`;
       $('sh-back').onclick = () => this.close();
@@ -96,7 +98,7 @@
       else action = `<button class="btn green buy" id="it-buy">${KQ.ShopArt.coin()}<span>לקנות ב־${it.price}</span></button>`;
       el.innerHTML = `<div class="modal-card item-card k-${it.kind}">
           <button class="fc-close" id="it-close" aria-label="סגירה">${A.ICON.close}</button>
-          <div class="it-art">${(it.kind === 'statues' || it.kind === 'wonders')
+          <div class="it-art">${(it.kind === 'statues' || it.kind === 'wonders' || it.kind === 'nature')
             ? `<figure class="it-photo"><img src="assets/photos/${it.photo}.jpg" alt="${esc(it.name)}" onerror="this.parentNode.classList.add('missing')"><figcaption>תמונה: ויקיפדיה</figcaption><div class="it-draw">${it.art()}</div></figure>`
             : it.art()}</div>
           <div class="it-info">
@@ -118,7 +120,8 @@
       $('it-close').onclick = () => { KQ.Audio.play('click'); KQ.Voice.stop(); KQ.Screens.hide('item'); };
       if ($('it-use')) $('it-use').onclick = () => { this.apply(it); KQ.Audio.play('magic'); this.afterChange(it, opts); };
       if ($('it-buy')) $('it-buy').onclick = (e) => this.buy(it, opts, e);
-      if (!opts.quiet && (opts.from === 'room' || it.kind === 'statues')) say();
+      if (it.kind === 'stickers' && !opts.quiet) KQ.Voice.say(it.name + '!');   // a sticker: just its name, right away
+      else if (!opts.quiet && (opts.from === 'room' || ['statues', 'wonders', 'nature'].includes(it.kind))) say();
     },
     buy(it, opts, e) {
       if (!game.store.buy(it.id, it.price)) { KQ.Audio.play('wrong'); return; }

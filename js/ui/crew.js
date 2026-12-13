@@ -23,7 +23,7 @@
       const crew = P.list().filter((p) => game.store.data.crew[p.id]);
       const secrets = CFG().secretMoons.filter((m) => game.store.hasMoon(m.id));
       const d = game.store.data, SH = KQ.SHOP, SA = KQ.ShopArt;
-      const statues = [...SH.statues, ...SH.wonders].filter((x) => game.store.owns(x.id));
+      const statues = [...SH.statues, ...SH.wonders, ...(SH.nature || [])].filter((x) => game.store.owns(x.id));
       el.innerHTML = `
         <div class="room">
           <div class="hull"></div>
@@ -34,7 +34,7 @@
           <div class="room-stickers"></div>
           <div class="hoop" id="hoop"><div class="hoop-board"><span>סלים</span><b id="hoop-score">${d.baskets || 0}</b></div><div class="hoop-net"></div><div class="hoop-rim"></div></div>
           <div class="floor"><div class="rug"></div>${crew.length ? '' : '<div class="paws"></div>'}</div>
-          <div class="statues-row">${statues.map((x) => `<button class="statue-btn ${x.id.startsWith('wd-') ? 'wonder' : ''}" data-id="${x.id}" aria-label="${x.name}">${SA.statue(x)}</button>`).join('')}</div>
+          <div class="statues-row">${statues.map((x) => `<button class="statue-btn ${x.id.startsWith('wd-') || x.id.startsWith('nt-') ? 'wonder' : ''}" data-id="${x.id}" aria-label="${x.name}">${SA.statue(x)}</button>`).join('')}</div>
           <div class="beds">${P.list().map((p, i) => `<div class="bed bed-${i}"></div>`).join('')}</div>
           <div class="pet-bed" id="pet-bed"><div class="pb-back"></div><div class="pb-cushion"></div></div>
           <div class="crew-pets"></div>

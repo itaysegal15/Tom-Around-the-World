@@ -17,6 +17,8 @@ T.update({'towerbridge': 'Tower Bridge', 'arc': 'Arc de Triomphe', 'sagrada': 'S
 T.update({'dome': 'Dome of the Rock', 'deadsea': 'Dead Sea', 'masada': 'Masada', 'bahai': 'Shrine of the Báb', 'washington': 'Washington Monument',
      'niagara': 'Niagara Falls', 'grandcanyon': 'Grand Canyon', 'everest': 'Mount Everest', 'olympus': 'Mount Olympus', 'venice': 'Grand Canal (Venice)',
      'londoneye': 'London Eye', 'notredame': 'Notre-Dame de Paris'})
+T.update({'amazon': 'Amazon rainforest', 'iguazu': 'Iguazu Falls', 'halong': 'Hạ Long Bay', 'komodo': 'Komodo National Park', 'jeju': 'Hallasan',
+     'puerto': 'Puerto Princesa Subterranean River National Park'})
 UA = {'User-Agent': 'TomAroundTheWorld/1.0 (kids game; github.com/itaysegal15)'}
 os.makedirs('assets/photos', exist_ok=True)
 def get(url):

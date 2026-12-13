@@ -174,6 +174,7 @@ window.KOBI_CONFIG = {
     { id: 's-statues5',    name: 'ירח האספן',          color: '#ffb02e', picture: { landmark: 'eiffel' }, hint: '5 פסלים בחללית' },
     { id: 's-statues',     name: 'ירח המוזיאון',        color: '#c9a6ff', picture: { landmark: 'pisa' }, hint: 'כל הפסלים בחללית' },
     { id: 's-wonders',     name: 'ירח שבעת הפלאות',     color: '#ffd23f', picture: { landmark: 'tajmahal' }, hint: 'כל 7 פלאי תבל בחללית' },
+    { id: 's-nature',  name: 'ירח חוקר הטבע',       color: '#4fc25a', picture: { art: 'leaf' }, hint: 'אספת את כל 7 פלאי הטבע מהחנות', gold: true },
     // first game of each mode (js/core/unlock.js) – each opens the next game on a new save
     { id: 's-first-quiz',    name: 'ירח המסע הראשון',       color: '#5be08f', picture: { planet: 'earth' }, hint: 'שיחקת משחק אחד במסביב לעולם' },
     { id: 's-first-catch',   name: 'ירח התפיסה הראשונה',    color: '#ff9a4d', picture: { art: 'flagnet' }, hint: 'שיחקת משחק אחד בתפוס את הדגל' },
@@ -258,7 +259,7 @@ window.KOBI_CONFIG = {
   // Override any Hebrew country name: { gb: 'אנגליה' }
   nameOverrides: {},
   // how the voice should say a word (niqqud), wherever it appears in a sentence
-  sayWords: { 'ירח': 'יָרֵחַ', 'הירח': 'הַיָּרֵחַ', 'ירחים': 'יְרֵחִים', 'מהירח': 'מֵהַיָּרֵחַ', 'נוגה': 'נֹגַהּ', 'לנוגה': 'לְנֹגַהּ',
+  sayWords: { 'השקט': 'הַשָּׁקֵט', 'ירח': 'יָרֵחַ', 'הירח': 'הַיָּרֵחַ', 'ירחים': 'יְרֵחִים', 'מהירח': 'מֵהַיָּרֵחַ', 'נוגה': 'נֹגַהּ', 'לנוגה': 'לְנֹגַהּ',
     'ספיירו': 'סְפַּיְרוֹ', 'קראש': 'קְרָאשׁ', 'בובספוג': 'בּוֹבְּסְפוֹג', 'ג׳רי': 'גֶ׳רִי', // how the voice should say names (niqqud), applied to whole words
     'פרו': 'פֶּרוּ',
     'הלמינגס': 'הַלֶּמִינְגְס',

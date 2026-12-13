@@ -76,6 +76,43 @@
       <circle cx="60" cy="58" r="12" fill="#5a7ae8"/>${Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return `<path d="M60 58L${(60 + 12 * Math.cos(a)).toFixed(1)} ${(58 + 12 * Math.sin(a)).toFixed(1)}" stroke-width="1.4"/>`; }).join('')}<circle cx="60" cy="58" r="4" fill="#ffd23f" stroke-width="1.6"/>
       ${[24, 52, 84].map((x) => `<path d="M${x} 102V86a6 6 0 0 1 12 0V102Z" fill="#6a5a4a" stroke-width="2"/>`).join('')}
       <path d="M38 40H82" stroke-width="2"/></g></svg>`,
+    // ---- the 7 wonders of nature ----
+    // יער האמזונס – a thick green rainforest, a winding river and a red parrot
+    amazon: `<svg viewBox="0 0 150 100"><path d="M0 0H150V100H0Z" fill="#bff0c8"/><g ${O}>
+      ${[[10, 40, 22], [34, 30, 26], [64, 36, 24], [92, 28, 28], [124, 38, 24]].map(([x, y, r]) => `<rect x="${x + r * 0.45}" y="${y + r * 0.6}" width="${r * 0.3}" height="${70 - y}" fill="#8a5a3a" stroke-width="2"/><circle cx="${x + r * 0.6}" cy="${y}" r="${r}" fill="#2f9e44"/><circle cx="${x + r * 0.3}" cy="${y + 6}" r="${r * 0.6}" fill="#4fc25a" stroke-width="2"/>`).join('')}
+      <path d="M0 74Q40 62 76 76T150 70V100H0Z" fill="#2f9e44"/><path d="M20 100Q40 84 70 90T120 80" fill="none" stroke="#7fd3ff" stroke-width="9" stroke-linecap="round"/>
+      <path d="M108 52q8-10 16-2-4 8-12 8Z" fill="#ff4a4a" stroke-width="2"/><path d="M110 58 104 72" stroke="#3f6fd8" stroke-width="4" stroke-linecap="round"/><circle cx="119" cy="48" r="1.6" fill="#1b2466" stroke="none"/></g></svg>`,
+    // מפלי איגואסו – many waterfalls in a horseshoe of green cliffs, with a rainbow
+    iguazu: `<svg viewBox="0 0 150 100"><path d="M0 0H150V100H0Z" fill="#bfe6ff"/><path d="M20 70A55 55 0 0 1 130 70" fill="none" stroke="#ff5a5a" stroke-width="4" opacity=".6"/><path d="M26 70A49 49 0 0 1 124 70" fill="none" stroke="#ffd23f" stroke-width="4" opacity=".6"/><path d="M32 70A43 43 0 0 1 118 70" fill="none" stroke="#4fc3e8" stroke-width="4" opacity=".6"/><g ${O}>
+      ${[[4, 40], [30, 48], [58, 42], [86, 50], [112, 44]].map(([x, y]) => `<path d="M${x} ${y}H${x + 30}V${y + 6}H${x}Z" fill="#4fc25a" stroke-width="2"/><path d="M${x + 4} ${y + 6}H${x + 26}V82H${x + 4}Z" fill="#7fd3ff" stroke-width="2"/><path d="M${x + 10} ${y + 8}V80M${x + 18} ${y + 8}V80" stroke="#fff" stroke-width="2"/>`).join('')}
+      <path d="M0 80H150V100H0Z" fill="#2f8df0"/><path d="M4 82Q20 74 36 82T68 82T100 82T146 82" fill="#fff" stroke-width="2"/></g></svg>`,
+    // מפרץ הא לונג – tall green rock islands in green-blue water, and a junk boat
+    halong: `<svg viewBox="0 0 150 100"><path d="M0 0H150V100H0Z" fill="#ffe2c8"/><g ${O}>
+      <path d="M0 66H150V100H0Z" fill="#3fbfb0"/>
+      ${[[8, 22, 24], [36, 8, 26], [70, 30, 18], [94, 14, 24], [124, 34, 20]].map(([x, y, w]) => `<path d="M${x} 68Q${x - 2} ${y + 10} ${x + w * 0.3} ${y}Q${x + w * 0.7} ${y - 4} ${x + w} ${y + 14}Q${x + w + 2} 50 ${x + w - 2} 68Z" fill="#5a8a5a"/><path d="M${x + w * 0.25} ${y + 4}q${w * 0.3}-6 ${w * 0.6} 4" fill="none" stroke="#7ed957" stroke-width="4"/>`).join('')}
+      <path d="M52 84H92L86 92H58Z" fill="#a8582a"/><path d="M62 84V64M78 84V68" stroke-width="2"/><path d="M62 66Q72 70 62 80ZM78 70Q88 74 78 82Z" fill="#ff8a3a" stroke-width="2"/></g></svg>`,
+    // האי קומודו – a big komodo dragon on the island's sand
+    komodo: `<svg viewBox="0 0 150 100"><path d="M0 0H150V100H0Z" fill="#bfe6ff"/><g ${O}>
+      <path d="M0 60Q40 42 80 54T150 48V100H0Z" fill="#7ac06a"/><path d="M0 74Q60 64 150 72V100H0Z" fill="#f2d79a"/>
+      <path d="M18 80Q40 64 70 70Q96 74 118 70L134 72Q128 80 116 80H96Q70 86 40 86Q26 90 14 96Q10 88 18 80Z" fill="#7a8a5a"/>
+      <path d="M120 70Q132 66 140 72Q134 78 124 78" fill="#7a8a5a"/><circle cx="130" cy="71" r="1.8" fill="#1b2466" stroke="none"/>
+      <path d="M140 74 148 72M140 74 148 77" stroke="#ff4a4a" stroke-width="1.6"/>
+      <path d="M48 84 44 94M62 84 64 94M96 80 92 90M108 78 112 88" stroke-width="4" stroke-linecap="round"/>
+      ${[50, 62, 74, 86, 98].map((x) => `<circle cx="${x}" cy="76" r="2" fill="#5a6a3a" stroke="none"/>`).join('')}</g></svg>`,
+    // האי ג׳ג׳ו – a volcano island (Hallasan) with a round crater, sea all around
+    jeju: `<svg viewBox="0 0 150 100"><path d="M0 0H150V100H0Z" fill="#bfe6ff"/><g ${O}>
+      <path d="M0 74H150V100H0Z" fill="#2f8df0"/>
+      <path d="M6 78Q30 66 50 40Q60 26 75 26Q90 26 100 40Q120 66 144 78Z" fill="#5aa04a"/>
+      <path d="M58 32Q75 22 92 32Q75 40 58 32Z" fill="#7fd3ff" stroke-width="2"/>
+      <path d="M30 70Q40 62 48 66M100 66Q110 60 120 70" fill="none" stroke="#3e7a32" stroke-width="2"/>
+      ${[[24, 74], [40, 72], [112, 72], [128, 75]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#ff9a3a" stroke-width="1.4"/>`).join('')}</g></svg>`,
+    // הנהר התת־קרקעי פוארטו פרינססה – a river flowing into a cave under a green mountain, a little boat inside
+    puerto: `<svg viewBox="0 0 150 100"><path d="M0 0H150V100H0Z" fill="#bfe6ff"/><g ${O}>
+      <path d="M0 84 30 24Q50 2 78 16Q104 6 122 26L150 84Z" fill="#4f8a4a"/><path d="M36 30Q50 14 70 22" fill="none" stroke="#7ed957" stroke-width="5"/>
+      <path d="M48 84V64Q48 40 75 40Q102 40 102 64V84Z" fill="#2a2a44"/>
+      ${[58, 70, 82, 92].map((x) => `<path d="M${x} 42 ${x + 3} 52 ${x + 6} 42" fill="#8a8aa0" stroke-width="1.4"/>`).join('')}
+      <path d="M0 80H150V100H0Z" fill="#2fb5c9"/><path d="M50 80H100V84H50Z" fill="#1f7a8a" stroke="none"/>
+      <path d="M62 76H88L84 82H66Z" fill="#ffd23f" stroke-width="2"/><circle cx="75" cy="70" r="4" fill="#ffd2a8" stroke-width="1.6"/></g></svg>`,
   };
   Object.assign(KQ.LandmarkArt, B);
 })();

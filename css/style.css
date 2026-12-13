@@ -1664,3 +1664,27 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 .ss-rocket.r1 { bottom: 10%; animation: ssFly1 24s linear 6s infinite; }
 @keyframes ssFly0 { from { left: -10%; rotate: 45deg; } to { left: 110%; rotate: 45deg; } }
 @keyframes ssFly1 { from { left: 110%; rotate: -135deg; } to { left: -10%; rotate: -135deg; } }
+/* shop (v88): one slim top row – back, title, tabs, coins – and more, smaller items */
+#shop .shop-head { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; padding-top: 0; padding-bottom: 0; min-height: 0; }
+#shop .shop-head h2 { font-size: clamp(20px, 6.5dvh, 30px); margin: 0; flex: none; }
+#shop .shop-head .back-btn { width: clamp(38px, 11dvh, 48px); height: clamp(38px, 11dvh, 48px); flex: none; }
+#shop .shop-head .shop-tabs { flex: 1; margin: 0; min-width: 0; }
+#shop .shop-head .shop-tab { height: clamp(36px, 10.5dvh, 46px); padding: 0 10px; font-size: clamp(14px, 4.4dvh, 19px); min-width: 0; }
+#shop .shop-head .shop-tab .ico { width: clamp(20px, 6dvh, 28px); height: clamp(20px, 6dvh, 28px); }
+#shop .shop-head .coin-pill { flex: none; transform: scale(.85); transform-origin: left center; }
+#shop .shop-body { padding-top: 6px; }
+#shop .shop-grid, #shop .shop-grid.k-wonders { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(86px, 23dvh, 112px), 1fr)); gap: 8px; }
+#shop .shop-grid.k-wonders .shop-item { width: auto; }
+#shop .shop-item { padding: 4px 4px 6px; gap: 2px; border-radius: 14px; }
+#shop .shop-item .item-name, #shop .shop-item .nm { font-size: clamp(12px, 3.6dvh, 15px); line-height: 1.1; }
+#shop .shop-item .price { font-size: clamp(13px, 3.8dvh, 16px); padding: 0 8px 0 3px; }
+#shop .shop-item .price .coin-svg { width: 17px; }
+#shop .shop-item .own { font-size: clamp(12px, 3.6dvh, 15px); }
+#shop .shop-sec { margin: 10px 0 2px; font-size: clamp(16px, 5dvh, 22px); }
+#shop .shop-note { margin: 0 0 6px; font-size: clamp(12px, 3.6dvh, 15px); }
+.shop-prog { font-size: .8em; color: #7dffb0; margin-inline-start: 6px; }
+.shop-item.k-nature { background: linear-gradient(#2f7a4a, #16452a); border-color: rgba(126,217,87,.6); }
+#shop .si-art { height: clamp(46px, 15dvh, 72px); }
+#shop .si-art svg, #shop .si-art img { max-height: 100%; max-width: 100%; }
+#shop .si-name { font-size: clamp(12px, 3.6dvh, 15px); min-height: 2.1em; }
+.crew .sp-name { display: none !important; }   /* the speaker just plays – no song title over it */

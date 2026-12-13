@@ -5,7 +5,7 @@
 window.KQ = window.KQ || {};
 KQ.SHOP = {
   earn: { correct: 2, surprise: 1, milestone: 5, moon: 10 },   // moon coins are added in storage.js
-  prices: { statue: 50, wonder: 80, sticker: 30, color: 30 },
+  prices: { statue: 50, wonder: 80, nature: 80, sticker: 30, color: 30 },
   basketGoal: 10,                                              // baskets for the secret basket moon
 
   statues: [
@@ -17,10 +17,10 @@ KQ.SHOP = {
     { id: 'st-windmill',    art: 'windmill',    name: 'טחנת רוח',             country: 'nl', fact: 'בהולנד יש הרבה טחנות רוח. פעם עזרו בעזרתן לשאוב מים מהאדמה.' },
     { id: 'st-pisa',        art: 'pisa',        name: 'מגדל פיזה',            country: 'it', fact: 'מגדל פיזה באיטליה עקום! הוא נוטה הצידה כבר מאות שנים ולא נופל.' },
     { id: 'st-opera',       art: 'opera',       name: 'בית האופרה של סידני',  country: 'au', fact: 'בית האופרה בסידני שבאוסטרליה נראה כמו מפרשים לבנים של סירה.' },
-    { id: 'st-basil', retired: true,       art: 'basil',       name: 'כנסיית וסילי הקדוש',   country: 'ru', fact: 'במוסקבה שברוסיה יש כנסייה עם כיפות צבעוניות שנראות כמו סוכריות!' },
+    { id: 'st-basil',       art: 'basil',       name: 'כנסיית וסילי הקדוש',   country: 'ru', fact: 'במוסקבה שברוסיה יש כנסייה עם כיפות צבעוניות שנראות כמו סוכריות!' },
     { id: 'st-burj',        art: 'burj',        name: 'בורג׳ ח׳ליפה',         country: 'ae', fact: 'בורג׳ ח׳ליפה בדובאי הוא הבניין הגבוה ביותר בעולם – יותר מ־800 מטר!' },
     { id: 'st-kotel',       art: 'kotel',       name: 'הכותל המערבי',         country: 'il', fact: 'הכותל המערבי בירושלים בנוי מאבנים ענקיות ועתיקות מאוד.' },
-    { id: 'st-parthenon',   art: 'parthenon',   name: 'הפרתנון',              country: 'gr', fact: 'הפרתנון באתונה שביוון הוא מקדש עתיק עם הרבה עמודים, שנבנה לפני כמעט 2,500 שנה.' },
+    { id: 'st-parthenon',   art: 'parthenon',   name: 'האקרופוליס',              country: 'gr', fact: 'הפרתנון באתונה שביוון הוא מקדש עתיק עם הרבה עמודים, שנבנה לפני כמעט 2,500 שנה.' },
     { id: 'st-moai',        art: 'moai',        name: 'פסלי המואי',           country: 'cl', fact: 'באי הפסחא ששייך לצ׳ילה יש מאות פסלי ראשים ענקיים מאבן.' },
     { id: 'st-brandenburg', art: 'brandenburg', name: 'שער ברנדנבורג',        country: 'de', fact: 'על הגג של שער ברנדנבורג בברלין שבגרמניה יש עגלה עם ארבעה סוסים!' },
     { id: 'st-goldengate',  art: 'goldengate',  name: 'גשר שער הזהב – סן פרנסיסקו', country: 'us', fact: 'גשר שער הזהב בסן פרנסיסקו צבוע בכתום־אדום, כדי שיראו אותו גם בערפל!' },
@@ -34,7 +34,7 @@ KQ.SHOP = {
     { id: 'st-sagrada', art: 'sagrada', name: 'סגרדה פמיליה', country: 'es', fact: 'סגרדה פמיליה בברצלונה שבספרד היא כנסייה שבונים אותה כבר יותר מ־140 שנה!' },
     { id: 'st-castle', art: 'castle', name: 'טירת נוישוונשטיין', country: 'de', fact: 'טירת נוישוונשטיין בגרמניה נראית כמו טירה מאגדה, עם מגדלים וגגות כחולים.' },
     { id: 'st-tokyotower', retired: true, art: 'tokyotower', name: 'מגדל טוקיו', country: 'jp', fact: 'מגדל טוקיו ביפן צבוע בכתום ולבן, כדי שמטוסים יראו אותו טוב.' },
-    { id: 'st-petronas', retired: true, art: 'petronas', name: 'מגדלי פטרונס', country: 'my', fact: 'מגדלי פטרונס במלזיה הם שני מגדלים תאומים, ויש ביניהם גשר באמצע!' },
+    { id: 'st-petronas', art: 'petronas', name: 'מגדלי פטרונס', country: 'my', fact: 'מגדלי פטרונס במלזיה הם שני מגדלים תאומים, ויש ביניהם גשר באמצע!' },
     { id: 'st-empire', art: 'empire', name: 'האמפייר סטייט בילדינג – ניו יורק', country: 'us', fact: 'האמפייר סטייט בילדינג בניו יורק יש לו 102 קומות!' },
     { id: 'st-spaceneedle', art: 'spaceneedle', name: 'מחט החלל – סיאטל', country: 'us', fact: 'מחט החלל בסיאטל נראית כמו צלחת מעופפת על רגליים גבוהות.' },
     { id: 'st-forbidden', art: 'forbidden', name: 'העיר האסורה', country: 'cn', fact: 'העיר האסורה בבייג׳ינג שבסין היא ארמון ענק של קיסרים, עם גגות צהובים.' },
@@ -76,6 +76,17 @@ KQ.SHOP = {
   ],
 
   // colours for the inside of the spaceship room (the first one is free)
+  // the 7 wonders of nature (their own shelf section, 80 each; all 7 bring ירח חוקר הטבע)
+  nature: [
+    { id: 'nt-amazon',  art: 'amazon',   name: 'יער האמזונס',      country: 'br', fact: 'יער האמזונס בדרום אמריקה הוא היער הגשום הכי גדול בעולם, וחיים בו תוכים, קופים ויגוארים!' },
+    { id: 'nt-iguazu',  art: 'iguazu',   name: 'מפלי איגואסו',     country: 'ar', fact: 'מפלי איגואסו נמצאים בין ארגנטינה לברזיל, ויש בהם כמעט 300 מפלים אחד ליד השני!' },
+    { id: 'nt-halong',  art: 'halong',   name: 'מפרץ הא לונג',     country: 'vn', fact: 'במפרץ הא לונג בווייטנאם יש אלפי איים של סלע שמזדקרים מהים כמו מגדלים ירוקים!' },
+    { id: 'nt-komodo',  art: 'komodo',   name: 'האי קומודו',       country: 'id', fact: 'באי קומודו באינדונזיה חי דרקון הקומודו – הלטאה הכי גדולה בעולם, ארוכה כמו מכונית קטנה!' },
+    { id: 'nt-jeju',    art: 'jeju',     name: 'האי ג׳ג׳ו',         country: 'kr', fact: 'האי ג׳ג׳ו בדרום קוריאה נוצר מהר געש, ובמרכז שלו יש הר עם אגם בתוך המכתש!' },
+    { id: 'nt-tablemtn',art: 'tablemtn', name: 'הר השולחן',        country: 'za', fact: 'הר השולחן בדרום אפריקה שטוח למעלה כמו שולחן, ולפעמים ענן מכסה אותו כמו מפה!' },
+    { id: 'nt-puerto',  art: 'puerto',   name: 'הנהר התת־קרקעי',   country: 'ph', fact: 'בפיליפינים זורם נהר בתוך מערה ענקית מתחת להר, ושטים בו בסירות בחושך!' },
+  ],
+
   colors: [
     { id: 'blue',   name: 'כחול חלל',      wall: ['#1c2a6e', '#121a4c'], floor: ['#3a4a9a', '#24306e'], line: '#5a6cc8', free: true },
     { id: 'purple', name: 'סגול גלקסיה',   wall: ['#3d1c6e', '#22104c'], floor: ['#6a3aa8', '#43207a'], line: '#a77bff' },
@@ -104,6 +115,7 @@ KQ.SHOP = {
   // collections that bring a secret moon (ids are in config.secretMoons)
   sets: [
     { moon: 's-wonders',  kind: 'wonders',  count: 'all' },
+    { moon: 's-nature',   kind: 'nature',   count: 'all' },
     { moon: 's-statues5', kind: 'statues',  count: 5 },
     { moon: 's-statues',  kind: 'statues',  count: 'all' },
     { moon: 's-stickers5', kind: 'stickers', count: 5 },
