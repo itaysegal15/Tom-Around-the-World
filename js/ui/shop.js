@@ -20,7 +20,7 @@
     items(kind) {
       const P = S().prices, A = KQ.ShopArt;
       const statue = (k, price) => (x) => Object.assign({}, x, { kind: k, price, photo: x.art, art: () => A.statue(x) });
-      if (kind === 'statues') return S().statues.map(statue('statues', P.statue));
+      if (kind === 'statues') return S().statues.filter((x) => !x.retired).map(statue('statues', P.statue));   // retired ones stay in rooms that own them
       if (kind === 'wonders') return S().wonders.map(statue('wonders', P.wonder));
       if (kind === 'colors') return S().colors.map((c) => Object.assign({}, c, { kind, price: c.free ? 0 : P.color, art: () => this.swatch(c), id: 'cl-' + c.id, color: c.id, name: c.name }));
       if (kind === 'shipcolors') return S().shipColors.map((c) => Object.assign({}, c, { kind, price: c.free ? 0 : P.color, id: 'sc-' + c.id, color: c.id,
@@ -36,7 +36,9 @@
       if (t === 'colors') return [{ title: 'צבע לחדר בחללית', kind: 'colors' }, { title: 'צבע לחללית', kind: 'shipcolors' }];
       return [{ title: '', kind: 'stickers', note: 'כל דגל שתזהה נכון במסע נכנס לחנות המדבקות!' }];
     },
-    find(id) { for (const k of ['statues', 'wonders', 'stickers', 'colors', 'shipcolors']) { const it = this.items(k).find((x) => x.id === id); if (it) return it; } return null; },
+    find(id) { for (const k of ['statues', 'wonders', 'stickers', 'colors', 'shipcolors']) { const it = this.items(k).find((x) => x.id === id); if (it) return it; }
+      const old = S().statues.find((x) => x.id === id && x.retired);   // a retired statue someone already owns
+      return old ? Object.assign({}, old, { kind: 'statues', price: S().prices.statue, photo: old.art, art: () => KQ.ShopArt.statue(old) }) : null; },
     owned(it) { return it.price === 0 || game.store.owns(it.id); },
     current(it) { const d = game.store.data; return it.kind === 'colors' ? (d.wall || 'blue') === it.color : it.kind === 'shipcolors' ? (d.shipColor || 'red') === it.color : false; },
     swatch(c) { return `<div class="swatch" style="--w1:${c.wall[0]};--w2:${c.wall[1]};--f1:${c.floor[0]};--f2:${c.floor[1]};--ln:${c.line}"><i></i></div>`; },
