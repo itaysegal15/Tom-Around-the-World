@@ -17,6 +17,8 @@
   /* The flag's own drawing is changed a little: its emblem (the picture in the middle) moves, grows,
      shrinks, turns or changes colour; a flag with only stripes gets one stripe a little thinner or a
      shade different. The flag's frame and background never change. */
+  const LEVEL = 0.09;   // how much a stripe / band / arm grows: level 3 (9% of the flag), the same on every flag
+  let AMT = 0;   // (demo only: a set thickening amount instead of the usual ones)
   const NS = 'http://www.w3.org/2000/svg', CW = 80, CH = 60;
   const loadImg = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
   const toUrl = (svg) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
@@ -133,8 +135,13 @@
         const c = pt(ox, oy);
         const g = wrapEls([i]);
         // the stripe gets wider by the same small amount on every flag (a twentieth of the flag), however wide it is
-        const size = wide ? b.height : b.width, full = wide ? R.height : R.width, s = 1 + (full * 0.05) / size;
+        const size = wide ? b.height : b.width, full = wide ? R.height : R.width, s = 1 + (full * (AMT || LEVEL)) / size;
         g.setAttribute('transform', `translate(${c.x} ${c.y}) scale(${wide ? 1 : s} ${wide ? s : 1}) translate(${-c.x} ${-c.y})`);
+        // above the other stripes (so its new part shows), but under the picture
+        // move it up past the straight stripes after it only (never over a triangle, a picture or anything else)
+        const liveAll = [...live.querySelectorAll('*')], straight = new Set(an.stripes.filter((x) => fillFrac(x) > 0.9).map((x) => liveAll.indexOf(x)));
+        let nx = g.nextElementSibling;
+        while (nx && straight.has(all.indexOf(nx))) { const after = nx.nextElementSibling; g.parentNode.insertBefore(g, after); nx = after; }
       }
     }
     return copy;
@@ -145,14 +152,17 @@
      - only stripes: one stripe a little wider, always by the same small amount */
   // a few flags that need a word of their own
   const SPECIAL = {
-    do: { noDrop: true, armTol: 0.3 },   // the cross has a crest in the middle: move/widen an arm, never touch the crest
+    do: { noDrop: true, armTol: 0.3, flipV: true },   // (the crest turned upside down – left-right is hard to see)   // the cross has a crest in the middle: move/widen an arm, never touch the crest
     tw: { rayOnly: true },              // one ray of the sun a little thicker
-    np: { skip: true },                 // nothing small and fair to change – Nepal sits this game out
+    np: { skip: true },
+    cd: { skip: true },
+    tt: { fatFill: '#000001', halo: '#fff' },   // the white edges of the black band get wider (a white copy of the band, grown, under it)                 // the band's yellow edges and the star are one shape – it would grow the star                 // nothing small and fair to change – Nepal sits this game out
     ba: { sub: true }, xk: { sub: true },   // a row of stars drawn as one shape: one star is missing
     mh: { skip: true },
-    ca: { noFat: true },                // the leaf is drawn with the red bars: widen a bar on the picture, never the leaf
+    ca: { noFat: true },
+    il: { noFat: true },                // the stripes and the star are one shape: move/widen a stripe on the picture, never the star                // the leaf is drawn with the red bars: widen a bar on the picture, never the leaf
     us: { noFlip: true },               // the stars' corner turned over looks like a shift: a stripe instead
-    sa: { noDrop: true },
+    sa: { noDrop: true, flipH: true },  // (mirrored, not upside down)
     br: { starsInside: true },          // Brazil's stars sit inside the blue globe – one may go missing               // the writing is one picture: never a missing piece                 // the band and the sun are one shape – nothing fair to change
   };
   // flags with separate small stars (or leaves) – the only ones where a piece may go missing (checked by eye)
@@ -170,11 +180,12 @@
           return !(r.left >= bigR.left - 1 && r.right <= bigR.right + 1 && r.top >= bigR.top - 1 && r.bottom <= bigR.bottom + 1); });   // a detail inside a crest is not a separate star
       if (small.length >= 2 && DROP_OK.has(an.code)) small.forEach((x) => K.push({ on: 'emblem', t: 'drop', j: x.j }));
       else if (E.whole && !(SPECIAL[an.code] || {}).noFlip && (E.u.r - E.u.x) * (E.u.b - E.u.y) < an.R.width * an.R.height * 0.35) {   // a single picture, not a big part of the flag
-        K.push({ on: 'emblem', t: 'flip', v: 0 }); K.push({ on: 'emblem', t: 'flip', v: 1 });
+        if (!(SPECIAL[an.code] || {}).flipV) K.push({ on: 'emblem', t: 'flip', v: 0 });
+        if (!(SPECIAL[an.code] || {}).flipH) K.push({ on: 'emblem', t: 'flip', v: 1 });
       }
     }
     // stripes: always possible (tried after the picture, e.g. when a round picture looks the same turned over)
-    an.stripes.forEach((st, i) => K.push({ on: 'stripe', i, t: 'thin', dir: 1 }));
+    an.stripes.forEach((st, i) => { if (fillFrac(st) > 0.9) K.push({ on: 'stripe', i, t: 'thin', dir: 1 }); });   // straight stripes only (a triangle would cover the rest)
     return K;
   }
 
@@ -193,6 +204,10 @@
   /* More kinds, tried when the usual ones give nothing:
      - oct: a lone round picture (Japan's sun) becomes an octagon of the same size
      - fat: one shape gets a little thicker all round (a diagonal band, a ray, the white teeth of Bahrain) */
+  // how much of its box a shape fills (a diagonal band ~0.3, a triangle ~0.5, a rectangle 1)
+  function fillFrac(el) {
+    try { const b = el.getBBox(); let n = 0; for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) if (el.isPointInFill(new DOMPoint(b.x + (i + 0.5) * b.width / 12, b.y + (j + 0.5) * b.height / 12))) n++; return n / 144; } catch (e) { return 1; }
+  }
   function extraKinds(an) {
     const K = [], all = [...an.live.querySelectorAll('path,polygon,rect,circle,ellipse')], A = an.R.width * an.R.height;
     const solid = (el) => { const f = el.getAttribute('fill') || (el.closest('[fill]') && el.closest('[fill]').getAttribute('fill')) || '#000'; return f !== 'none' && !/^url/.test(f) ? f : null; };
@@ -206,29 +221,32 @@
       if (!solid(el)) return;
       const r = el.getBoundingClientRect(), a = r.width * r.height / A;
       if ((n === 0 && a > 0.9) || a < 0.0005) return;   // not the background (the first shape), not a speck
-      const span = (SPECIAL[an.code] || {}).minSpan || 0.6;
-      const longish = r.width >= an.R.width * span || r.height >= an.R.height * span
-        || (Math.max(r.width, r.height) > 4 * Math.min(r.width, r.height) && Math.max(r.width / an.R.width, r.height / an.R.height) > 0.4);   // a band, a bar of a small cross
+      const span = (SPECIAL[an.code] || {}).minSpan || 0.95;
+      const longish = r.width >= an.R.width * span || r.height >= an.R.height * span;   // a band that runs from edge to edge (never a star, a sun or a crest)
       const ray = (SPECIAL[an.code] || {}).rayOnly && a < 0.01 && shapes.filter((o) => { const q = o.getBoundingClientRect(); return Math.abs(q.width * q.height - r.width * r.height) < r.width * r.height * 0.4; }).length >= 4;   // one of many rays
       if ((SPECIAL[an.code] || {}).rayOnly ? !ray : !longish) return;   // a star or a crest never grows
-      K.push({ on: 'fat', idx: [...an.live.querySelectorAll('*')].indexOf(el), fill: solid(el), long: longish });
+      if ((SPECIAL[an.code] || {}).fatFill && solid(el).toLowerCase() !== SPECIAL[an.code].fatFill) return;
+      K.push({ on: 'fat', idx: [...an.live.querySelectorAll('*')].indexOf(el), fill: solid(el), long: longish, frac: fillFrac(el) });
     });
     if ((SPECIAL[an.code] || {}).sub) shapes.forEach((el) => {
       const d = el.getAttribute('d') || '', parts = d.split(/(?=[Mm])/);
       if (el.tagName.toLowerCase() === 'path' && parts.length >= 4 && parts.every((q) => /z\s*$/i.test(q)))
         K.push({ on: 'sub', idx: [...an.live.querySelectorAll('*')].indexOf(el), n: 1 + Math.floor(Math.random() * (parts.length - 1)) });
     });
-    return K.sort(() => Math.random() - 0.5).sort((x, y) => (x.long ? 0 : 1) - (y.long ? 0 : 1));
+    return K.sort(() => Math.random() - 0.5).sort((x, y) => (x.long ? 0 : 1) - (y.long ? 0 : 1) || ((x.frac || 1) < 0.45 ? 0 : 1) - ((y.frac || 1) < 0.45 ? 0 : 1));   // bands first
   }
   function variantExtra(an, kind) {
     const copy = an.live.cloneNode(true), all = [...copy.querySelectorAll('*')], liveEl = [...an.live.querySelectorAll('*')][kind.idx], el = all[kind.idx];
     if (!el || !liveEl) return copy;
-    if (kind.on === 'sub') {   // one star of a row drawn as one path is gone (the next one keeps its place)
-      const parts = el.getAttribute('d').split(/(?=[Mm])/), num = (q) => (q.match(/^m\s*(-?[\d.]+)[\s,]*(-?[\d.]+)/i) || []).slice(1).map(Number);
-      const [dx, dy] = num(parts[kind.n]), nx = parts[kind.n + 1];
-      if (nx && /^m/.test(nx) && /^M/.test(parts[kind.n])) { const [ex, ey] = num(nx); parts[kind.n + 1] = nx.replace(/^m\s*-?[\d.]+[\s,]*-?[\d.]+/, `M${+(dx + ex).toFixed(3)} ${+(dy + ey).toFixed(3)}`); }
-      if (nx && /^m/.test(nx) && /^m/.test(parts[kind.n])) { const [ex, ey] = num(nx); parts[kind.n + 1] = nx.replace(/^m\s*-?[\d.]+[\s,]*-?[\d.]+/i, `m${+(dx + ex).toFixed(3)} ${+(dy + ey).toFixed(3)}`); }
-      parts.splice(kind.n, 1); el.setAttribute('d', parts.join('')); return copy;
+    if (kind.on === 'sub') {   // one star of a row drawn as one path is gone (the others keep their places)
+      const parts = el.getAttribute('d').split(/(?=[Mm])/), re = /^([Mm])\s*(-?[\d.]+)[\s,]*(-?[\d.]+)/;
+      // every piece starts where the one before it started (after z) – give each its own absolute start first
+      let sx = 0, sy = 0;
+      const abs = parts.map((q, n) => { const m = q.match(re); if (!m) return q;
+        const x = +m[2], y = +m[3]; if (m[1] === 'M' || n === 0) { sx = x; sy = y; } else { sx += x; sy += y; }
+        const rest = q.slice(m[0].length), rel = m[1] === 'm' && /^[\s,]*[-\d.]/.test(rest);   // after a relative m, the next pairs are relative lines
+        return `M${+sx.toFixed(3)} ${+sy.toFixed(3)}${rel ? 'l' : ''}${rest}`; });
+      abs.splice(kind.n, 1); el.setAttribute('d', abs.join('')); return copy;
     }
     if (kind.on === 'oct') {
       const b = liveEl.getBBox(), cx = b.x + b.width / 2, cy = b.y + b.height / 2, rx = b.width / 2, ry = b.height / 2;
@@ -238,8 +256,40 @@
       if (!pg.getAttribute('fill')) pg.setAttribute('fill', kind.fill || getComputedStyle(liveEl).fill);
       el.replaceWith(pg);
     } else {
-      const m = liveEl.getScreenCTM(), unit = m ? Math.hypot(m.a, m.b) || 1 : 1;
-      el.setAttribute('stroke', kind.fill); el.setAttribute('stroke-width', ((an.R.height * 0.035) / unit).toFixed(3)); el.setAttribute('stroke-linejoin', 'miter');
+      const liveAll = [...an.live.querySelectorAll('*')], A2 = (r) => r.width * r.height;
+      const lr = liveEl.getBoundingClientRect();
+      // the band's thin edge lines (Tanzania's yellow): long shapes of another colour lying over the same place
+      const group = [kind.idx, ...liveAll.map((o, n) => ({ o, n })).filter(({ o, n }) => {
+        if (n === kind.idx || !/^(path|polygon|rect)$/i.test(o.tagName) || o.closest('defs,clipPath,mask')) return false;
+        const r = o.getBoundingClientRect(), ix = Math.max(0, Math.min(r.right, lr.right) - Math.max(r.left, lr.left)), iy = Math.max(0, Math.min(r.bottom, lr.bottom) - Math.max(r.top, lr.top));
+        return ix * iy > 0.6 * Math.min(A2(r), A2(lr)) && fillFrac(o) < 0.45 && (r.width >= an.R.width * 0.95 || r.height >= an.R.height * 0.95);   // only thin edge-to-edge bands
+      }).map((x) => x.n)];
+      /* two bands on top of each other: thicken the one whose growth shows –
+         edge lines drawn over a band (Tanzania): the lines on top; a band drawn over a wider one (Trinidad): the wider one below */
+      const halo = (SPECIAL[an.code] || {}).halo;
+      if (halo) {
+        const le = liveAll[kind.idx], m = le.getScreenCTM(), unit = m ? Math.hypot(m.a, m.b) || 1 : 1, h = el.cloneNode(true);
+        h.setAttribute('fill', halo); h.setAttribute('stroke', halo); h.setAttribute('stroke-width', ((an.R.height * (AMT || LEVEL) * 2) / unit).toFixed(3));
+        h.setAttribute('stroke-linejoin', 'miter'); h.setAttribute('stroke-miterlimit', '2'); el.parentNode.insertBefore(h, el);
+        return copy;
+      }
+      let only = group;
+      if (group.length > 1) {
+        const top = Math.max(...group), bottom = group.filter((n) => n !== top).sort((a, b) => b - a)[0];
+        let centre = false;
+        try {   // the bottom band's middle (on the screen), in the top shape's own coordinates
+          const rb = liveAll[bottom].getBoundingClientRect(), inv = liveAll[top].getScreenCTM().inverse();
+          const q = new DOMPoint(rb.left + rb.width / 2, rb.top + rb.height / 2).matrixTransform(inv);
+          centre = liveAll[top].isPointInFill(q);
+        } catch (e) { /* */ }
+        only = [centre || (SPECIAL[an.code] || {}).fatBottom ? bottom : top];
+      }
+      only.forEach((n) => {
+        const le = liveAll[n], e = all[n], m = le.getScreenCTM(), unit = m ? Math.hypot(m.a, m.b) || 1 : 1;
+        const f = e.getAttribute('fill') || (le.closest('[fill]') && le.closest('[fill]').getAttribute('fill')) || kind.fill;
+        e.setAttribute('stroke', f); e.setAttribute('stroke-width', ((an.R.height * (AMT || LEVEL)) / unit).toFixed(3)); e.setAttribute('stroke-linejoin', 'miter'); e.setAttribute('stroke-miterlimit', '2');
+      });
+
     }
     return copy;
   }
@@ -253,7 +303,7 @@
     const lineSame = (vert, n, m) => { const L = vert ? H : W; let bad = 0, all = 0; for (let t = 0; t < L; t += 3) { all++; if (!close(vert ? at(n, t) : at(t, n), vert ? at(m, t) : at(t, m))) bad++; } return bad <= all * tol; };   // (a small crest on the cross is allowed)
     const opts = [];
     [true, false].forEach((vert) => {
-      const L = vert ? W : H, k = Math.round(L * 0.05), segs = [];
+      const L = vert ? W : H, k = Math.round(L * (AMT || LEVEL)), segs = [];
       let st = 0; for (let n = 1; n <= L; n++) if (n === L || !lineSame(vert, n - 1, n)) { segs.push([st, n - 1]); st = n; }
       const big = segs.filter((sg) => sg[1] - sg[0] >= 2);   // drop the soft one-pixel edges
       for (let q = 1; q < big.length - 1; q++) {
@@ -268,9 +318,9 @@
       }
     });
     if (!opts.length) return null;
-    const o = pick(opts), L2 = o.vert ? H : W, copyLine = (from, to) => { for (let m = 0; m < L2; m++) { const s1 = o.vert ? at(from, m) : at(m, from), t1 = o.vert ? at(to, m) : at(m, to); p[t1] = p[s1]; p[t1 + 1] = p[s1 + 1]; p[t1 + 2] = p[s1 + 2]; } };
-    const dir = Math.random() < 0.5 ? -1 : 1, mid = Math.round((o.a + o.b) / 2);
-    if (Math.random() < 0.5) {   // wider: the arm grows by k on one side
+    const o = AMT ? opts[0] : pick(opts), L2 = o.vert ? H : W, copyLine = (from, to) => { for (let m = 0; m < L2; m++) { const s1 = o.vert ? at(from, m) : at(m, from), t1 = o.vert ? at(to, m) : at(m, to); p[t1] = p[s1]; p[t1 + 1] = p[s1 + 1]; p[t1 + 2] = p[s1 + 2]; } };
+    const dir = AMT ? 1 : Math.random() < 0.5 ? -1 : 1, mid = Math.round((o.a + o.b) / 2);
+    if (AMT || Math.random() < 0.5) {   // wider: the arm grows by k on one side
       for (let t = 1; t <= o.k; t++) copyLine(mid, dir > 0 ? o.b + t : o.a - t);
     } else {                     // moved by k, same width: the arm shifts and the background fills the place it left
       const bg = dir > 0 ? o.left[0] + 1 : o.right[1] - 1;
@@ -293,7 +343,7 @@
     const px = (vert, n) => (vert ? at(n, 0) : at(0, n));
     const opts = [];
     [false, true].forEach((vert) => {
-      const L = vert ? W : H, k = Math.round(L * 0.05);
+      const L = vert ? W : H, k = Math.round(L * (AMT || LEVEL));
       for (let n = M; n < L - k - M - 1; n++) {
         if (!plain(vert, n - M + 1) || plain(vert, n + 1) && same(px(vert, n - M + 1), px(vert, n + 1))) continue;
         // n..n+M: the soft edge; after it, the next stripe must be plain and one colour for k more lines
@@ -562,6 +612,18 @@
     },
     _run() { return run; },
     _an(code) { return analyse(code).then((an) => { if (!an) return null; const K = kinds(an); const r = { emblem: an.emblem && { n: an.emblem.els.length, whole: an.emblem.whole, u: an.emblem.u }, stripes: an.stripes.length, K: K.map((k) => k.t + (k.j ?? k.i ?? '')) }; an.host.remove(); return r; }); },
+    // demo: the same flag thickened by a set amount (a share of the flag's height/width)
+    async _demo(code, how, amt) {
+      AMT = amt; const an = await analyse(code); if (!an) { AMT = 0; return null; }
+      try {
+        const base = await loadImg(toUrl(an.live));
+        if (how === 'base') return toUrl(an.live);
+        if (how === 'arm') return crossArm(base);
+        if (how === 'thin') return toUrl(variant(an, { on: 'stripe', i: 0, t: 'thin', dir: 1 }));
+        const fat = extraKinds(an).filter((k) => k.on === 'fat' && k.long);
+        return fat.length ? toUrl(variantExtra(an, fat[0])) : null;
+      } finally { AMT = 0; an.host.remove(); }
+    },
     _make(code, st = 0) { return makeFor(KQ.COUNTRIES.find((c) => c.c === code), st); },
   };
   window.KQ = window.KQ || {};
