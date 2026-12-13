@@ -186,7 +186,7 @@
       const rows = [...card.querySelectorAll('.fc-name, .fc-row')];
       KQ.Voice.sequence(this.narrationParts(c), (i) => {
         rows.forEach((r, j) => r.classList.toggle('reading', j === i));
-      }, { rate: 0.85, pause: 420 }).then(() => {
+      }, { rate: 0.85, pause: 120 }).then(() => {
         sp && sp.classList.remove('talking'); KQ.Audio.duck(false);
         rows.forEach((r) => r.classList.remove('reading'));
       });
@@ -195,7 +195,7 @@
     // ------------------------------------------------------------------ landmarks
     /* the country's typical animals and foods stand on it; tap one to hear about it.
        At most 4 (2 on a small country), at least one of each kind when the country has both,
-       and the rest from the kind it has more of. */
+       then they take turns (2 and 2), the rest from whichever kind still has some. */
     items(c) {
       const an = ((KQ.COUNTRY_ANIMALS || {})[c.c] || []).map((x) => { const e = typeof x === 'string' ? { id: x } : x, base = KQ.ANIMALS[e.id];
         return base && Object.assign({ type: 'animal', id: e.id }, base, e.fact ? { fact: e.fact } : {}); }).filter(Boolean);
@@ -203,7 +203,11 @@
       const max = map.countryPx && map.countryPx(c) < 40 ? 2 : 4;
       const out = [];
       if (an.length) out.push(an.shift()); if (fd.length) out.push(fd.shift());
-      while (out.length < max && (an.length || fd.length)) out.push((an.length >= fd.length ? an : fd).shift());
+      let turn = 0;   // then take turns (2 + 2 when both have enough), the rest from whichever still has some
+      while (out.length < max && (an.length || fd.length)) {
+        const want = turn++ % 2 ? fd : an;
+        out.push((want.length ? want : (an.length ? an : fd)).shift());
+      }
       return out.slice(0, max);
     },
     showLandmarks(c) {
@@ -228,31 +232,39 @@
     },
     landmarks() { return landmarkEls.map((l) => l.el); },
     landmarkFact(l, el) {
-      if (l.type === 'food') KQ.Ach.mark('freeFoods', l.id); else KQ.Ach.mark('freeAnimals', l.name);   // met in the free trip (all trips) -> moons, passport
+      // met in the free trip (all trips) -> moons, passport. Marked once its name was said, so a moon
+      // it gives comes right after the name (and not in the middle of the next sentence)
+      let marked = false;
+      const meet = () => { if (marked) return; marked = true; if (l.type === 'food') KQ.Ach.markNow('freeFoods', l.id); else KQ.Ach.markNow('freeAnimals', l.name); };
       KQ.Audio.play('sparkle');
       document.querySelectorAll('.lm-bubble').forEach((b) => b.remove());
       const r = el.getBoundingClientRect();
       const b = document.createElement('div');
-      b.className = 'lm-bubble';
+      b.className = 'lm-bubble' + (l.id ? ' has-photo' : '');
       b.innerHTML = `<button class="lmb-x" aria-label="סגירה">${KQ.Art.ICON.close}</button><button class="lmb-say" aria-label="להקריא שוב">${KQ.Art.ICON.speaker}</button>
-        ${l.id ? `<img class="lmb-photo" src="assets/photos/${l.type === 'food' ? 'fd' : 'an'}-${l.id}.jpg" alt="" onerror="this.remove()">` : ''}
-        <b>${esc(l.name)}</b>${l.kind ? `<i>${esc(l.kind)}</i>` : ''}<span>${esc(l.fact)}</span>`;
+        <div class="lmb-txt"><b>${esc(l.name)}</b>${l.kind ? `<i>${esc(l.kind)}</i>` : ''}<span>${esc(l.fact)}</span></div>
+        ${l.id ? `<img class="lmb-photo" src="assets/photos/${l.type === 'food' ? 'fd' : 'an'}-${l.id}.jpg" alt="" onerror="this.parentNode.classList.remove('has-photo'); this.remove()">` : ''}`;
       $('app').appendChild(b);
       // always fully on the screen and below the top toolbar: above the animal if it fits, else below it
       const bar = $('f-pass') ? Math.max(...['f-home', 'f-pass', 'f-paint'].map((id) => $(id) ? $(id).getBoundingClientRect().bottom : 0)) : 0;
-      const minTop = bar + 8, bh = b.offsetHeight, bw = b.offsetWidth;
-      b.style.translate = '0 0';
-      b.style.left = Math.max(10, Math.min(innerWidth - bw - 10, r.left + r.width / 2 - bw / 2)) + 'px';
-      let top = r.top - 10 - bh;                                   // above
-      if (top < minTop) top = r.bottom + 10;                       // no room: below
-      top = Math.max(minTop, Math.min(innerHeight - bh - 10, top));
-      b.style.top = top + 'px';
+      const place = () => {
+        const minTop = bar + 8, bh = b.offsetHeight, bw = b.offsetWidth;
+        b.style.translate = '0 0';
+        b.style.left = Math.max(10, Math.min(innerWidth - bw - 10, r.left + r.width / 2 - bw / 2)) + 'px';
+        let top = r.top - 10 - bh;                                   // above
+        if (top < minTop) top = r.bottom + 10;                       // no room: below
+        top = Math.max(minTop, Math.min(innerHeight - bh - 10, top));
+        b.style.top = top + 'px';
+      };
+      place();
+      const ph = b.querySelector('.lmb-photo'); if (ph) ph.addEventListener('load', place);   // the photo makes it taller
       // it stays open until the X, or until another animal / country is chosen
       b.addEventListener('pointerdown', (e) => e.stopPropagation());
       b.querySelector('.lmb-x').onclick = () => { KQ.Audio.play('click'); KQ.Voice.stop(); b.remove(); };
       b.querySelector('.lmb-say').onclick = () => { KQ.Audio.play('click'); read(); };
       KQ.FX.burst(r.left + r.width / 2, r.top + r.height / 2, '#ffd23f', 16);
-      const read = () => { KQ.Voice.stop(); KQ.Voice.sequence([{ text: l.name + '!' }, ...(l.kind ? [{ text: l.kind + '.' }] : []), { text: l.fact }], null, { rate: 0.88, pause: 350 }); };
+      const read = () => { KQ.Voice.stop(); KQ.Voice.sequence([{ text: l.name + '!' }, ...(l.kind ? [{ text: l.kind + '.' }] : []), { text: l.fact }], (i) => { if (i !== 0) meet(); }, { rate: 0.88, pause: 350 }); };
+      setTimeout(meet, 6000);   // in case the voice is off
       read();
     },
 

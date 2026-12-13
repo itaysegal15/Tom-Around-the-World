@@ -31,6 +31,9 @@
   KQ.Letters.init(game);
   KQ.Odd.init(game);
   KQ.Ach.init(game);
+  // the success / oops lines are loaded now, so they start right away when said
+  setTimeout(() => { const pk = window.KOBI_VOICE_PACK || {}, m = window.KOBI_CONFIG.messages;
+    m.success.concat(m.failure).forEach((x) => { const src = x.audio || pk[x.text]; if (src) { const a = new Audio(src); a.preload = 'auto'; } }); }, 4000);
   KQ.Cloud.init(game);
   KQ.Intro.init(game);
   KQ.Screens.renderMenu(game);

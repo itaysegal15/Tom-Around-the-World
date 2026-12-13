@@ -36,8 +36,8 @@
   "file": "https://commons.wikimedia.org/wiki/File:Saint_Basil's_Cathedral_in_Moscow.jpg"
  },
  "burj": {
-  "page": "https://en.wikipedia.org/wiki/Downtown_Dubai",
-  "file": "https://commons.wikimedia.org/wiki/File:Dubai_skyscrapers_at_night_2011.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Front_view_from_Burj_Khalifa_Metro_Station.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Front_view_from_Burj_Khalifa_Metro_Station.jpg"
  },
  "kotel": {
   "page": "https://en.wikipedia.org/wiki/Western_Wall",
@@ -72,8 +72,8 @@
   "file": "https://commons.wikimedia.org/wiki/File:The_Atomium_during_civil_twilight_(DSCF1135).jpg"
  },
  "cntower": {
-  "page": "https://en.wikipedia.org/wiki/Toronto",
-  "file": "https://commons.wikimedia.org/wiki/File:Toronto_Skyline_from_Snake_Island,_September_11_2026_(01).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Toronto_-_ON_-_Toronto_Harbourfront7.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Toronto_-_ON_-_Toronto_Harbourfront7.jpg"
  },
  "stonehenge": {
   "page": "https://en.wikipedia.org/wiki/Stonehenge",
@@ -128,8 +128,8 @@
   "file": "https://commons.wikimedia.org/wiki/File:Tokyo_Tower_2023.jpg"
  },
  "petronas": {
-  "page": "https://en.wikipedia.org/wiki/Petronas_Towers",
-  "file": "https://commons.wikimedia.org/wiki/File:Petronas_Towers_Logo.svg"
+  "page": "https://commons.wikimedia.org/wiki/File:Petronas_Twin_Towers_byD.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Petronas_Twin_Towers_byD.jpg"
  },
  "empire": {
   "page": "https://en.wikipedia.org/wiki/Empire_State_Building",
@@ -140,8 +140,8 @@
   "file": "https://commons.wikimedia.org/wiki/File:Space_Needle_2011-07-04.jpg"
  },
  "forbidden": {
-  "page": "https://en.wikipedia.org/wiki/Forbidden_City",
-  "file": "https://commons.wikimedia.org/wiki/File:The_Forbidden_City_-_View_from_Coal_Hill.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Hall_of_Supreme_Harmony_(Forbidden_City)_1.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Hall_of_Supreme_Harmony_(Forbidden_City)_1.jpg"
  },
  "torii": {
   "page": "https://en.wikipedia.org/wiki/Itsukushima_Shrine",
@@ -424,8 +424,8 @@
   "file": "https://commons.wikimedia.org/wiki/File:Cow_(Fleckvieh_breed)_Oeschinensee_Slaunger_2009-07-07.jpg"
  },
  "an-sheep": {
-  "page": "https://en.wikipedia.org/wiki/Sheep",
-  "file": "https://commons.wikimedia.org/wiki/File:Flock_of_sheep.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Sheep_portrait_-_Flickr_-_stanzebla.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Sheep_portrait_-_Flickr_-_stanzebla.jpg"
  },
  "an-waterbuffalo": {
   "page": "https://en.wikipedia.org/wiki/Water_buffalo",
@@ -460,11 +460,11 @@
   "file": "https://commons.wikimedia.org/wiki/File:047_Indian_flying_fox_in_Keoladeo_National_Park_Photo_by_Giles_Laurent.jpg"
  },
  "an-whale": {
-  "page": "https://en.wikipedia.org/wiki/Fin_whale",
-  "file": "https://commons.wikimedia.org/wiki/File:Finhval_(1).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:001_Humpback_whale_breaching_in_Ballena_Marine_National_Park_Photo_by_Giles_Laurent.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:001_Humpback_whale_breaching_in_Ballena_Marine_National_Park_Photo_by_Giles_Laurent.jpg"
  },
  "an-dolphin": {
-  "page": "https://en.wikipedia.org/wiki/Dolphin",
+  "page": "https://commons.wikimedia.org/wiki/File:Tursiops_truncatus_01.jpg",
   "file": "https://commons.wikimedia.org/wiki/File:Tursiops_truncatus_01.jpg"
  },
  "an-seal": {
@@ -480,8 +480,8 @@
   "file": "https://commons.wikimedia.org/wiki/File:015_Wild_Golden_Eagle_in_flight_at_Pfyn-Finges_(Switzerland)_Photo_by_Giles_Laurent.jpg"
  },
  "an-pheagle": {
-  "page": "https://en.wikipedia.org/wiki/Philippine_eagle",
-  "file": "https://commons.wikimedia.org/wiki/File:Pamarayeg_IIIx2_(cropped).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Pithecophaga_jefferyi.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Pithecophaga_jefferyi.jpg"
  },
  "an-condor": {
   "page": "https://en.wikipedia.org/wiki/Andean_condor",
@@ -496,12 +496,12 @@
   "file": "https://commons.wikimedia.org/wiki/File:Rainbow_lorikeet_(Trichoglossus_moluccanus_moluccanus)_Sydney.jpg"
  },
  "an-quetzal": {
-  "page": "https://en.wikipedia.org/wiki/Resplendent_quetzal",
-  "file": "https://commons.wikimedia.org/wiki/File:Resplendent_quetzal_san_gerardo_de_dota_3.31.24_DSC_3989-topaz-denoiseraw.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:058_Male_Resplendent_quetzal_in_Los_Quetzales_National_Park_Photo_by_Giles_Laurent.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:058_Male_Resplendent_quetzal_in_Los_Quetzales_National_Park_Photo_by_Giles_Laurent.jpg"
  },
  "an-peacock": {
-  "page": "https://en.wikipedia.org/wiki/Indian_peafowl",
-  "file": "https://commons.wikimedia.org/wiki/File:Peacock_on_tree_(52077240794).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Peacock_showing_its_beautiful_feathers_old.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Peacock_showing_its_beautiful_feathers_old.jpg"
  },
  "an-rooster": {
   "page": "https://en.wikipedia.org/wiki/Chicken",
@@ -532,20 +532,20 @@
   "file": "https://commons.wikimedia.org/wiki/File:TeTuatahianui.jpg"
  },
  "an-hummingbird": {
-  "page": "https://en.wikipedia.org/wiki/Hummingbird",
-  "file": "https://commons.wikimedia.org/wiki/File:Trinidad_and_Tobago_hummingbirds_composite.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Rufous-tailed_Hummingbird_(54567044907).jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Rufous-tailed_Hummingbird_(54567044907).jpg"
  },
  "an-corgi": {
   "page": "https://en.wikipedia.org/wiki/Pembroke_Welsh_Corgi",
   "file": "https://commons.wikimedia.org/wiki/File:Welsh_Pembroke_Corgi.jpg"
  },
  "an-paradise": {
-  "page": "https://en.wikipedia.org/wiki/Bird-of-paradise",
-  "file": "https://commons.wikimedia.org/wiki/File:Raggiana_Bird-of-Paradise_wild_5.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Raggiana_Bird-of-paradise_0A2A5379.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Raggiana_Bird-of-paradise_0A2A5379.jpg"
  },
  "an-dodo": {
-  "page": "https://en.wikipedia.org/wiki/Dodo",
-  "file": "https://commons.wikimedia.org/wiki/File:Oxford_Dodo_display.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Ma_-_Raphus_solitarius_-_4.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Ma_-_Raphus_solitarius_-_4.jpg"
  },
  "an-crocodile": {
   "page": "https://en.wikipedia.org/wiki/Crocodile",
@@ -560,12 +560,12 @@
   "file": "https://commons.wikimedia.org/wiki/File:Galapagos_giant_tortoise_Geochelone_elephantopus.jpg"
  },
  "an-komodo": {
-  "page": "https://en.wikipedia.org/wiki/Komodo_dragon",
-  "file": "https://commons.wikimedia.org/wiki/File:202306_Varanus_komodoensis.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Komodo_dragon_Varanus_komodoensis_Ragunan_Zoo_2.JPG",
+  "file": "https://commons.wikimedia.org/wiki/File:Komodo_dragon_Varanus_komodoensis_Ragunan_Zoo_2.JPG"
  },
  "an-iguana": {
-  "page": "https://en.wikipedia.org/wiki/Green_iguana",
-  "file": "https://commons.wikimedia.org/wiki/File:Iguana_iguana_(male_resting).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Iguana_iguana_male_head.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Iguana_iguana_male_head.jpg"
  },
  "an-chameleon": {
   "page": "https://en.wikipedia.org/wiki/Chameleon",
@@ -576,8 +576,8 @@
   "file": "https://commons.wikimedia.org/wiki/File:Sucuri_verde.jpg"
  },
  "an-frog": {
-  "page": "https://en.wikipedia.org/wiki/Poison_dart_frog",
-  "file": "https://commons.wikimedia.org/wiki/File:Blue-poison.dart.frog.and.Yellow-banded.dart.frog.arp.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Dendrobates_azureus_(Dendrobates_tinctorius)_Edit.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Dendrobates_azureus_(Dendrobates_tinctorius)_Edit.jpg"
  },
  "an-fish": {
   "page": "https://en.wikipedia.org/wiki/Ocellaris_clownfish",
@@ -596,12 +596,12 @@
   "file": "https://commons.wikimedia.org/wiki/File:Neapolitan_pizza_at_Trappica_(48701940197).jpg"
  },
  "fd-pasta": {
-  "page": "https://en.wikipedia.org/wiki/Spaghetti",
-  "file": "https://commons.wikimedia.org/wiki/File:Spaghettoni.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Spaghetti_al_pomodoro_4.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Spaghetti_al_pomodoro_4.jpg"
  },
  "fd-gelato": {
-  "page": "https://en.wikipedia.org/wiki/Gelato",
-  "file": "https://commons.wikimedia.org/wiki/File:Delicious_Gelato_on_display.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Ice_cream_cone_-_superman_flavor.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Ice_cream_cone_-_superman_flavor.jpg"
  },
  "fd-croissant": {
   "page": "https://en.wikipedia.org/wiki/Croissant",
@@ -628,8 +628,8 @@
   "file": "https://commons.wikimedia.org/wiki/File:BrezelnSalz02_(cropped).JPG"
  },
  "fd-sausage": {
-  "page": "https://en.wikipedia.org/wiki/Bratwurst",
-  "file": "https://commons.wikimedia.org/wiki/File:German_Bratw\u00fcrste.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Nuremberg_Saussages.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Nuremberg_Saussages.jpg"
  },
  "fd-fishchips": {
   "page": "https://en.wikipedia.org/wiki/Fish_and_chips",
@@ -660,8 +660,8 @@
   "file": "https://commons.wikimedia.org/wiki/File:Sachertorte_DSC03027.JPG"
  },
  "fd-goulash": {
-  "page": "https://en.wikipedia.org/wiki/Goulash",
-  "file": "https://commons.wikimedia.org/wiki/File:Gulyas080.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Gulasch_wp.JPG",
+  "file": "https://commons.wikimedia.org/wiki/File:Gulasch_wp.JPG"
  },
  "fd-pierogi": {
   "page": "https://en.wikipedia.org/wiki/Pierogi",
@@ -700,8 +700,8 @@
   "file": "https://commons.wikimedia.org/wiki/File:Cinnamon_roll_in_Stockholm.jpg"
  },
  "fd-smorrebrod": {
-  "page": "https://en.wikipedia.org/wiki/Sm%C3%B8rrebr%C3%B8d",
-  "file": "https://commons.wikimedia.org/wiki/File:Ida_Davidsen_udsnit_af_glasmontren.JPG"
+  "page": "https://commons.wikimedia.org/wiki/File:Sm\u00f8rrebr\u00f8d_med_tatar_og_h\u00f8nsesalat_(5485563164).jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Sm\u00f8rrebr\u00f8d_med_tatar_og_h\u00f8nsesalat_(5485563164).jpg"
  },
  "fd-salmon": {
   "page": "https://en.wikipedia.org/wiki/Salmon_as_food",
@@ -736,8 +736,8 @@
   "file": "https://commons.wikimedia.org/wiki/File:Old_Tbilisi,_Georgian_khachapuri,_Georgia.jpg"
  },
  "fd-icelandhotdog": {
-  "page": "https://en.wikipedia.org/wiki/B%C3%A6jarins_Beztu_Pylsur",
-  "file": "https://commons.wikimedia.org/wiki/File:B\u00e6jarins_bestu.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Icelandic_Hot_Dogs.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Icelandic_Hot_Dogs.jpg"
  },
  "fd-kugelis": {
   "page": "https://en.wikipedia.org/wiki/Kugelis",
@@ -776,8 +776,8 @@
   "file": "https://commons.wikimedia.org/wiki/File:Baklava(1).png"
  },
  "fd-turkishdelight": {
-  "page": "https://en.wikipedia.org/wiki/Turkish_delight",
-  "file": "https://commons.wikimedia.org/wiki/File:TurkishDelightDisplay.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Confiserie_orientale_berlin_lokum_minze.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Confiserie_orientale_berlin_lokum_minze.jpg"
  },
  "fd-koshari": {
   "page": "https://en.wikipedia.org/wiki/Koshary",
@@ -816,8 +816,8 @@
   "file": "https://commons.wikimedia.org/wiki/File:Goat_meat_being_roasted.jpg"
  },
  "fd-thieboudienne": {
-  "page": "https://en.wikipedia.org/wiki/Thieboudienne",
-  "file": "https://commons.wikimedia.org/wiki/File:Thieboudienne.JPG"
+  "page": "https://commons.wikimedia.org/wiki/File:Riz_s\u00e9n\u00e9galais.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Riz_s\u00e9n\u00e9galais.jpg"
  },
  "fd-fufu": {
   "page": "https://en.wikipedia.org/wiki/Fufu",
@@ -944,8 +944,8 @@
   "file": "https://commons.wikimedia.org/wiki/File:Momo_nepal.jpg"
  },
  "fd-emadatshi": {
-  "page": "https://en.wikipedia.org/wiki/Ema_datshi",
-  "file": "https://commons.wikimedia.org/wiki/File:Ema_datshi(Dry_red_chilli_version).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Buff_Ema_datshi_with_Thingmo.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Buff_Ema_datshi_with_Thingmo.jpg"
  },
  "fd-biryani": {
   "page": "https://en.wikipedia.org/wiki/Biryani",
@@ -1060,8 +1060,8 @@
   "file": "https://commons.wikimedia.org/wiki/File:Gallo_Pinto.jpg"
  },
  "fd-jerkchicken": {
-  "page": "https://en.wikipedia.org/wiki/Jerk_(cooking)",
-  "file": "https://commons.wikimedia.org/wiki/File:BBQJerk_Chicken.jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:Jerk_Chicken_Plate_-_4239908274.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Jerk_Chicken_Plate_-_4239908274.jpg"
  },
  "fd-ropavieja": {
   "page": "https://en.wikipedia.org/wiki/Ropa_vieja",
@@ -1092,7 +1092,23 @@
   "file": "https://commons.wikimedia.org/wiki/File:Cocinando_El_Pepian.jpg"
  },
  "fd-conch": {
-  "page": "https://en.wikipedia.org/wiki/Conch",
-  "file": "https://commons.wikimedia.org/wiki/File:Queen_Conch_(Lobatus_gigas).jpg"
+  "page": "https://commons.wikimedia.org/wiki/File:CONCH_FRITTER.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:CONCH_FRITTER.jpg"
+ },
+ "fd-friedrice": {
+  "page": "https://commons.wikimedia.org/wiki/File:Veg_fried_rice_2.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Veg_fried_rice_2.jpg"
+ },
+ "fd-kubba": {
+  "page": "https://commons.wikimedia.org/wiki/File:Kibbeh3.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Kibbeh3.jpg"
+ },
+ "fd-mandazi": {
+  "page": "https://commons.wikimedia.org/wiki/File:Bowl_of_mandazi.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Bowl_of_mandazi.jpg"
+ },
+ "fd-kokoda": {
+  "page": "https://commons.wikimedia.org/wiki/File:Kokodafood.jpg",
+  "file": "https://commons.wikimedia.org/wiki/File:Kokodafood.jpg"
  }
 }

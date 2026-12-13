@@ -52,10 +52,69 @@
     });
   }
 
+  /* the stage you are on (the Sun before the first planet) makes way for the next planet:
+     5 ways, a different one every time (cycling) */
+  const SWAPS = ['wheel', 'crash', 'shatter', 'zoom', 'flip'];
+  function nextSwap() {
+    let i = 0; try { i = +(localStorage.getItem('kq-swap') || 0); localStorage.setItem('kq-swap', String((i + 1) % SWAPS.length)); } catch (e) { i = Math.floor(Math.random() * SWAPS.length); }
+    return SWAPS[i % SWAPS.length];
+  }
+  function prevBody(ms) {
+    const list = window.KOBI_CONFIG.milestones, i = list.findIndex((m) => m.planet === ms.planet);
+    return i > 0 ? list[i - 1].planet : 'sun';
+  }
+  // P: the old body, N: the new planet's inner picture (inside its planet box, shown at .35 – so its moves are ~3x). Resolves when the new one stands there.
+  function swap(kind, P, N, W, H) {
+    const ease = 'cubic-bezier(.45,0,.25,1)', anim = (el, kf, o) => el.animate(kf, Object.assign({ fill: 'forwards' }, o)).finished.catch(() => {});
+    const A = KQ.Audio, FX = KQ.FX, cx = W / 2, cy = H / 2;
+    if (kind === 'wheel') {   // both on a big turning wheel: the old one rolls away, the new one rolls in
+      A.play('whoosh');
+      anim(P, [{ transform: 'rotate(0) translate(0,0)' }, { transform: 'translate(-70vw, 35vh) rotate(-120deg) scale(.6)', opacity: 0 }], { duration: 1500, easing: ease });
+      return anim(N, [{ transform: 'translate(200vw, 100vh) rotate(120deg) scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 1500, easing: ease });
+    }
+    if (kind === 'crash') {   // the new one flies in, bumps the old one and sends it spinning away
+      A.play('whoosh');
+      setTimeout(() => { A.play('boom'); FX.burst(cx, cy, '#ffffff', 30); }, 620);
+      anim(P, [{ transform: 'none', offset: 0 }, { transform: 'none', offset: 0.42 }, { transform: 'translate(-85vw, -25vh) rotate(-600deg) scale(.5)', opacity: 0 }], { duration: 1500, easing: 'ease-in' });
+      return anim(N, [{ transform: 'translate(260vw, -45vh) scale(.7)', opacity: 1 }, { transform: 'translate(110%, 0) scale(.95)', offset: 0.42, easing: 'ease-out' }, { transform: 'translate(-10%, 0) scale(1.05)', offset: 0.75 }, { transform: 'none' }], { duration: 1500, easing: 'cubic-bezier(.5,0,.8,.6)' });
+    }
+    if (kind === 'shatter') {   // the old one shakes, cracks into pieces, and behind it the new one grows from small to big
+      const html = P.innerHTML;
+      const tri = [[50, 50, 0, 0, 55, 0], [50, 50, 55, 0, 100, 0, 100, 40], [50, 50, 100, 40, 100, 100], [50, 50, 100, 100, 45, 100], [50, 50, 45, 100, 0, 100, 0, 65], [50, 50, 0, 65, 0, 0]];
+      P.animate([{ transform: 'none' }, { transform: 'translate(-3%, 1%) rotate(-3deg)' }, { transform: 'translate(3%, -1%) rotate(3deg)' }, { transform: 'translate(-2%, 0) rotate(-2deg)' }, { transform: 'none' }], { duration: 420 });
+      A.play('pop');
+      setTimeout(() => {
+        A.play('boom'); FX.burst(cx, cy, '#ffd23f', 36);
+        tri.forEach((pt, k) => {
+          const sh = document.createElement('div'); sh.className = 'space-shard'; sh.innerHTML = html;
+          const xy = []; for (let j = 0; j < pt.length; j += 2) xy.push(`${pt[j]}% ${pt[j + 1]}%`);
+          sh.style.clipPath = `polygon(${xy.join(', ')})`; if (P.classList.contains('wide')) sh.classList.add('wide');
+          P.parentNode.appendChild(sh);
+          const ang = (k / tri.length) * Math.PI * 2 - Math.PI / 2 + 0.5, d = Math.max(W, H) * 0.6;
+          sh.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(ang) * d * 0.25}px, ${Math.sin(ang) * d * 0.25}px) rotate(${(k % 2 ? 1 : -1) * 40}deg)`, opacity: 1, offset: 0.3 },
+            { transform: `translate(${Math.cos(ang) * d}px, ${Math.sin(ang) * d}px) rotate(${(k % 2 ? 1 : -1) * 240}deg) scale(.7)`, opacity: 0 }], { duration: 1500, easing: 'ease-in', fill: 'forwards' }).onfinish = () => sh.remove();
+        });
+        P.style.opacity = '0';
+      }, 420);
+      return anim(N, [{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(0)', opacity: 1, offset: 0.4 }, { transform: 'scale(1.12)', offset: 0.85 }, { transform: 'none', opacity: 1 }], { duration: 1700, easing: 'ease-out' });
+    }
+    if (kind === 'zoom') {   // we fly right past the old one, and the new one comes towards us from far away
+      A.play('whoosh');
+      anim(P, [{ transform: 'none', opacity: 1 }, { transform: 'scale(4)', opacity: 0 }], { duration: 900, easing: 'ease-in' });
+      return anim(N, [{ transform: 'scale(.03)', opacity: 0 }, { transform: 'scale(.03)', opacity: 1, offset: 0.4 }, { transform: 'none', opacity: 1 }], { duration: 1600, easing: 'cubic-bezier(.3,0,.2,1)' });
+    }
+    // flip: turns round like a card – the old one on the front, the new one on the back
+    A.play('sparkle');
+    setTimeout(() => FX.burst(cx, cy, '#ffffff', 26), 650);
+    anim(P, [{ transform: 'perspective(900px) rotateY(0)' }, { transform: 'perspective(900px) rotateY(90deg)', opacity: 1 }, { transform: 'perspective(900px) rotateY(90deg)', opacity: 0 }], { duration: 650, easing: 'ease-in' });
+    return anim(N, [{ transform: 'perspective(900px) rotateY(-90deg)', opacity: 0 }, { transform: 'perspective(900px) rotateY(-90deg)', opacity: 1, offset: 0.45 }, { transform: 'perspective(900px) rotateY(0)', opacity: 1 }], { duration: 1300, easing: 'ease-out' });
+  }
+
   const Space = {
     init(el) {
       root = el;
       root.innerHTML = `<canvas class="warp"></canvas><div class="nebula"></div>
+        <div class="space-prev"></div>
         <div class="space-planet"></div>
         <div class="space-title"><div class="st-small"></div><div class="st-big"></div></div>
         <div class="space-moon"><div class="moon-spin"></div></div>
@@ -79,7 +138,13 @@
         const C = { x: W / 2, y: H * 0.56 };
         root.className = 'screen space on planet-' + ms.planet + (saturn ? ' saturn-show' : '');
         root.querySelectorAll('.pet, .peek-alien').forEach((x) => x.remove());
-        $('.space-planet', root).innerHTML = KQ.Art.planet(ms.planet);
+        // first the stage you are on (the Sun at the start), then it makes way for the new planet
+        const prev = prevBody(ms), SW = 2700;   // the swap takes this long; everything after it waits
+        const Pel = $('.space-prev', root);
+        Pel.innerHTML = prev === 'sun' ? KQ.Art.sun() : KQ.Art.planet(prev);
+        Pel.getAnimations().forEach((a) => a.cancel()); Pel.style.opacity = ''; Pel.classList.toggle('wide', prev === 'saturn');
+        root.querySelectorAll('.space-shard').forEach((x) => x.remove());
+        $('.space-planet', root).innerHTML = `<div class="sp-in">${KQ.Art.planet(ms.planet)}</div>`;
         $('.moon-spin', root).innerHTML = KQ.Art.moon(ms.moon);
         $('.st-small', root).textContent = pluto ? 'יעד סודי!' : 'הגעת אל';
         $('.st-big', root).textContent = ms.name + '!';
@@ -92,7 +157,7 @@
         speed = 0; targetSpeed = 5;
         cancelAnimationFrame(raf); drawWarp();
 
-        const catchAt = 7200 * L;
+        const catchAt = 7200 * L + SW;
         A.music(null); A.play('launch');
         KQ.FX.atmo(ms.planet, catchAt + 3000);
         A.buildup(catchAt / 1000 - 0.2);
@@ -114,11 +179,18 @@
         };
         const alive = () => !done;
 
-        // 1) ship flies in
+        // 1) ship flies in; the old body is there – then the swap, and the new planet stands there
         tween(1300, (p) => { const e = easeOut(p); pose.ship.x = -160 + (W * 0.22 + 160) * e; pose.ship.y = H * 0.6 - 20 * e; pose.ship.a = -8; });
-        at(400 * L, () => root.classList.add('arrive'));
-        at(2400 * L, () => { targetSpeed = 0.5; root.classList.add('planet-big'); });
-        at(3000 * L, () => {
+        at(150, () => root.classList.add('prev-in'));
+        at(1100, () => {
+          if (!alive()) return;
+          const sp = $('.space-planet', root); sp.style.transition = 'none';
+          root.classList.add('arrive'); void sp.offsetWidth;   // stands at its first size at once (the swap moves its picture)
+          swap(nextSwap(), Pel, $('.sp-in', root), W, H).then(() => { sp.style.transition = ''; });
+        });
+        at(SW + 400 * L, () => targetSpeed = 3);
+        at(SW + 2400 * L, () => { targetSpeed = 0.5; root.classList.add('planet-big'); });
+        at(SW + 3000 * L, () => {
           root.classList.add('title-in'); A.play('sparkle');
           if (saturn) { V.line('saturn'); FX.fireworks(W / 2, H * 0.4, '#ffe29a'); }
           else if (pluto) V.line('pluto');
@@ -126,7 +198,7 @@
         });
 
         // 2) the moon pops out of the planet, then moon and ship spiral around each other
-        const spiralStart = 4000 * L, emerge = 600, spiralMs = catchAt - spiralStart - emerge;
+        const spiralStart = SW + 4000 * L, emerge = 600, spiralMs = catchAt - spiralStart - emerge;
         at(spiralStart, () => {
           if (!alive()) return;
           root.classList.add('moon-out'); A.play('moon');

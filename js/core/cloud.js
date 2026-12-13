@@ -18,7 +18,8 @@
       KQ.Store.onSave = () => this.later();
       addEventListener('visibilitychange', () => { if (document.hidden && wantUp) this.upload(true); });
     },
-    on() { return !!(window.KOBI_CONFIG.cloud || {}).clientId; },
+    // (inside the Android app Google's sign-in window doesn't open: there the app signs in itself – coming soon)
+    on() { return !!(window.KOBI_CONFIG.cloud || {}).clientId && !/TomApp/.test(navigator.userAgent); },
     linked() { return LS.get('kq-cloud') === '1'; },
     lastSync() { return +(LS.get('kq-cloud-at') || 0); },
 

@@ -101,7 +101,7 @@
     playing() { return !!run && !run.dead; },
     // the shared top bar (hearts, stars, planets, moons, coins, sound, pause) while playing
     useHud() {
-      game.mode = 'catch'; game.run = run; game.state = 'asking';
+      game.mode = 'catch'; game.run = run; game.setState('asking');
       document.body.classList.add('catch-on'); el.classList.add('playing');
       $('hud').hidden = false; $('bar').hidden = true; game.applySettings(); game.refreshHud();
       el.classList.toggle('dev', !$('dev').hidden);
@@ -126,11 +126,11 @@
       game.store.addMoon(moon.id);
       if (!had) r.moons.push(moon);
       document.body.classList.add('lt-journey');
-      game.state = 'busy';
+      game.setState('busy');
       await KQ.Space.journey(ms, had, $('moons-pill'));
       document.body.classList.remove('lt-journey');
       if (run !== r) return;
-      game.state = 'asking'; game.refreshHud();
+      game.setState('asking'); game.refreshHud();
     },
     stop() { if (run) { run.dead = true; cancelAnimationFrame(run.raf); clearInterval(run.walkIv); } run = null; },
 
@@ -253,8 +253,8 @@
         KQ.FX.fireworks(innerWidth * 0.5, innerHeight * 0.35); KQ.FX.confetti(cx, cy, 60);
         KQ.Coins.earn(KQ.SHOP.earn.correct, cx, cy);
         this.cheer(); this.fans();
-        const m = game.fresh('success', msgs.success); this.msg(m.text, 'good');
-        await KQ.Voice.say(m);
+        const m = game.fresh('success', msgs.success); const said = KQ.Voice.say(m); said.started.then(() => this.msg(m.text, 'good'));
+        await said; this.unmsg();
         await sleep(400);
         if (run === r && r.score % 15 === 0) await this.reachPlanet(r.score / 15);   // every 15 flags: on to the next planet
         if (run === r) await KQ.Ach.flush(cx, cy);   // moons earned just now
@@ -264,8 +264,8 @@
         flags.forEach((f) => f.dataset.c === r.target.c ? f.classList.add('right') : f !== got && f.classList.add('gone'));
         KQ.Audio.play('wrong'); setTimeout(() => KQ.Audio.play('heart'), 180);
         $('fc-player').animate([{ translate: '0 0' }, { translate: '-12px 0' }, { translate: '10px 0' }, { translate: '0 0' }], { duration: 400 });
-        const m = game.fresh('failure', msgs.failure); this.msg(m.text, 'bad');
-        await KQ.Voice.say(m);
+        const m = game.fresh('failure', msgs.failure); const said = KQ.Voice.say(m); said.started.then(() => this.msg(m.text, 'bad'));
+        await said; this.unmsg();
         await sleep(500);
         if (r.hearts <= 0) return this.over();
       }
@@ -310,6 +310,7 @@
       $('fc-resume').onclick = () => { KQ.Audio.play('click'); box.remove(); r.paused = false; };
       $('fc-out').onclick = () => { box.remove(); this.keep(); this.close(); };
     },
+    unmsg() { const m = $('fc-msg'); if (m) m.classList.remove('show'); },
     msg(text, kind) { const m = $('fc-msg'); m.textContent = text; m.className = 'fc-msg ' + kind; void m.offsetWidth; m.classList.add('show'); },
     over() {
       const r = run, d = game.store.data, best = d.catchBest || 0, rec = r.score > best;

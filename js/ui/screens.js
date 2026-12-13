@@ -180,8 +180,8 @@
       return f ? f.hint : '';
     },
     // read a moon aloud: its name, then how it is won (also shown in a small bubble next to it when el is given)
-    sayMoon(m, el) {
-      const hint = this.hintOf(m);
+    sayMoon(m, el, nameOnly) {
+      const hint = nameOnly ? '' : this.hintOf(m);
       KQ.Voice.stop();
       if (el) {
         document.querySelectorAll('.moon-bubble').forEach((b) => b.remove());
@@ -441,7 +441,7 @@
           if (Math.random() < 0.5) FX.burst(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad, moon.color || '#ffd23f', 2);
           if (p < 1 && phase === 'spin') raf = requestAnimationFrame(frame); else boom();
         };
-        const boom = () => {
+        const boom = (skipped) => {
           if (phase !== 'spin') return; phase = 'show';
           cancelAnimationFrame(raf);
           m.style.transform = `translate(${cx}px, ${cy}px) translate(-50%,-50%) scale(1.2)`;
@@ -451,13 +451,15 @@
           FX.fireworks(cx, H * 0.3, moon.gold ? '#ffd23f' : null); setTimeout(() => FX.fireworks(cx, H * 0.3), 600);
           FX.confetti(W * 0.2, H * 0.95, 60, 1.3); FX.confetti(W * 0.8, H * 0.95, 60, 1.3);
           // its name, then how it was won; it stays until both were said
-          const said = this.sayMoon(moon);
+          // (tapped to hurry: only its name)
+          const said = this.sayMoon(moon, null, skipped);
           // (also a minimum time from the length of what is read, in case something else cuts the voice short)
-          const readMs = Math.min(9000, 1400 + ((moon.name || '') + (this.hintOf(moon) || '')).length * 75);
+          const readMs = Math.min(9000, 1400 + ((moon.name || '') + (skipped ? '' : this.hintOf(moon) || '')).length * 75);
           Promise.all([Promise.race([said, new Promise((r) => setTimeout(r, 9000))]), new Promise((r) => setTimeout(r, Math.max(readMs, moon.gold ? 3200 : 2600)))]).then(leave);
         };
-        const leave = () => {
+        const leave = (tapped) => {
           if (finished) return; finished = true;
+          if (tapped) KQ.Voice.fade(450);   // tapped away: the voice fades out gently, not cut off
           const pill = document.getElementById('moons-pill');
           const pr = pill && !document.getElementById('hud').hidden ? pill.getBoundingClientRect() : null;
           el.classList.add('out');
@@ -470,7 +472,7 @@
             resolve();
           };
         };
-        el.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (phase === 'spin') boom(); else leave(); });
+        el.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (phase === 'spin') boom(true); else leave(true); });
         raf = requestAnimationFrame(frame);
       });
     },

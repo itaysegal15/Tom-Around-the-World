@@ -1723,3 +1723,21 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 .stamp.item .it-pic img { width: 100%; height: 100%; object-fit: cover; }
 .stamp.item .it-pic b { font-size: 34px; }
 .pp-hint { font: 400 18px var(--display); color: #fff; text-align: center; padding: 20px; grid-column: 1 / -1; }
+
+/* photo beside the text (whole photo, never cut, never scrolls) */
+.lm-bubble.has-photo { width: min(420px, 92vw); display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+.lm-bubble.has-photo .lmb-photo { width: auto; height: auto; max-width: 170px; max-height: min(170px, 42dvh); object-fit: contain; margin: 6px 0 0; background: none; }
+.lm-bubble .lmb-txt { min-width: 0; }
+.stamp.item .it-pic img { object-fit: contain; }
+/* the catch game's line stays while it is said, then goes */
+.fc-msg.show { animation: msgHold .45s cubic-bezier(.3,1.6,.5,1) forwards; transition: opacity .3s; }
+.fc-msg:not(.show) { opacity: 0; transition: opacity .3s; }
+
+/* the stage you are on, before it makes way for the next planet (space journey) */
+.space-prev, .space-shard { position: absolute; left: 50%; top: 50%; width: min(30dvh, 24vw); translate: -50% -50%; z-index: 2; opacity: 0; pointer-events: none; }
+.space-prev.wide, .space-shard.wide { width: min(46dvh, 37vw); }
+.space-shard { opacity: 1; }
+.space.prev-in .space-prev { opacity: 1; transition: opacity .5s; }
+.space-prev svg, .space-shard svg { width: 100%; height: auto; display: block; }
+.space-planet .sp-in { width: 100%; }
+.space-planet .sp-in svg { width: 100%; height: auto; display: block; }

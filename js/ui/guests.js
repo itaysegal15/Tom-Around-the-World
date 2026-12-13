@@ -182,6 +182,8 @@
         stop && stop();
         const x = e.clientX, y = e.clientY;
         // the narrator is still talking (an answer was just tapped): it stops where it is and waits
+        // the narrator is talking and there is no new moon here: caught quietly (coin, no voice), so it never waits
+        if (KQ.Voice.busy() && !(g.moon && !game.store.hasMoon(g.moon))) return this.cheerTap(el, g, x, y, true);
         if (KQ.Voice.busy()) {
           if (!g.svg && g.stand) { clearInterval(el._iv); el.querySelector('img').src = P(g.stand[0]); }
           el.classList.add('waiting'); KQ.Audio.play('pop');
@@ -196,7 +198,7 @@
       const wait = () => (KQ.Voice.busy() && performance.now() - t0 < 10000 ? setTimeout(wait, 150) : fn());
       setTimeout(wait, 150);
     },
-    cheerTap(el, g, x, y) {
+    cheerTap(el, g, x, y, quiet) {
       {
         if (!g.svg) { clearInterval(el._iv); el._iv = animateFrames(el, g.cheer, 220); el.querySelector('img').src = P(g.cheer[0]); }
         el.classList.add('cheer');
@@ -204,7 +206,7 @@
         const label = document.createElement('div'); label.className = 'guest-name'; label.textContent = g.name + '!';
         label.style.left = x + 'px'; label.style.top = (y - g.h) + 'px';
         document.getElementById('app').appendChild(label); setTimeout(() => label.remove(), 1600);
-        const talk = g.sound && KQ.TALK && KQ.TALK.guests[g.sound] ? Guests.play(KQ.TALK.guests[g.sound]) : KQ.Voice.say(g.say ? { text: g.name + '!', say: g.say + '!' } : g.name + '!');
+        const talk = quiet ? Promise.resolve() : g.sound && KQ.TALK && KQ.TALK.guests[g.sound] ? Guests.play(KQ.TALK.guests[g.sound]) : KQ.Voice.say(g.say ? { text: g.name + '!', say: g.say + '!' } : g.name + '!');
         KQ.Coins.earn(KQ.SHOP.earn.surprise, x, y);
         if (g.moon && !game.store.hasMoon(g.moon)) setTimeout(() => game.awardSecretAt(g.moon, x, y), 500);
         // it stays (cheering) until its line is over
@@ -397,11 +399,12 @@
     },
     // coin, name and (first time) the character's moon
     reward(g, x, y) {
-      if (KQ.Voice.busy()) return this.afterVoice(() => this.reward(g, x, y));   // after the narrator's line
+      const quiet = KQ.Voice.busy() && !(g.moon && !game.store.hasMoon(g.moon));   // talking and no new moon: no voice, no waiting
+      if (KQ.Voice.busy() && !quiet) return this.afterVoice(() => this.reward(g, x, y));   // a new moon: after the narrator's line
       const label = document.createElement('div'); label.className = 'guest-name'; label.textContent = g.name + '!';
       label.style.left = x + 'px'; label.style.top = (y - g.h) + 'px';
       document.getElementById('app').appendChild(label); setTimeout(() => label.remove(), 1600);
-      KQ.Voice.say(g.name + '!');
+      if (!quiet) KQ.Voice.say(g.name + '!');
       KQ.Coins.earn(KQ.SHOP.earn.surprise, x, y);
       if (g.moon && !game.store.hasMoon(g.moon)) setTimeout(() => game.awardSecretAt(g.moon, x, y), 500);
     },

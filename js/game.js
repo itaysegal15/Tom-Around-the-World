@@ -239,10 +239,14 @@
   };
   // a caption that stays on screen until its line has been said (then fades)
   G.holdMsg = function (text, kind, said) {
+    // it appears when the voice actually starts (not before), and goes when she stops
     const m = $('msg'), tok = this._msgTok = {};
-    m.textContent = text; m.className = kind; void m.offsetWidth; m.className = kind + ' hold';
+    const show = () => { if (this._msgTok !== tok) return; m.textContent = text; m.className = kind; void m.offsetWidth; m.className = kind + ' hold'; };
     const end = () => { if (this._msgTok === tok) m.className = kind + ' out'; };
-    Promise.all([Promise.race([Promise.resolve(said), sleep(9000)]), sleep(1500)]).then(() => setTimeout(end, 250));
+    Promise.race([(said && said.started) || Promise.resolve(), sleep(2500)]).then(() => {
+      show();
+      Promise.all([Promise.race([Promise.resolve(said), sleep(9000)]), sleep(700)]).then(end);
+    });
   };
   // nothing else can be tapped until the narrator has finished
   G.lockUntilSaid = function (said) {
@@ -531,6 +535,10 @@
     this.state = 'paused';
     KQ.Screens.openPause(this);
   };
+  // a game's own flow sets its state through this: while paused it is kept for when the game goes on
+  G.setState = function (st) { if (this.state === 'paused') this.prevState = st; else this.state = st; };
+  // waits while the game is paused (a game's flow goes on only after the pause)
+  G.unpaused = async function () { while (this.state === 'paused') await new Promise((r) => setTimeout(r, 150)); };
   G.resume = function () {
     const r = this.run;
     this.state = this.prevState === 'flying' ? 'flying' : this.prevState === 'busy' ? 'busy' : 'asking';

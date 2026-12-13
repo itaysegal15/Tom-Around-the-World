@@ -95,7 +95,7 @@
       if (resume && sv) Object.assign(run, { score: sv.score, hearts: sv.hearts, used: new Set(sv.used || []), moons: sv.moons || [] });
       delete game.store.data.savedLetters; game.store.save();
       // the same top bar as the flag quiz (hearts, stars, planet bar, moons, coins, sound, pause, dev)
-      game.mode = 'letters'; game.run = run; game.state = 'asking';
+      game.mode = 'letters'; game.run = run; game.setState('asking');
       document.body.classList.add('letters-on'); $('hud').hidden = false; $('bar').hidden = true; game.applySettings();
       const A = KQ.Art;
       el.innerHTML = `<div class="lt-sky"><div class="lt-stars s1"></div><div class="lt-stars s2"></div><div class="lt-stars s3"></div></div>
@@ -136,7 +136,7 @@
       // named and said the same: "ירח ה־כ׳ של כדור הארץ"
       return CFG().milestones.map((m) => {
         const ch = KQ.MoonNames.letter(m);   // the first letter of the planet's own name (חמה -> ח)
-        return { id: 'l-' + m.planet, name: `ירח ה־${ch}׳ של ${KQ.MoonNames.short(m)}`, color: m.moon.color, say: `יָרֵחַ ${'אהחער'.includes(ch) ? 'הָ' : 'הַ'}־${ch}׳ שֶׁל ${KQ.MoonNames.short(m)}`, picture: { letter: ch }, emblem: m.moon.emblem, planetName: m.name, letterMoon: true };
+        return { id: 'l-' + m.planet, name: `ירח ה־${ch}׳ של ${KQ.MoonNames.short(m)}`, color: m.moon.color, say: `יָרֵחַ ${'אער'.includes(ch) ? 'הָ' : 'הַ'}${NAMES[ch]} שֶׁל ${KQ.MoonNames.short(m)}`, picture: { letter: ch }, emblem: m.moon.emblem, planetName: m.name, letterMoon: true };
       });
     },
 
@@ -223,7 +223,7 @@
       const carry = document.createElement('div'); carry.className = 'lt-carry'; carry.textContent = q.right;
       ship.appendChild(carry);
       b.classList.add('beamed');
-      KQ.Voice.say(letterLine(q.right));
+      const letterSaid = KQ.Voice.say(letterLine(q.right));
       await sleep(700); if (!alive()) return;
       ship.classList.remove('beaming'); b.style.visibility = 'hidden';
       // 3) carries it to the empty slot
@@ -247,6 +247,7 @@
       this.flyShip(this.shipHome().x, this.shipHome().y, 900).then(() => { if (alive()) $('lt-ship').classList.add('idle'); });
       // 6) the name, then a happy line – one after the other, never on top of each other
       const t0 = performance.now();
+      await Promise.race([letterSaid, sleep(3500)]); if (!alive()) return;   // "the letter X!" is never cut off by the name
       await KQ.Voice.say(q.c.he + '!'); if (!alive()) return;
       await KQ.Voice.say(game.fresh('success', CFG().messages.success)); if (!alive()) return;
       await sleep(Math.max(250, 1600 - (performance.now() - t0))); if (!alive()) return; // a moment to enjoy it, even with the voice off
@@ -269,9 +270,9 @@
       game.store.addMoon(moon.id);
       if (!had) r.moons.push(moon);
       document.body.classList.add('lt-journey');   // the space journey shows above this screen
-      game.state = 'busy';
+      game.setState('busy');
       await KQ.Space.journey(ms, had, $('moons-pill'));
-      game.state = 'asking';
+      game.setState('asking');
       document.body.classList.remove('lt-journey');
       if (run !== r) return;
       this.drawPlanet(); this.drawHud();

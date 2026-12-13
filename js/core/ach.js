@@ -65,6 +65,8 @@
     },
     stats,
     bump(key, by = 1) { stats()[key] += by; game.store.save(); this.check(); },
+    // mark, and a moon it gives comes right now (not in a moment): free trip, after the name was said
+    markNow(key, item) { this.mark(key, item); if (pending.length && !this.busy()) { clearTimeout(this.t); KQ.Voice.fade(300); this.flush(); } },
     mark(key, item, by) { const o = stats()[key]; o[item] = by ? (o[item] || 0) + by : 1; game.store.save(); this.check(); },
     // countries of one part of the world in one game: Asia, Africa, Europe, America (north and south together)
     // run: the game's own run object; game: 'catch' | 'odd' | 'letters'; goal: how many give the moon

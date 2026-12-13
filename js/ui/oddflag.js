@@ -420,7 +420,7 @@
       const sv = game.store.data.savedOdd;
       if (resume && sv) Object.assign(run, { score: sv.score, hearts: sv.hearts, used: new Set(sv.used || []), moons: sv.moons || [] });
       delete game.store.data.savedOdd; game.store.save();
-      game.mode = 'odd'; game.run = run; game.state = 'busy';
+      game.mode = 'odd'; game.run = run; game.setState('busy');
       document.body.classList.add('odd-on'); $('hud').hidden = false; $('bar').hidden = true; game.applySettings();
       el.innerHTML = `<div class="lt-sky"><div class="lt-stars s1"></div><div class="lt-stars s2"></div><div class="lt-stars s3"></div></div>
         <div class="od-grid" id="od-grid"></div>
@@ -451,7 +451,8 @@
     // ------------------------------------------------------------------ a round
     async round() {
       const r = run; if (!r || r.dead) return;
-      r.busy = true; game.state = 'busy';
+      r.busy = true; game.setState('busy');
+      await game.unpaused(); if (run !== r) return;   // a pause between flags: the next ones come only after it
       const q = await makeRound(); if (run !== r || !q) return;
       const grid = $('od-grid');
       await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))); if (run !== r) return;   // measure once the screen has settled
@@ -467,7 +468,8 @@
       KQ.Audio.play('whoosh');
       KQ.Voice.say(q.c.he);                              // the name, once – no button to hear it again
       await sleep(700); if (run !== r) return;
-      r.busy = false; game.state = 'asking';
+      await game.unpaused(); if (run !== r) return;
+      r.busy = false; game.setState('asking');
       this.timer(r, q);
     },
     // 10 seconds; it stops while the game is paused or a moon is shown
@@ -489,7 +491,7 @@
 
     async choose(f) {
       const r = run, q = r && r.q; if (!r || r.dead || r.busy || !q || q.done) return;
-      q.done = true; r.busy = true; game.state = 'busy'; cancelAnimationFrame(r.raf);
+      q.done = true; r.busy = true; game.setState('busy'); cancelAnimationFrame(r.raf);
       $('od-timer').classList.remove('on');
       const ok = f === q.oddEl, tok = r.token, alive = () => run === r && r.token === tok && !r.dead;
       if (f) { f.classList.add(ok ? 'right' : 'wrong'); f.insertAdjacentHTML('beforeend', `<b class="od-mark">${ok ? '✓' : '✗'}</b>`); }
@@ -508,13 +510,15 @@
       // first the answer is shown and said, only then Tom's ship comes to smash the odd flag
       if (!ok) q.oddEl.classList.add('reveal');
       await sleep(500); if (!alive()) return;
-      await KQ.Voice.say(q.c.he + '!'); if (!alive()) return;   // the name again
+      await game.unpaused(); if (!alive()) return;
       await KQ.Voice.say(game.fresh(ok ? 'success' : 'failure', CFG().messages[ok ? 'success' : 'failure'])); if (!alive()) return;
       await sleep(250); if (!alive()) return;
+      await game.unpaused(); if (!alive()) return;
       await this.smash(q.oddEl); if (!alive()) return;
       if (r.hearts <= 0) return this.gameOver();
       if (ok && r.score % PER_PLANET === 0) { await this.reachPlanet(r.score / PER_PLANET); if (!alive()) return; }
       await KQ.Ach.flush(); if (!alive()) return;
+      await game.unpaused(); if (!alive()) return;
       await this.fadeOut(); if (!alive()) return;
       this.round();
     },
@@ -581,7 +585,7 @@
       game.store.addMoon(moon.id);
       if (!had) r.moons.push(moon);
       document.body.classList.add('lt-journey');
-      game.state = 'busy';
+      game.setState('busy');
       await KQ.Space.journey(ms, had, $('moons-pill'));
       document.body.classList.remove('lt-journey');
       if (run !== r) return;
