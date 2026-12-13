@@ -91,7 +91,7 @@
       const emblem = info.filter((x) => !x.field && x.a > 0);
       const stripes = info.filter((x, i) => x.field && i > 0 && x.a < 0.7);
       const idx = (n) => [...live.querySelectorAll('*')].indexOf(n);
-      const res = { live, host, top, R, emblem: null, stripes: stripes.map((x) => x.k), hasBg: !!info[0] && info[0].a > 0.95 };
+      const res = { code, live, host, top, R, emblem: null, stripes: stripes.map((x) => x.k), hasBg: !!info[0] && info[0].a > 0.95 };
       if (emblem.length) {
         const u = emblem.reduce((m, x) => ({ x: Math.min(m.x, x.b.x), y: Math.min(m.y, x.b.y), r: Math.max(m.r, x.b.r), b: Math.max(m.b, x.b.b) }), { x: 1e9, y: 1e9, r: -1e9, b: -1e9 });
         if ((u.r - u.x) * (u.b - u.y) / A > 0.002) res.emblem = { els: emblem.map((x) => x.k), u, ids: emblem.map((x) => idx(x.k)) };
@@ -143,6 +143,20 @@
      - a single picture (a sun, a crest): turned over, left-right or up-down – never bigger or smaller
      - a picture made of several small pieces (stars): one small piece is missing – never the big one
      - only stripes: one stripe a little wider, always by the same small amount */
+  // a few flags that need a word of their own
+  const SPECIAL = {
+    do: { noDrop: true, armTol: 0.3 },   // the cross has a crest in the middle: move/widen an arm, never touch the crest
+    tw: { rayOnly: true },              // one ray of the sun a little thicker
+    np: { skip: true },                 // nothing small and fair to change – Nepal sits this game out
+    ba: { sub: true }, xk: { sub: true },   // a row of stars drawn as one shape: one star is missing
+    mh: { skip: true },
+    ca: { noFat: true },                // the leaf is drawn with the red bars: widen a bar on the picture, never the leaf
+    us: { noFlip: true },               // the stars' corner turned over looks like a shift: a stripe instead
+    sa: { noDrop: true },
+    br: { starsInside: true },          // Brazil's stars sit inside the blue globe – one may go missing               // the writing is one picture: never a missing piece                 // the band and the sun are one shape – nothing fair to change
+  };
+  // flags with separate small stars (or leaves) – the only ones where a piece may go missing (checked by eye)
+  const DROP_OK = new Set(['br', 'cn', 'nz', 'gd', 'pa', 'lk', 'tj', 'uz']);
   function kinds(an) {
     const K = [];
     const E = an.emblem;
@@ -150,9 +164,12 @@
       const areas = E.els.map((el) => { const r = el.getBoundingClientRect(); return r.width * r.height; }), big = Math.max(...areas);
       // pieces that have a twin of about the same size (a row of stars), and are not the main picture
       const small = areas.map((a, j) => ({ a, j })).filter((x) => E.els.length >= 3 && x.a > 0 && x.a < big * 0.6
-        && areas.some((b, k) => k !== x.j && Math.abs(b - x.a) <= x.a * 0.25)).filter(() => E.els.length <= 60);   // a crest of many parts is one picture – never
-      if (small.length >= 2) small.forEach((x) => K.push({ on: 'emblem', t: 'drop', j: x.j }));
-      else if (E.whole && (E.u.r - E.u.x) * (E.u.b - E.u.y) < an.R.width * an.R.height * 0.35) {   // a single picture, not a big part of the flag
+        && areas.some((b, k) => k !== x.j && Math.abs(b - x.a) <= x.a * 0.25)).filter(() => E.els.length <= 60)   // a crest of many parts is one picture – never
+        .filter((x) => { if ((SPECIAL[an.code] || {}).starsInside) return true;
+          const bigR = E.els[areas.indexOf(big)].getBoundingClientRect(), r = E.els[x.j].getBoundingClientRect();
+          return !(r.left >= bigR.left - 1 && r.right <= bigR.right + 1 && r.top >= bigR.top - 1 && r.bottom <= bigR.bottom + 1); });   // a detail inside a crest is not a separate star
+      if (small.length >= 2 && DROP_OK.has(an.code)) small.forEach((x) => K.push({ on: 'emblem', t: 'drop', j: x.j }));
+      else if (E.whole && !(SPECIAL[an.code] || {}).noFlip && (E.u.r - E.u.x) * (E.u.b - E.u.y) < an.R.width * an.R.height * 0.35) {   // a single picture, not a big part of the flag
         K.push({ on: 'emblem', t: 'flip', v: 0 }); K.push({ on: 'emblem', t: 'flip', v: 1 });
       }
     }
@@ -173,6 +190,99 @@
   /* Fallback on the picture itself: find a border between two plain stripes (rows or columns of one colour)
      and move it by a twentieth of the flag – the first stripe gets that much wider. Only where the second
      stripe is plain for that whole width, so nothing else in the flag is touched. */
+  /* More kinds, tried when the usual ones give nothing:
+     - oct: a lone round picture (Japan's sun) becomes an octagon of the same size
+     - fat: one shape gets a little thicker all round (a diagonal band, a ray, the white teeth of Bahrain) */
+  function extraKinds(an) {
+    const K = [], all = [...an.live.querySelectorAll('path,polygon,rect,circle,ellipse')], A = an.R.width * an.R.height;
+    const solid = (el) => { const f = el.getAttribute('fill') || (el.closest('[fill]') && el.closest('[fill]').getAttribute('fill')) || '#000'; return f !== 'none' && !/^url/.test(f) ? f : null; };
+    const E = an.emblem;
+    if (E && E.els.length === 1 && /^(circle|ellipse|path)$/i.test(E.els[0].tagName)) {
+      const r = E.els[0].getBoundingClientRect();
+      if (Math.abs(r.width - r.height) < r.width * 0.15) K.push({ on: 'oct', idx: [...an.live.querySelectorAll('*')].indexOf(E.els[0]) });
+    }
+    const shapes = all.filter((el) => !el.closest('defs,clipPath,mask'));
+    shapes.forEach((el, n) => {
+      if (!solid(el)) return;
+      const r = el.getBoundingClientRect(), a = r.width * r.height / A;
+      if ((n === 0 && a > 0.9) || a < 0.0005) return;   // not the background (the first shape), not a speck
+      const span = (SPECIAL[an.code] || {}).minSpan || 0.6;
+      const longish = r.width >= an.R.width * span || r.height >= an.R.height * span
+        || (Math.max(r.width, r.height) > 4 * Math.min(r.width, r.height) && Math.max(r.width / an.R.width, r.height / an.R.height) > 0.4);   // a band, a bar of a small cross
+      const ray = (SPECIAL[an.code] || {}).rayOnly && a < 0.01 && shapes.filter((o) => { const q = o.getBoundingClientRect(); return Math.abs(q.width * q.height - r.width * r.height) < r.width * r.height * 0.4; }).length >= 4;   // one of many rays
+      if ((SPECIAL[an.code] || {}).rayOnly ? !ray : !longish) return;   // a star or a crest never grows
+      K.push({ on: 'fat', idx: [...an.live.querySelectorAll('*')].indexOf(el), fill: solid(el), long: longish });
+    });
+    if ((SPECIAL[an.code] || {}).sub) shapes.forEach((el) => {
+      const d = el.getAttribute('d') || '', parts = d.split(/(?=[Mm])/);
+      if (el.tagName.toLowerCase() === 'path' && parts.length >= 4 && parts.every((q) => /z\s*$/i.test(q)))
+        K.push({ on: 'sub', idx: [...an.live.querySelectorAll('*')].indexOf(el), n: 1 + Math.floor(Math.random() * (parts.length - 1)) });
+    });
+    return K.sort(() => Math.random() - 0.5).sort((x, y) => (x.long ? 0 : 1) - (y.long ? 0 : 1));
+  }
+  function variantExtra(an, kind) {
+    const copy = an.live.cloneNode(true), all = [...copy.querySelectorAll('*')], liveEl = [...an.live.querySelectorAll('*')][kind.idx], el = all[kind.idx];
+    if (!el || !liveEl) return copy;
+    if (kind.on === 'sub') {   // one star of a row drawn as one path is gone (the next one keeps its place)
+      const parts = el.getAttribute('d').split(/(?=[Mm])/), num = (q) => (q.match(/^m\s*(-?[\d.]+)[\s,]*(-?[\d.]+)/i) || []).slice(1).map(Number);
+      const [dx, dy] = num(parts[kind.n]), nx = parts[kind.n + 1];
+      if (nx && /^m/.test(nx) && /^M/.test(parts[kind.n])) { const [ex, ey] = num(nx); parts[kind.n + 1] = nx.replace(/^m\s*-?[\d.]+[\s,]*-?[\d.]+/, `M${+(dx + ex).toFixed(3)} ${+(dy + ey).toFixed(3)}`); }
+      if (nx && /^m/.test(nx) && /^m/.test(parts[kind.n])) { const [ex, ey] = num(nx); parts[kind.n + 1] = nx.replace(/^m\s*-?[\d.]+[\s,]*-?[\d.]+/i, `m${+(dx + ex).toFixed(3)} ${+(dy + ey).toFixed(3)}`); }
+      parts.splice(kind.n, 1); el.setAttribute('d', parts.join('')); return copy;
+    }
+    if (kind.on === 'oct') {
+      const b = liveEl.getBBox(), cx = b.x + b.width / 2, cy = b.y + b.height / 2, rx = b.width / 2, ry = b.height / 2;
+      const pts = Array.from({ length: 8 }, (_, i) => { const a = Math.PI / 8 + i * Math.PI / 4; return `${(cx + rx * 1.04 * Math.cos(a)).toFixed(2)},${(cy + ry * 1.04 * Math.sin(a)).toFixed(2)}`; }).join(' ');
+      const pg = document.createElementNS(NS, 'polygon'); pg.setAttribute('points', pts);
+      ['fill', 'transform', 'stroke', 'stroke-width', 'opacity'].forEach((k) => el.getAttribute(k) && pg.setAttribute(k, el.getAttribute(k)));
+      if (!pg.getAttribute('fill')) pg.setAttribute('fill', kind.fill || getComputedStyle(liveEl).fill);
+      el.replaceWith(pg);
+    } else {
+      const m = liveEl.getScreenCTM(), unit = m ? Math.hypot(m.a, m.b) || 1 : 1;
+      el.setAttribute('stroke', kind.fill); el.setAttribute('stroke-width', ((an.R.height * 0.035) / unit).toFixed(3)); el.setAttribute('stroke-linejoin', 'miter');
+    }
+    return copy;
+  }
+  /* A cross (Sweden, Switzerland, England): one of its two arms moves a little or gets a little wider (by chance).
+     Works on the picture: an arm is a run of identical columns (or rows) with the same background on both sides. */
+  function crossArm(img, tol = 0.12) {
+    const W = 320, H = 240, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, W, H);
+    const d = x.getImageData(0, 0, W, H), p = d.data, at = (i, j) => (j * W + i) * 4;
+    const close = (a, b) => Math.abs(p[a] - p[b]) + Math.abs(p[a + 1] - p[b + 1]) + Math.abs(p[a + 2] - p[b + 2]) < 30;
+    const lineSame = (vert, n, m) => { const L = vert ? H : W; let bad = 0, all = 0; for (let t = 0; t < L; t += 3) { all++; if (!close(vert ? at(n, t) : at(t, n), vert ? at(m, t) : at(t, m))) bad++; } return bad <= all * tol; };   // (a small crest on the cross is allowed)
+    const opts = [];
+    [true, false].forEach((vert) => {
+      const L = vert ? W : H, k = Math.round(L * 0.05), segs = [];
+      let st = 0; for (let n = 1; n <= L; n++) if (n === L || !lineSame(vert, n - 1, n)) { segs.push([st, n - 1]); st = n; }
+      const big = segs.filter((sg) => sg[1] - sg[0] >= 2);   // drop the soft one-pixel edges
+      for (let q = 1; q < big.length - 1; q++) {
+        const [a, b] = big[q], w = b - a + 1, L0 = big[q - 1], R0 = big[q + 1];
+        if (w < L * 0.03 || w > L * 0.4) continue;
+        if (L0[1] - L0[0] < k + 3 || R0[1] - R0[0] < k + 3) continue;
+        if (!lineSame(vert, L0[1] - 1, R0[0] + 1)) continue;          // the same background on both sides
+        { const mid = Math.round((a + b) / 2), Lx = vert ? H : W, c0 = vert ? at(mid, Math.round(Lx / 2) % H) : at(Math.round(Lx / 2) % W, mid); let same = 0, all = 0;
+          for (let t = 0; t < Lx; t += 3) { all++; if (close(c0, vert ? at(mid, t) : at(t, mid))) same++; }
+          if (same < all * 0.5) continue; }                            // an arm runs (almost) from edge to edge in one colour
+        opts.push({ vert, a, b, left: L0, right: R0, k });
+      }
+    });
+    if (!opts.length) return null;
+    const o = pick(opts), L2 = o.vert ? H : W, copyLine = (from, to) => { for (let m = 0; m < L2; m++) { const s1 = o.vert ? at(from, m) : at(m, from), t1 = o.vert ? at(to, m) : at(m, to); p[t1] = p[s1]; p[t1 + 1] = p[s1 + 1]; p[t1 + 2] = p[s1 + 2]; } };
+    const dir = Math.random() < 0.5 ? -1 : 1, mid = Math.round((o.a + o.b) / 2);
+    if (Math.random() < 0.5) {   // wider: the arm grows by k on one side
+      for (let t = 1; t <= o.k; t++) copyLine(mid, dir > 0 ? o.b + t : o.a - t);
+    } else {                     // moved by k, same width: the arm shifts and the background fills the place it left
+      const bg = dir > 0 ? o.left[0] + 1 : o.right[1] - 1;
+      const keep = []; for (let n = o.a - 1; n <= o.b + 1; n++) keep.push(n);
+      const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; tmp.getContext('2d').putImageData(d, 0, 0);
+      const src = tmp.getContext('2d').getImageData(0, 0, W, H).data;
+      const cp = (from, to) => { for (let m = 0; m < L2; m++) { const s1 = o.vert ? at(from, m) : at(m, from), t1 = o.vert ? at(to, m) : at(m, to); p[t1] = src[s1]; p[t1 + 1] = src[s1 + 1]; p[t1 + 2] = src[s1 + 2]; } };
+      for (let n = o.a - 2; n <= o.b + 2; n++) cp(bg, n);                  // clear the old place (soft edges too)
+      for (let n = o.a - 1; n <= o.b + 1; n++) cp(n, n + dir * o.k);       // the arm (with its soft edges), moved
+    }
+    x.putImageData(d, 0, 0); return c.toDataURL('image/png');
+  }
   function widenBand(img) {
     const W = 320, H = 240, c = document.createElement('canvas'); c.width = W; c.height = H;
     const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, W, H);
@@ -202,6 +312,7 @@
   }
   // harder as Tom goes further: the difference gets smaller (but always really there)
   async function makeFor(c, st) {
+    if ((SPECIAL[c.c] || {}).skip) return null;
     const an = await analyse(c.c); if (!an) return null;
     try {
       const base = await loadImg(toUrl(an.live)); if (!base) return null;
@@ -213,7 +324,18 @@
         const d = diff(bp, pixels(img)); if (d >= lo) got.push({ url, d, kd });   // (a symmetric picture turned over is no difference – skipped)
         if (got.some((x) => x.d >= lo && x.d <= hi)) break;
       }
-      if (!got.length) { const w = widenBand(base); if (w) got.push({ url: w, d: lo, kd: { on: 'band' } }); }   // stripes drawn together with the rest
+      if (!got.length && K.some((k) => k.t === 'drop')) {   // a missing small star (China): small, but a real difference
+        for (const kd of K.filter((k) => k.t === 'drop')) { const url = toUrl(variant(an, kd)), img = await loadImg(url); if (!img) continue; const d = diff(bp, pixels(img)); if (d >= 0.0004) { got.push({ url, d, kd }); break; } }
+      }
+      if (!got.length) {   // nothing usual worked: a lone round picture, a cross's arm, one shape a little thicker, a stripe's border
+        const ek = extraKinds(an), oct = ek.filter((k) => k.on === 'oct' || k.on === 'sub'), fat = ek.filter((k) => k.on === 'fat').slice(0, 16);
+        const tryK = async (kd) => { const url = toUrl(variantExtra(an, kd)), img = await loadImg(url); if (!img) return false; const d = diff(bp, pixels(img)); if (d >= lo && d <= hi) { got.push({ url, d, kd }); return true; } return false; };
+        for (const kd of oct) if (await tryK(kd)) break;
+        const sp = SPECIAL[an.code] || {};
+        if (!got.length && !sp.rayOnly) { const w = crossArm(base, sp.armTol); if (w) got.push({ url: w, d: lo, kd: { on: 'arm' } }); }
+        if (!got.length && !sp.noFat) for (const kd of fat) if (await tryK(kd)) break;
+        if (!got.length) { const w = widenBand(base); if (w) got.push({ url: w, d: lo, kd: { on: 'band' } }); }
+      }
       if (!got.length) return null;
       const ok = got.filter((x) => x.d >= lo && x.d <= hi), ch = ok.length ? pick(ok) : got.sort((a, b) => Math.abs(a.d - lo) - Math.abs(b.d - lo))[0];
       return { c, url: ch.url, d: ch.d, kd: ch.kd, base: toUrl(an.live) };   // base: the same flag drawn edge to edge, like the odd one
