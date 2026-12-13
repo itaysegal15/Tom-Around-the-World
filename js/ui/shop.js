@@ -60,7 +60,7 @@
       KQ.Audio.play('click');
       this.render();
       KQ.Screens.show('shop');
-      KQ.Voice.say('החנות של ' + window.KOBI_CONFIG.player.nickname + '!');
+      KQ.Voice.say('החנות!');
     },
     close() { KQ.Audio.play('click'); KQ.Voice.stop(); KQ.Screens.hide('shop'); KQ.Screens.hide('item');
       if (this.onClose) this.onClose(); else KQ.Screens.renderMenu(game); },

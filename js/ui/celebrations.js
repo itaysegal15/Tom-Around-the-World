@@ -40,9 +40,7 @@
     label.className = 'char-name';
     label.textContent = nameFor(ch) ? nameFor(ch) + '!' : '';
     if (ch.animation === 'rain') {
-      KQ.FX.rain(90); A.play('sparkle'); setTimeout(() => A.play('sparkle'), 500);
-      label.textContent = 'גשם כוכבים!';
-      layer.appendChild(label); setTimeout(() => label.remove(), 2600);
+      KQ.FX.rain(90); A.play('sparkle'); setTimeout(() => A.play('sparkle'), 500);   // just the stars, no words
       return;
     }
     if (ch.animation === 'parade') {

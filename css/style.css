@@ -1741,3 +1741,6 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 .space-prev svg, .space-shard svg { width: 100%; height: auto; display: block; }
 .space-planet .sp-in { width: 100%; }
 .space-planet .sp-in svg { width: 100%; height: auto; display: block; }
+.pw-dots { direction: ltr; } /* the dots light up left to right, like the keypad */
+.moon-show .ms-moon { width: min(46dvh, 228px); }
+.moon-show .ms-text { top: calc(44% + min(23dvh, 114px) + 6px); }

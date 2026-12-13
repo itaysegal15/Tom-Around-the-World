@@ -290,6 +290,15 @@ ${ringBack ? ringEl('back') : ''}${id === 'haumea' ? `<g transform="translate(${
       inner = `<circle cx="50" cy="50" r="30" fill="${shade(c, 45)}" opacity=".6"/><text x="50" y="66" text-anchor="middle" font-family="Varela Round, Arial, sans-serif" font-weight="700" font-size="46" fill="#fff" stroke="#1b2466" stroke-width="3" paint-order="stroke">${p.letter}</text>`;
     } else if (p.sprite) { // a character picture (e.g. the surprise guests) inside the window
       inner = `<rect x="20" y="20" width="60" height="60" fill="${shade(c, 40)}" opacity=".55"/><image href="${p.sprite}" x="23" y="24" width="54" height="54" preserveAspectRatio="xMidYMid meet" style="image-rendering:auto"/>`;
+    } else if (p.pet) { // the pets' moons: a sharp drawn head (a cat, a dog) or a paw for all the friends
+      const ink = shade(c, -62), hi = shade(c, 60);
+      if (p.pet === 'cat') inner = `<path d="M31 46 L28 22 L44 34 Q50 32 56 34 L72 22 L69 46 Q73 56 66 64 Q59 71 50 71 Q41 71 34 64 Q27 56 31 46Z" fill="${ink}"/>
+        <ellipse cx="42" cy="50" rx="3.2" ry="4.2" fill="${hi}"/><ellipse cx="58" cy="50" rx="3.2" ry="4.2" fill="${hi}"/><path d="M47 58 L53 58 L50 61Z" fill="${hi}"/>`;
+      else if (p.pet === 'dog') inner = `<ellipse cx="31" cy="50" rx="8" ry="15" transform="rotate(18 31 50)" fill="${ink}"/><ellipse cx="69" cy="50" rx="8" ry="15" transform="rotate(-18 69 50)" fill="${ink}"/>
+        <path d="M36 36 Q50 26 64 36 Q70 46 67 58 Q63 71 50 71 Q37 71 33 58 Q30 46 36 36Z" fill="${ink}"/>
+        <ellipse cx="43" cy="48" rx="3" ry="3.6" fill="${hi}"/><ellipse cx="57" cy="48" rx="3" ry="3.6" fill="${hi}"/><ellipse cx="50" cy="60" rx="5" ry="3.6" fill="${hi}"/>`;
+      else inner = `<g fill="${ink}"><ellipse cx="50" cy="60" rx="14" ry="11"/><ellipse cx="34" cy="45" rx="6" ry="8" transform="rotate(-20 34 45)"/><ellipse cx="44" cy="35" rx="6" ry="8"/>
+        <ellipse cx="56" cy="35" rx="6" ry="8"/><ellipse cx="66" cy="45" rx="6" ry="8" transform="rotate(20 66 45)"/></g>`;
     } else if (p.map) {
       inner = `<image href="${mapPicture(p.map)}" x="19" y="19" width="62" height="62"/>`;
     } else {

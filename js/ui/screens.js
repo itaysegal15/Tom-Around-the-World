@@ -268,6 +268,7 @@
       });
       $('c-back').onclick = () => { KQ.Audio.play('click'); this.hide('collection'); document.body.classList.remove('from-crew'); onClose && onClose(); };
       this.show('collection');
+      KQ.Voice.say('אוסף הירחים שלי!');
     },
 
     openRecords(game) {
@@ -294,6 +295,7 @@
         </div>`;
       $('r-back').onclick = () => { KQ.Audio.play('click'); this.hide('records'); document.body.classList.remove('from-crew'); };
       this.show('records');
+      KQ.Voice.say('השיאים שלי!');
     },
 
     openSettings(game) {
@@ -308,7 +310,7 @@
           <div class="toggle-row"><span>מצב מפתח 🔒</span><button class="switch ${s.dev ? 'on' : ''}" id="s-dev" aria-label="מצב מפתח"></button></div></div>
         <div class="set-actions">
           <button class="btn small blue" id="s-slots">החלפת שמירה</button>
-          <button class="btn small purple" id="s-backup">גיבוי ושחזור</button></div></div>`;
+          <button class="btn small purple" id="s-backup">גיבוי ושחזור 🔒</button></div></div>`;
       $('s-dev').onclick = () => {
         KQ.Audio.play('click');
         const flip = () => { s.dev = !s.dev; $('s-dev').classList.toggle('on', s.dev); game.applySettings(); game.store.save(); };
@@ -432,34 +434,43 @@
         const m = el.querySelector('.ms-moon');
         const SPIN = 1900, t0 = performance.now();
         A.buildup(SPIN / 1000 - 0.1); A.play('magic');
-        let phase = 'spin', raf, finished = false;
+        let phase = 'spin', raf, finished = false, hurry = false, said = null;
         const r0 = Math.hypot(sx - cx, sy - cy), a0 = Math.atan2(sy - cy, sx - cx);
         const frame = (now) => {
           const p = Math.min(1, (now - t0) / SPIN), e = 1 - Math.pow(1 - p, 2);
           const ang = a0 + e * Math.PI * 5, rad = r0 * (1 - e) + 26 * Math.sin(p * Math.PI);
-          m.style.transform = `translate(${cx + Math.cos(ang) * rad}px, ${cy + Math.sin(ang) * rad}px) translate(-50%,-50%) scale(${0.35 + 0.85 * e}) rotate(${e * 720}deg)`;
+          m.style.transform = `translate(${cx + Math.cos(ang) * rad}px, ${cy + Math.sin(ang) * rad}px) translate(-50%,-50%) scale(${0.29 + 0.71 * e}) rotate(${e * 720}deg)`;
           if (Math.random() < 0.5) FX.burst(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad, moon.color || '#ffd23f', 2);
           if (p < 1 && phase === 'spin') raf = requestAnimationFrame(frame); else boom();
         };
         const boom = (skipped) => {
           if (phase !== 'spin') return; phase = 'show';
           cancelAnimationFrame(raf);
-          m.style.transform = `translate(${cx}px, ${cy}px) translate(-50%,-50%) scale(1.2)`;
+          m.style.transform = `translate(${cx}px, ${cy}px) translate(-50%,-50%) scale(1)`;   // drawn at its full size (sharp), never blown up
           el.classList.add('boom');
           A.play('boom'); A.play('moonget');
           FX.burst(cx, cy, '#ffffff', 40); FX.burst(cx, cy, moon.color || '#ffd23f', 40);
           FX.fireworks(cx, H * 0.3, moon.gold ? '#ffd23f' : null); setTimeout(() => FX.fireworks(cx, H * 0.3), 600);
           FX.confetti(W * 0.2, H * 0.95, 60, 1.3); FX.confetti(W * 0.8, H * 0.95, 60, 1.3);
           // its name, then how it was won; it stays until both were said
-          // (tapped to hurry: only its name)
-          const said = this.sayMoon(moon, null, skipped);
+          // its name, then how it was won. A tap: the name is always said to its end; how it was won is
+          // left out if it hasn't started yet, and said to its end if it has (never cut in the middle)
+          hurry = !!skipped;
+          const hint = this.hintOf(moon), nameItem = moon.say ? { text: moon.name, say: moon.say } : { text: moon.name + '!' };
+          KQ.Voice.stop();
+          said = (async () => {
+            await Promise.race([KQ.Voice.say(nameItem), new Promise((r) => setTimeout(r, 6000))]);
+            if (hurry || !hint || finished) return;
+            await new Promise((r) => setTimeout(r, 250));
+            if (hurry || finished) return;
+            await Promise.race([KQ.Voice.say({ text: hint }), new Promise((r) => setTimeout(r, 8000))]);
+          })();
           // (also a minimum time from the length of what is read, in case something else cuts the voice short)
-          const readMs = Math.min(9000, 1400 + ((moon.name || '') + (skipped ? '' : this.hintOf(moon) || '')).length * 75);
-          Promise.all([Promise.race([said, new Promise((r) => setTimeout(r, 9000))]), new Promise((r) => setTimeout(r, Math.max(readMs, moon.gold ? 3200 : 2600)))]).then(leave);
+          const readMs = Math.min(9000, 1400 + ((moon.name || '') + (skipped ? '' : hint || '')).length * 75);
+          Promise.all([said, new Promise((r) => setTimeout(r, Math.max(readMs, moon.gold ? 3200 : 2600)))]).then(() => leave());
         };
-        const leave = (tapped) => {
+        const leave = () => {
           if (finished) return; finished = true;
-          if (tapped) KQ.Voice.fade(450);   // tapped away: the voice fades out gently, not cut off
           const pill = document.getElementById('moons-pill');
           const pr = pill && !document.getElementById('hud').hidden ? pill.getBoundingClientRect() : null;
           el.classList.add('out');
@@ -472,7 +483,7 @@
             resolve();
           };
         };
-        el.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (phase === 'spin') boom(true); else leave(true); });
+        el.addEventListener('pointerdown', (e) => { e.stopPropagation(); if (phase === 'spin') boom(true); else { hurry = true; (said || Promise.resolve()).then(() => leave()); } });
         raf = requestAnimationFrame(frame);
       });
     },

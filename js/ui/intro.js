@@ -42,15 +42,29 @@
       this.next = A.ctx.currentTime + 0.1; this.step = 0;
       const e8 = 30 / this.LOOP.bpm, L = this.LOOP;
       const tick = () => {   // scheduled well ahead, so a busy moment on the phone doesn't make it stutter
-        while (this.on && !this.final && this.next < this.A.ctx.currentTime + 0.8) {
+        while (this.on && !this.final && this.next < this.A.ctx.currentTime + 0.8 && !(this.endAt && this.next >= this.endAt - 1e-6)) {
           const k = this.step, t = this.next, l = L.lead[k % L.lead.length], b = L.bass[k % L.bass.length];
           if (l) this.tone(this.hz(l), t, e8 * 0.9, 'square', 0.1);
           if (b) this.tone(this.hz(b), t, e8 * 1.8, 'triangle', 0.25);
           if (k % 4 === 0) this.drum(t, 'k'); if (k % 2 === 1) this.drum(t, 'h');
           this.step++; this.next += e8;
         }
+        if (this.endAt && this.next >= this.endAt - 1e-6 && !this.chorded) { this.chorded = true; this.chord(this.endAt); }
       };
       tick(); this.timer = setInterval(tick, 120);
+    },
+    // the flight: the same happy loop goes on, and ends on a bar line (about ms from now) with a big happy chord
+    end(ms) {
+      if (!this.on) this.start(); if (!this.on) return;
+      const { ctx } = this.A, e8 = 30 / this.LOOP.bpm, bar = e8 * 8;
+      let k = this.step, t = this.next;
+      const want = ctx.currentTime + ms / 1000;
+      while (t + bar / 2 < want || k % 8) { t += e8; k++; }   // the bar line nearest to the wanted end
+      this.endAt = t; this.chorded = false;
+    },
+    chord(t) {
+      [72, 76, 79, 84, 88].forEach((n) => this.tone(this.hz(n), t, 1.4, 'square', 0.07));
+      this.tone(this.hz(48), t, 1.6, 'triangle', 0.3); this.drum(t, 'k');
     },
     // the ending: a rising run during the flight and a big happy chord when the games appear
     finale(ms) {
@@ -68,7 +82,7 @@
       this.tone(this.hz(48), tc, 1.6, 'triangle', 0.3); this.drum(tc, 'k');
     },
     stop() {
-      this.on = false; this.final = false; clearInterval(this.timer);
+      this.on = false; this.final = false; this.chorded = false; this.endAt = 0; clearInterval(this.timer);
       if (this.out) { const o = this.out; try { o.gain.setTargetAtTime(0.0001, o.context.currentTime + 1.5, 0.2); } catch (e) { /* closed */ } setTimeout(() => o.disconnect(), 3000); this.out = null; }
     },
   };
@@ -188,9 +202,17 @@
       el.classList.add('title');
       later(() => $('in-title').classList.add('in'), 300);
       later(() => $('in-start').classList.add('in'), 900);
+      // where sound may start by itself (the app): the happy music and "welcome…" right on the title screen
+      this.welcomed = false;
+      later(() => {
+        KQ.Audio.unlock(); const A = KQ.Audio.raw && KQ.Audio.raw();
+        const go = () => { if (this.welcomed || !el.classList.contains('title') || !A || !A.ctx || A.ctx.state !== 'running') return; this.welcomed = true; Music.start(); KQ.Voice.say(WELCOME); };
+        go(); if (!this.welcomed && A && A.ctx && A.ctx.resume) A.ctx.resume().then(go).catch(() => {});
+      }, 1100);
       $('in-start').onclick = () => {
-        KQ.Audio.unlock(); Music.start(); KQ.Audio.play('sparkle');
-        el.classList.remove('title'); this.slots();
+        KQ.Audio.unlock(); Music.start(); KQ.Audio.play('sparkle');   // (the music goes on if it already plays)
+        const hi = !this.welcomed; this.welcomed = true;
+        el.classList.remove('title'); this.slots(hi);
         KQ.Cloud.onStart().then((changed) => { if (changed && el.classList.contains('picking')) this.slots(); });
       };
     },
@@ -205,9 +227,9 @@
       const menu = $('menu'); menu.classList.add('arriving'); KQ.Screens.show('menu');
       const target = () => { const r = menu.querySelector('.menu-earth').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; };
       Sky.zoom = { t0: performance.now(), target };
-      Music.finale(ZOOM + SHIP + REVEAL * 0.4);
+      Music.end(ZOOM + SHIP);   // the same happy loop goes on and ends with a chord as the games appear
       KQ.Audio.play('whoosh');
-      later(() => { KQ.Voice.say(WELCOME); KQ.FX.confetti(W * 0.3, H, 60, 1.3); KQ.FX.confetti(W * 0.8, H, 60, 1.3); }, ZOOM * 0.45);
+      later(() => { KQ.FX.confetti(W * 0.3, H, 40, 1.3); KQ.FX.confetti(W * 0.8, H, 40, 1.3); }, ZOOM * 0.45);
       // a soft white flash on the Earth hides the swap from the drawn Earth to the home screen's Earth
       later(() => {
         const T = target(), f = document.createElement('div'); f.className = 'earth-flash';
@@ -218,7 +240,8 @@
       }, ZOOM - 330);
       later(() => el.classList.add('leaving'), ZOOM - 60);
       later(() => {
-        cancelAnimationFrame(this.raf); KQ.Screens.hide('intro'); el.classList.remove('leaving', 'flying'); el.innerHTML = '';
+        cancelAnimationFrame(this.raf); KQ.Screens.hide('intro'); el.classList.remove('leaving', 'flying');
+        later(() => { if (!el.classList.contains('on')) el.innerHTML = ''; }, SHIP + REVEAL + 600);   // emptied later, when nothing moves
         // the home screen's ship somersaults in to its own place
         const hero = $('m-hero'); hero.classList.add('flying-in');
         hero.animate([
@@ -228,7 +251,7 @@
           { transform: 'translate(0, 0) rotate(-360deg) scale(1)' },   // one way only: ends a full turn round = upright
         ], { duration: SHIP, easing: 'cubic-bezier(.3,.6,.4,1)' });
         KQ.Audio.play('whoosh');
-        later(() => { const r = hero.getBoundingClientRect(); KQ.FX.confetti(r.left + r.width / 2, r.top + r.height / 2, 50, 1.2); KQ.Audio.play('yay'); }, SHIP - 150);
+        later(() => { const r = hero.getBoundingClientRect(); KQ.FX.confetti(r.left + r.width / 2, r.top + r.height / 2, 30, 1.2); KQ.Audio.play('yay'); }, SHIP - 150);
         later(() => {                                        // the top bar, the title and the games pop in
           menu.classList.remove('arriving'); hero.classList.remove('flying-in');
           KQ.Screens.placeTitle();
@@ -241,7 +264,7 @@
     done() { Music.stop(); KQ.Audio.hush(false); KQ.Audio.music('menu'); },
 
     // ------------------------------------------------------------------ the 3 saves
-    slots() {
+    slots(hi) {
       el.classList.add('picking');
       const box = $('in-slots'); box.hidden = false;
       const active = KQ.Store.activeSlot(), I = KQ.Art.ICON;
@@ -261,7 +284,8 @@
         KQ.Audio.play('pop'); const i = +b.dataset.i;
         if (b.classList.contains('empty')) this.form(i); else this.choose(i);
       });
-      if (!KQ.Voice.busy()) KQ.Voice.say('בחרו שמירה!');
+      if (hi) KQ.Voice.sequence([{ text: WELCOME }, { text: 'בחרו שמירה!' }]);   // no sound was allowed before the tap
+      else if (!KQ.Voice.busy()) KQ.Voice.say('בחרו שמירה!');
     },
     // a new save, or (edit) a new name / colour for an existing one
     form(i, edit) {

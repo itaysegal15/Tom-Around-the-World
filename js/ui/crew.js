@@ -83,7 +83,7 @@
       });
       KQ.Screens.show('crew');
       KQ.Audio.music('menu');
-      if (!keep) KQ.Voice.say('החללית של תום!'); // not when coming back from the shop
+      if (!keep) KQ.Voice.say('החללית שלי!'); // not when coming back from the shop
       const host = el.querySelector('.crew-pets');
       this.bed = { el: el.querySelector('#pet-bed'), who: null };
       crew.forEach((p, i) => this.addPet(host, p, i, crew.length));
@@ -259,7 +259,7 @@
     },
     // Tom's passport, in three parts: countries (from the games), animals and foods (from the free trip)
     openPassport(game, panelId = 'crew-panel', cardId = 'crew-card', tab = 'countries') {
-      KQ.Audio.play('click'); document.querySelectorAll('.lm-bubble').forEach((b) => b.remove()); if (tab === 'countries') KQ.Voice.say('הדרכון של תום!');
+      KQ.Audio.play('click'); document.querySelectorAll('.lm-bubble').forEach((b) => b.remove()); if (tab === 'countries') KQ.Voice.say('הדרכון שלי!');
       const list = this.discovered(game), I = KQ.Art.ICON, animals = this.metAnimals(game), foods = this.metFoods(game);
       const allAnimals = new Set(Object.values(KQ.ANIMALS || {}).map((a) => a.name)).size, allFoods = Object.keys(KQ.FOODS || {}).length;
       const tabs = [['countries', 'מדינות', list.length, game.countries.length], ['animals', 'חיות', animals.length, allAnimals], ['foods', 'מאכלים', foods.length, allFoods]];
