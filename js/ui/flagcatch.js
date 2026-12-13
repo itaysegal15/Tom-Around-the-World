@@ -93,6 +93,12 @@
       el.querySelectorAll('.fc-char').forEach((b) => b.onclick = () => {
         const c = list.find((x) => x.id === b.dataset.id);
         if (!this.unlocked(c)) { KQ.Audio.play('wrong'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return; }
+        // a new game while there is a saved one: ask first (the "continue" button above keeps it)
+        if (game.store.data.catchSave) {
+          KQ.Audio.play('click');
+          KQ.Screens.confirm('להתחיל משחק חדש?', 'המשחק השמור יימחק, ואפשר יהיה רק להתחיל מההתחלה.', 'כן, משחק חדש', 'לא').then((yes) => { if (yes) { KQ.Audio.play('pop'); this.start(c); } });
+          return;
+        }
         KQ.Audio.play('pop'); this.start(c);
       });
       KQ.Screens.show('catch');
@@ -218,6 +224,7 @@
       while (!said && run === r && !r.dead) {
         const left = KQ.Voice.remaining();
         if (performance.now() - t0 > 400 && left != null && left <= 1000) break;
+        if (!this.halted(r) && performance.now() - t0 > 3500) break;   // the voice is late (still loading / another line): the flags go anyway
         await sleep(50);
       }
       while (this.halted(r) && !r.dead) await sleep(200);

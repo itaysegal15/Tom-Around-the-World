@@ -189,6 +189,10 @@
       onFrame: (x, y, a, t) => { if (t > 0.05 && t < 0.92 && frame++ % 2 === 0) KQ.FX.trail(x, y, a); },
     });
     if (this.run !== r) return;
+    // the 3 flags are drawn before the cards come up (no empty white card while a flag loads)
+    const imgs = [...$('cards').querySelectorAll('img')];
+    await Promise.race([Promise.all(imgs.map((im) => (im.decode ? im.decode().catch(() => {}) : null))), sleep(900)]);
+    if (this.run !== r) return;
     if (this.state === 'paused') { r.pendingArrive = true; return; }
     this.arrive();
   };
