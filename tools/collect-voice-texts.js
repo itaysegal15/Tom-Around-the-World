@@ -50,5 +50,6 @@ countries.forEach((c) => { const n = 'מדבקה של ' + names.get(c.c); add(n 
 // games that open one by one (js/core/unlock.js)
 KQ.Unlock.ORDER.forEach((o, i) => { add('נפתח משחק חדש: ' + o.name + '!'); const n = KQ.Unlock.ORDER[i + 1]; if (n) add(`המשחק ייפתח אחרי שתשחק ב${o.name}!`); });
 add('מצא את היוצא דופן!');
+['פסלים מהעולם', '7 פלאי תבל', '7 פלאי הטבע', 'מדבקות של מדינות', 'צבע לחדר בחללית', 'צבע לחללית'].forEach((t) => add(t + '!'));   // shop section titles
 require('fs').writeFileSync(require('path').join(__dirname, 'voice-texts.json'), JSON.stringify([...out.values()], null, 0));
 console.log(out.size, 'sentences');

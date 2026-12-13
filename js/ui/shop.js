@@ -36,7 +36,7 @@
       if (t === 'statues') return [{ title: 'פסלים מהעולם', kind: 'statues' }, { title: '7 פלאי תבל', kind: 'wonders', note: 'אוספים את כל 7 – ומקבלים ירח סודי!', progress: true },
         { title: '7 פלאי הטבע', kind: 'nature', note: 'אוספים את כל 7 – ומקבלים את ירח חוקר הטבע!', progress: true }];
       if (t === 'colors') return [{ title: 'צבע לחדר בחללית', kind: 'colors' }, { title: 'צבע לחללית', kind: 'shipcolors' }];
-      return [{ title: '', kind: 'stickers', note: 'כל דגל שתזהה נכון במסע נכנס לחנות המדבקות!' }];
+      return [{ title: 'מדבקות של מדינות', kind: 'stickers', note: 'כל דגל שתזהה נכון במסע נכנס לחנות המדבקות!' }];
     },
     find(id) { for (const k of ['statues', 'wonders', 'nature', 'stickers', 'colors', 'shipcolors']) { const it = this.items(k).find((x) => x.id === id); if (it) return it; }
       const old = S().statues.find((x) => x.id === id && x.retired);   // a retired statue someone already owns
@@ -71,10 +71,12 @@
         <div class="panel-head shop-head"><button class="back-btn" id="sh-back" aria-label="חזרה">${A.ICON.back}</button><h2>החנות</h2>
           <div class="shop-tabs">${TABS.map((t) => `<button class="shop-tab ${t.id === tab ? 'on' : ''}" data-t="${t.id}"><span class="ico">${t.ico()}</span><span>${t.name}</span></button>`).join('')}</div>${KQ.Coins.pill('big')}</div>
         <div class="panel-body shop-body">${this.sections(tab).map((sec) => `
-          ${sec.title ? `<h3 class="shop-sec">${sec.title}${sec.progress ? ` <span class="shop-prog">${this.items(sec.kind).filter((x) => game.store.owns(x.id)).length}/${this.items(sec.kind).length}</span>` : ''}</h3>` : ''}${sec.note ? `<p class="shop-note">${sec.note}</p>` : ''}
+          ${sec.title ? `<h3 class="shop-sec"><button class="sec-say" data-say="${esc(sec.title)}" aria-label="להקריא">${A.ICON.speaker}</button>${sec.title}${sec.progress ? ` <span class="shop-prog">${this.items(sec.kind).filter((x) => game.store.owns(x.id)).length}/${this.items(sec.kind).length}</span>` : ''}</h3>` : ''}${sec.note ? `<p class="shop-note">${sec.note}</p>` : ''}
           <div class="shop-grid k-${sec.kind}">${this.items(sec.kind).map((it) => this.tile(it)).join('')}</div>`).join('')}
         </div>`;
       $('sh-back').onclick = () => this.close();
+      // the little speaker by each section title reads just that title
+      el.querySelectorAll('.sec-say').forEach((b) => b.onclick = (e) => { e.stopPropagation(); KQ.Audio.play('click'); KQ.Voice.stop(); KQ.Voice.say(b.dataset.say + '!'); });
       el.querySelectorAll('.shop-tab').forEach((b) => b.onclick = () => { KQ.Audio.play('pop'); tab = b.dataset.t; this.render(); });
       el.querySelectorAll('.shop-item').forEach((b) => b.onclick = () => { KQ.Audio.play('pop'); this.openItem(this.find(b.dataset.id), { from: 'shop' }); });
     },
