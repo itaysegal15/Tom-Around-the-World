@@ -13,6 +13,7 @@ Q = json.load(open(sys.argv[1]))
 os.makedirs('cand', exist_ok=True)
 out = {}
 for key, query in Q.items():
+    if key.startswith('_'): continue
     q = urllib.parse.urlencode({'action': 'query', 'generator': 'search', 'gsrsearch': query + ' filetype:bitmap', 'gsrnamespace': 6,
                                 'gsrlimit': 8, 'prop': 'imageinfo', 'iiprop': 'url', 'iiurlwidth': 400, 'format': 'json'})
     try: d = json.loads(get('https://commons.wikimedia.org/w/api.php?' + q))
