@@ -37,14 +37,17 @@
   KQ.Cloud.init(game);
   KQ.Intro.init(game);
   KQ.Screens.renderMenu(game);
-  KQ.Screens.hide('loading');
-  // the opening show (not when a save was just chosen: then straight to the games)
-  let skip = false; try { skip = sessionStorage.getItem('kq-skip-intro') === '1'; sessionStorage.removeItem('kq-skip-intro'); } catch (e) { /* private mode */ }
-  if (skip) {
-    KQ.Screens.show('menu');
-    const sayTitle = () => { removeEventListener('pointerdown', sayTitle, true); if (!KQ.Voice.busy()) KQ.Voice.say('תום מסביב לעולם!'); };
-    setTimeout(() => { if (navigator.userActivation && navigator.userActivation.hasBeenActive) sayTitle(); else addEventListener('pointerdown', sayTitle, true); }, 600);
-  } else KQ.Intro.open();   // always the opening screen on start
+  // everything (flags, pictures, sounds) is downloaded first, with a % bar; then the opening
+  KQ.Preload.run().catch(() => {}).then(() => {
+    KQ.Screens.hide('loading');
+    // the opening show (not when a save was just chosen: then straight to the games)
+    let skip = false; try { skip = sessionStorage.getItem('kq-skip-intro') === '1'; sessionStorage.removeItem('kq-skip-intro'); } catch (e) { /* private mode */ }
+    if (skip) {
+      KQ.Screens.show('menu');
+      const sayTitle = () => { removeEventListener('pointerdown', sayTitle, true); if (!KQ.Voice.busy()) KQ.Voice.say('תום מסביב לעולם!'); };
+      setTimeout(() => { if (navigator.userActivation && navigator.userActivation.hasBeenActive) sayTitle(); else addEventListener('pointerdown', sayTitle, true); }, 600);
+    } else KQ.Intro.open();   // always the opening screen on start
+  });
   window.addEventListener('resize', () => { if (game.run && game.run.target && game.state === 'asking') { game.map.jump(game.map.viewFor(game.run.target)); game.map.parkShip(game.run.target); } });
   window.KQ.game = game;
   KQ.ShipPaint.refresh(); // the spaceship in Tom's colour

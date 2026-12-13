@@ -111,7 +111,7 @@
       KQ.Audio.music('game');
       this.drawPlanet(); this.drawHud();
       this.parkShip(true);
-      KQ.Voice.say('מסע האותיות בחלל!').then(() => { if (run && !run.dead) this.ask(); });
+      KQ.Screens.announce('מסע האותיות בחלל').then(() => { if (run && !run.dead) this.ask(); });
     },
     stop() {
       this.clearTimers(); document.body.classList.remove('lt-journey'); KQ.Space.skip();
