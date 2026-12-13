@@ -49,7 +49,7 @@
   // offline install support (only where service workers are allowed)
   // the installed app already runs full screen by itself (Android shows its bars over it for a moment);
   // asking the browser for full screen there only adds a toast and makes a swipe shrink the game
-  KQ.appFull = () => { try { return matchMedia('(display-mode: fullscreen)').matches; } catch (e) { return false; } };
+  KQ.appFull = () => { if (/TomApp/.test(navigator.userAgent)) return true; try { return matchMedia('(display-mode: fullscreen)').matches; } catch (e) { return false; } };   // TomApp: our Android app (it keeps the screen full itself)
   // Android's back swipe must not close the game (it would restart from the opening): keep one step of history to eat it
   try {
     history.pushState({ kq: 1 }, '');

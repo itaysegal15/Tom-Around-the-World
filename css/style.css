@@ -1706,3 +1706,4 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 .sec-say { flex: none; width: clamp(28px, 8dvh, 34px); height: clamp(28px, 8dvh, 34px); border-radius: 50%; display: grid; place-items: center; background: #3fa9ff; box-shadow: 0 3px 0 #1b5fa8; }
 .sec-say svg { width: 62%; height: 62%; }
 .sec-say:active { translate: 0 2px; box-shadow: 0 1px 0 #1b5fa8; }
+.sh-dev { flex: none; height: 34px; padding: 0 12px; border-radius: 999px; background: #ff5fa2; color: #fff; font-weight: 800; box-shadow: 0 3px 0 #a3144f; }

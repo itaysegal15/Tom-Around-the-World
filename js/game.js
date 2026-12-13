@@ -54,6 +54,7 @@
       const r = Math.random();
       if (r < 0.35) KQ.Pets.encounter(); else if (r < 0.75) KQ.Guests.random(); else if (r < 0.88) KQ.Eggs.shootingStar(); else KQ.Eggs.ufo();
     });
+    $('dev-coins').addEventListener('click', (e) => { KQ.Coins.earn(50, e.clientX, e.clientY); KQ.Audio.play('coin'); });   // dev: +50 coins
     $('dev-god').addEventListener('click', () => { // dev: God mode – wrong answers cost no hearts
       const s = this.store.data.settings; s.godMode = !s.godMode; this.store.save();
       KQ.Audio.play('click'); this.applySettings();
