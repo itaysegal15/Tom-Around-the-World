@@ -56,8 +56,12 @@
       })).catch(() => false);
     },
     disconnect() {
-      try { if (token && window.google) google.accounts.oauth2.revoke(token, () => {}); } catch (e) { /* ignore */ }
-      token = null; LS.set('kq-cloud', '0');
+      try { if (token && window.google && google.accounts) google.accounts.oauth2.revoke(token, () => {}); } catch (e) { /* ignore */ }
+      if (this.native()) {   // the app: forget the account and take back the permission, so the next connect asks which account
+        try { if (window.TomAndroid.signOut) window.TomAndroid.signOut(); } catch (e) { /* older app */ }
+        if (token) fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(token), { method: 'POST', mode: 'no-cors' }).catch(() => {});
+      }
+      token = null; this.id = null; LS.set('kq-cloud', '0'); LS.set('kq-cloud-first', '0');   // the next account starts fresh
     },
     api(path, opts = {}) {
       return fetch('https://www.googleapis.com' + path, Object.assign({}, opts, { headers: Object.assign({ Authorization: 'Bearer ' + token }, opts.headers || {}) }))

@@ -1,6 +1,9 @@
 package com.itaysegal.tomworld;
 
+import android.accounts.Account;
+import android.accounts.AccountManager;
 import android.app.Activity;
+import android.content.SharedPreferences;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
@@ -27,17 +30,34 @@ import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
     private static final String URL = "https://itaysegal15.github.io/Tom-Around-the-World/";
     private WebView web;
-    private static final int SIGN_IN = 7;
+    private static final int SIGN_IN = 7, PICK = 8;
     private static final String DRIVE_APPDATA = "https://www.googleapis.com/auth/drive.appdata";
 
     /** The game asks for a Google token for the backup (window.TomAndroid.signIn); the answer goes to KQ.Cloud._native. */
     public class Bridge {
-        @JavascriptInterface public void signIn(final boolean interactive) { runOnUiThread(() -> authorize(interactive)); }
+        // interactive: the parent picks the Google account (every time); quiet: the account picked before
+        @JavascriptInterface public void signIn(final boolean interactive) { runOnUiThread(() -> { if (interactive) pick(); else authorize(false); }); }
+        // disconnect: forget the account (the next connect asks again which one)
+        @JavascriptInterface public void signOut() { prefs().edit().remove("account").apply(); }
+    }
+
+    private SharedPreferences prefs() { return getSharedPreferences("backup", MODE_PRIVATE); }
+
+    @SuppressWarnings("deprecation")
+    private void pick() {
+        Intent i = Build.VERSION.SDK_INT >= 26
+            ? AccountManager.newChooseAccountIntent(null, null, new String[] { "com.google" }, null, null, null, null)
+            : AccountManager.newChooseAccountIntent(null, null, new String[] { "com.google" }, true, null, null, null, null);
+        try { startActivityForResult(i, PICK); } catch (Exception e) { authorize(true); }
     }
 
     private void authorize(boolean interactive) {
-        AuthorizationRequest req = AuthorizationRequest.builder()
-            .setRequestedScopes(Collections.singletonList(new Scope(DRIVE_APPDATA))).build();
+        String name = prefs().getString("account", null);
+        if (!interactive && name == null) { answer(null); return; }
+        AuthorizationRequest.Builder b = AuthorizationRequest.builder()
+            .setRequestedScopes(Collections.singletonList(new Scope(DRIVE_APPDATA)));
+        if (name != null) b.setAccount(new Account(name, "com.google"));
+        AuthorizationRequest req = b.build();
         Identity.getAuthorizationClient(this).authorize(req)
             .addOnSuccessListener(res -> {
                 if (res.hasResolution()) {
@@ -52,6 +72,13 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
+        if (code == PICK) {
+            String name = data == null ? null : data.getStringExtra(AccountManager.KEY_ACCOUNT_NAME);
+            if (result != RESULT_OK || name == null) { answer(null); return; }
+            prefs().edit().putString("account", name).apply();
+            authorize(true);
+            return;
+        }
         if (code != SIGN_IN) return;
         try {
             AuthorizationResult r = Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(data);

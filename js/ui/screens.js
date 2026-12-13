@@ -340,7 +340,7 @@
         el.innerHTML = `<div class="modal-card backup-card"><button class="fc-close" id="b-close" aria-label="סגור">${A().ICON.close}</button><h2>גיבוי השמירות</h2>
           <div class="b-sec"><b>גוגל דרייב – אוטומטי</b>
             ${!C.on() ? '<p>עוד לא הוגדר (חסר מזהה של גוגל במשחק).</p>'
-              : C.linked() ? `<p>מחובר ✓ · גיבוי אחרון: ${ago(C.lastSync())}</p><div class="b-row"><button class="btn small" id="b-sync">לגבות עכשיו</button><button class="btn small purple" id="b-off">ניתוק</button></div>`
+              : C.linked() ? `<p>מחובר ✓ · מתגבה לבד אחרי כל שינוי · גיבוי אחרון: ${ago(C.lastSync())}</p><div class="b-row"><button class="btn small" id="b-sync">לגבות עכשיו</button><button class="btn small purple" id="b-off">ניתוק / החלפת חשבון</button></div>`
               : '<p>כל השמירות יישמרו בגוגל דרייב שלך ויתעדכנו לבד. בכל מכשיר שמחובר לאותו חשבון יהיו אותן שמירות.</p><div class="b-row"><button class="btn small" id="b-on">חיבור לגוגל דרייב</button></div>'}</div>
           <div class="b-sec"><b>קובץ גיבוי</b><div class="b-row"><button class="btn small blue" id="b-down">הורדת קובץ גיבוי</button><button class="btn small blue" id="b-up">טעינת קובץ גיבוי</button></div></div>
           ${msg ? `<p class="b-msg">${esc(msg)}</p>` : ''}</div>`;
