@@ -119,6 +119,8 @@
       if (synth && synth.paused) { try { synth.resume(); } catch (e) {} }
     },
     isPaused() { return paused; },
+    // a question pops up over a paused game: drop the paused sentence so the narrator can read the question
+    release() { paused = false; pausedAudio = null; stop(); },
     // fade the clip playing now out over ms, then stop (the phone's own voice can't fade: it just stops)
     fade(ms = 400) {
       const a = currentAudio;

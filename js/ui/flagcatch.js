@@ -103,7 +103,7 @@
       });
       KQ.Screens.show('catch');
       KQ.Audio.music('menu');
-      KQ.Voice.say('תפוס את הדגל!');
+      KQ.Screens.announce('תפוס את הדגל');
     },
     close() { this.stop(); this.leaveHud(); KQ.Audio.play('click'); KQ.Voice.stop(); KQ.Screens.hide('catch'); KQ.Screens.renderMenu(game); KQ.Audio.music('menu'); },
     playing() { return !!run && !run.dead; },

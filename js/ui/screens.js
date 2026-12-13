@@ -39,7 +39,10 @@
 
   const Screens = {
     current: null,
-    show(id) { $(id).classList.add('on'); if (id === 'menu') requestAnimationFrame(() => this.placeTitle()); },
+    show(id) {
+      if (/^(pause|solar|collection|records|settings|shop|crew)$/.test(id)) KQ.FX.clear();   // no confetti left over the new screen
+      $(id).classList.add('on'); if (id === 'menu') requestAnimationFrame(() => this.placeTitle());
+    },
     hide(id) { $(id).classList.remove('on'); },
 
     // read the home screen aloud: each game's name while its button lights up
@@ -430,11 +433,22 @@
         const el = $('confirm');
         el.innerHTML = `<div class="modal-card"><h2>${esc(title)}</h2><div class="go-line">${esc(text)}</div>
           <div class="modal-actions"><button class="btn small danger" id="cf-yes">${esc(yes)}</button><button class="btn small blue" id="cf-no">${esc(no)}</button></div></div>`;
-        const close = (v) => { this.hide('confirm'); resolve(v); };
+        const close = (v) => { KQ.Voice.stop(); this.hide('confirm'); resolve(v); };
         $('cf-yes').onclick = () => close(true);
         $('cf-no').onclick = () => { KQ.Audio.play('click'); close(false); };
         this.show('confirm');
+        if (KQ.Voice.isPaused()) KQ.Voice.release();
+        KQ.Voice.say({ text: `${title} ${text}` }, { cut: true });   // Tom can't read yet: the question is said aloud
       });
+    },
+
+    // entering a game: a happy fanfare, confetti and the narrator says its name with joy. Resolves when she is done.
+    announce(name) {
+      KQ.Audio.unlock(); KQ.Audio.play('fanfare');
+      const W = innerWidth, H = innerHeight;
+      KQ.FX.confetti(W * 0.5, H * 0.35, 70, 1.3);
+      setTimeout(() => { KQ.FX.confetti(W * 0.2, H * 0.5, 40, 1); KQ.FX.confetti(W * 0.8, H * 0.5, 40, 1); }, 250);
+      return KQ.Voice.sayLater(350, { text: name + '!' }, { cut: true });
     },
 
     openPause(game) {
