@@ -1,0 +1,26 @@
+# Developer tool: candidate photos from Wikimedia Commons, uploaded as a run artifact (nothing is committed).
+name: Photo candidates
+on:
+  workflow_dispatch:
+    inputs:
+      queries:
+        description: 'JSON {key: search}'
+        required: true
+jobs:
+  cand:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - run: echo "$Q" > /tmp/q.json && python tools/photo-candidates.py /tmp/q.json
+        env:
+          Q: ${{ inputs.queries }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cand
+          path: cand
