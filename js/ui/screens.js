@@ -452,7 +452,9 @@
           FX.confetti(W * 0.2, H * 0.95, 60, 1.3); FX.confetti(W * 0.8, H * 0.95, 60, 1.3);
           // its name, then how it was won; it stays until both were said
           const said = this.sayMoon(moon);
-          Promise.all([Promise.race([said, new Promise((r) => setTimeout(r, 9000))]), new Promise((r) => setTimeout(r, moon.gold ? 3200 : 2600))]).then(leave);
+          // (also a minimum time from the length of what is read, in case something else cuts the voice short)
+          const readMs = Math.min(9000, 1400 + ((moon.name || '') + (this.hintOf(moon) || '')).length * 75);
+          Promise.all([Promise.race([said, new Promise((r) => setTimeout(r, 9000))]), new Promise((r) => setTimeout(r, Math.max(readMs, moon.gold ? 3200 : 2600)))]).then(leave);
         };
         const leave = () => {
           if (finished) return; finished = true;

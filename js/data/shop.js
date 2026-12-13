@@ -53,7 +53,7 @@ KQ.SHOP = {
     { id: 'st-dome', art: 'dome', name: 'כיפת הזהב', country: 'il', fact: 'כיפת הזהב בירושלים מצופה בזהב אמיתי, והיא נוצצת מכל מקום בעיר!' },
     { id: 'st-deadsea', art: 'deadsea', name: 'ים המלח', country: 'il', fact: 'ים המלח הוא המקום הכי נמוך בעולם, והמים שלו כל כך מלוחים שאפשר לצוף בהם בלי לשחות!' },
     { id: 'st-masada', art: 'masada', name: 'מצדה', country: 'il', fact: 'מצדה היא מבצר עתיק על הר שטוח במדבר, ואפשר לעלות אליו בשביל הנחש!' },
-    { id: 'st-bahai', art: 'bahai', name: 'הגנים הבהאים', city: 'חיפה', country: 'il', fact: 'בגנים הבהאים בחיפה יש 19 מדרגות של גנים, מלמטה ועד למעלה על הכרמל!' },
+    { id: 'st-bahai', art: 'bahai', name: 'הגנים הבהאים', country: 'il', fact: 'בגנים הבהאים בחיפה יש 19 מדרגות של גנים, מלמטה ועד למעלה על הכרמל!' },
     { id: 'st-washington', art: 'washington', name: 'האנדרטה לוושינגטון', city: 'וושינגטון די.סי.', country: 'us', fact: 'האנדרטה לוושינגטון היא עמוד אבן לבן, גבוה וצר – בערך כמו 55 קומות!' },
     { id: 'st-niagara', art: 'niagara', name: 'מפלי הניאגרה', country: 'ca', fact: 'מפלי הניאגרה נמצאים על הגבול בין ארצות הברית לקנדה, וכל שנייה נופלים בהם מים שימלאו בריכה גדולה!' },
     { id: 'st-grandcanyon', art: 'grandcanyon', name: 'הגרנד קניון', city: 'אריזונה', country: 'us', fact: 'את הגרנד קניון חפר נהר במשך מיליוני שנים, והוא עמוק יותר מקילומטר וחצי!' },
@@ -61,7 +61,7 @@ KQ.SHOP = {
     { id: 'st-olympus', art: 'olympus', name: 'הר האולימפוס', country: 'gr', fact: 'לפי הסיפורים של יוון העתיקה, על הר האולימפוס גרו האלים, וזאוס זרק משם ברקים!' },
     { id: 'st-venice', art: 'venice', name: 'תעלות ונציה', country: 'it', fact: 'בוונציה אין כבישים למכוניות – נוסעים בסירות שנקראות גונדולות!' },
     { id: 'st-londoneye', art: 'londoneye', name: 'הגלגל הענק של לונדון', country: 'gb', fact: 'בגלגל הענק של לונדון יש 32 קבינות, וסיבוב אחד לוקח חצי שעה!' },
-    { id: 'st-notredame', art: 'notredame', name: 'נוטרדאם', city: 'פריז', country: 'fr', fact: 'לכנסיית נוטרדאם בפריז יש חלון עגול וצבעוני שנקרא חלון שושנה!' },
+    { id: 'st-notredame', art: 'notredame', name: 'נוטרדאם', country: 'fr', fact: 'לכנסיית נוטרדאם בפריז יש חלון עגול וצבעוני שנקרא חלון שושנה!' },
   ],
 
   // the 7 wonders of the world (a special shelf section, more expensive; all 7 bring a secret moon)
