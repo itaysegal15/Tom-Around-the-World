@@ -186,5 +186,53 @@
  "stmichel": {
   "page": "https://en.wikipedia.org/wiki/Mont-Saint-Michel",
   "file": "https://commons.wikimedia.org/wiki/File:Mont-Saint-Michel_vu_du_ciel.jpg"
+ },
+ "dome": {
+  "page": "https://en.wikipedia.org/wiki/Dome_of_the_Rock",
+  "file": "https://commons.wikimedia.org/wiki/File:Jerusalem_DomeoftheRock_J65_(cropped).JPG"
+ },
+ "deadsea": {
+  "page": "https://en.wikipedia.org/wiki/Dead_Sea",
+  "file": "https://commons.wikimedia.org/wiki/File:Dead_Sea_beach_00.JPG"
+ },
+ "masada": {
+  "page": "https://en.wikipedia.org/wiki/Masada",
+  "file": "https://commons.wikimedia.org/wiki/File:Israel-2013-Aerial_21-Masada.jpg"
+ },
+ "bahai": {
+  "page": "https://en.wikipedia.org/wiki/Shrine_of_the_B%C3%A1b",
+  "file": "https://commons.wikimedia.org/wiki/File:Shrine_Bab_North_West.jpg"
+ },
+ "washington": {
+  "page": "https://en.wikipedia.org/wiki/Washington_Monument",
+  "file": "https://commons.wikimedia.org/wiki/File:Washington_Monument_2022.jpg"
+ },
+ "niagara": {
+  "page": "https://en.wikipedia.org/wiki/Niagara_Falls",
+  "file": "https://commons.wikimedia.org/wiki/File:3Falls_Niagara.jpg"
+ },
+ "grandcanyon": {
+  "page": "https://en.wikipedia.org/wiki/Grand_Canyon",
+  "file": "https://commons.wikimedia.org/wiki/File:Canyon_River_Tree_(165872763).jpeg"
+ },
+ "everest": {
+  "page": "https://en.wikipedia.org/wiki/Mount_Everest",
+  "file": "https://commons.wikimedia.org/wiki/File:Mt._Everest_from_Gokyo_Ri_November_5,_2012.jpg"
+ },
+ "olympus": {
+  "page": "https://en.wikipedia.org/wiki/Mount_Olympus",
+  "file": "https://commons.wikimedia.org/wiki/File:Olympus_National_Park_30.jpg"
+ },
+ "venice": {
+  "page": "https://en.wikipedia.org/wiki/Grand_Canal_(Venice)",
+  "file": "https://commons.wikimedia.org/wiki/File:View_of_the_Grand_Canal_from_Rialto_to_Ca'Foscari.jpg"
+ },
+ "londoneye": {
+  "page": "https://en.wikipedia.org/wiki/London_Eye",
+  "file": "https://commons.wikimedia.org/wiki/File:London-Eye-2009.JPG"
+ },
+ "notredame": {
+  "page": "https://en.wikipedia.org/wiki/Notre-Dame_de_Paris",
+  "file": "https://commons.wikimedia.org/wiki/File:Notre-Dame_de_Paris,_4_October_2017.jpg"
  }
 }
