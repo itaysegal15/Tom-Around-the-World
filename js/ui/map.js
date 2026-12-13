@@ -61,7 +61,7 @@
     this.ship = document.createElement('div'); this.ship.className = 'ship';
     this.ship.innerHTML = '<div class="flame"><i></i><i></i></div>' + KQ.Art.ship();
     if (this.ship.querySelector('.ship-img')) this.ship.classList.add('img-ship');
-    this.overlay.append(this.ring, this.ship, this.label);   // the country's name is drawn over the spaceship, never hidden by it
+    this.overlay.append(this.ring, this.label, this.ship);
   };
 
   // ------------------------------------------------------------------ layout
@@ -229,8 +229,7 @@
     const [x, y] = this.countryScreen(c);
     const r = clamp(this.countryPx(c) * 0.45, 22, 80) + 36;
     const side = fixedSide || (x > this.vp.x + this.vp.w * 0.55 ? -1 : 1);
-    // beside the country (a little further out and lower than before), so it doesn't sit on its name above it
-    return [x + side * r * 1.05, y - r * 0.3, side > 0 ? 165 : 15, side];
+    return [x + side * r * 0.85, y - r * 0.6, side > 0 ? 165 : 15, side];
   };
   M.parkShip = function (c) {
     const p = this.parkPos(c);

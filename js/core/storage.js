@@ -34,10 +34,6 @@
       const d = defaults();
       const out = Object.assign(d, data, { settings: Object.assign(d.settings, data.settings || {}) });
       if (!out.settings.v2) { out.settings.v2 = true; out.settings.autoNarrate = true; } // reading aloud in Free Travel is now on by default
-      // v109: the speaker button never showed that only the effects were off (ta-daa, buzzer, moon music silent
-      // while the narrator still talked) – turn the effects back on once; from now on the button shows it
-      const st = out.settings;
-      if (!st.fxFix109) { if (!st.sfx && st.voice) st.sfx = true; st.fxFix109 = true; }
       return out;
     } catch (e) {
       return defaults();

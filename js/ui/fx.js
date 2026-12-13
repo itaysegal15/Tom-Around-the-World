@@ -98,8 +98,6 @@
       }
     },
     stopAtmo() { FX._atmo = (FX._atmo || 0) + 1; },
-    // a paused game / another screen: the confetti still in the air is gone (never left hanging over the new screen)
-    clear() { parts = []; if (ctx) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, innerWidth, innerHeight); } },
     // planet atmospheres during the space journey
     atmo(kind, ms) {
       const end = performance.now() + ms, W = innerWidth, H = innerHeight, token = (FX._atmo = (FX._atmo || 0) + 1);
