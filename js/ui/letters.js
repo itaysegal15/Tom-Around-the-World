@@ -133,9 +133,10 @@
     devWin() { if (!run || run.busy || !run.q) return; const b = [...$('lt-bubbles').querySelectorAll('.lt-bubble')].find((x) => x.dataset.ch === run.q.right); if (b) this.correct(b); },
     // the letters game's own moons: one per planet, with the planet's first letter
     moons() {
+      // named and said the same, in one breath: "ירח הכף של כדור הארץ"
       return CFG().milestones.map((m) => {
         const ch = KQ.MoonNames.letter(m);   // the first letter of the planet's own name (חמה -> ח)
-        return { id: 'l-' + m.planet, name: `ירח ה${NAMES[ch].replace(/[\u0591-\u05C7]/g, '')} של ${KQ.MoonNames.short(m)}`, color: m.moon.color, say: `יָרֵחַ ${'אהחער'.includes(ch) ? 'הָ' : 'הַ'}${NAMES[ch]} שֶׁל ${KQ.MoonNames.short(m)}`,   // "ירח הכף של כדור הארץ" – said in one breath picture: { letter: ch }, emblem: m.moon.emblem, planetName: m.name, letterMoon: true };
+        return { id: 'l-' + m.planet, name: `ירח ה${NAMES[ch].replace(/[\u0591-\u05C7]/g, '')} של ${KQ.MoonNames.short(m)}`, color: m.moon.color, say: `יָרֵחַ ${'אהחער'.includes(ch) ? 'הָ' : 'הַ'}${NAMES[ch]} שֶׁל ${KQ.MoonNames.short(m)}`, picture: { letter: ch }, emblem: m.moon.emblem, planetName: m.name, letterMoon: true };
       });
     },
 
