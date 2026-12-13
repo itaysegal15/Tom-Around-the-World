@@ -44,7 +44,7 @@
           <button class="hud-btn corner-btn crew-back" id="crew-back" aria-label="חזרה">${A.ICON.back}</button>
           <button class="shop-btn" id="crew-shop" aria-label="חנות"><span class="sb-ico">${KQ.Art.ICON.shop}</span>${KQ.Coins.pill()}</button>
           <button class="menu-tool pass" id="crew-pass" aria-label="הדרכון שלי">${A.ICON.passport}<b>${this.discovered(game).length}</b></button>
-          <button class="menu-tool" id="crew-moons" aria-label="אוסף הירחים שלי">${A.ICON.moon}</button>
+          <button class="menu-tool pass" id="crew-moons" aria-label="אוסף הירחים שלי">${A.ICON.moon}<b>${KQ.Screens.moonsHave(game)}</b></button>
           <button class="menu-tool" id="crew-records" aria-label="השיאים שלי">${A.ICON.trophy}</button>
         </div>
         <div class="fpanel crew-panel" id="crew-panel" hidden></div>

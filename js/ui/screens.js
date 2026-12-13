@@ -115,7 +115,7 @@
           <button class="hud-btn corner-btn" id="m-settings" aria-label="הגדרות">${A().ICON.gear}</button>
           <button class="shop-btn" id="m-shop" aria-label="חנות"><span class="sb-ico">${KQ.Art.ICON.shop}</span>${KQ.Coins.pill()}</button>
           <button class="menu-tool pass" id="m-pass" aria-label="הדרכון שלי">${A().ICON.passport}<b>${KQ.Crew.discovered(game).length}</b></button>
-          <button class="menu-tool" id="m-moons" aria-label="אוסף הירחים שלי">${A().ICON.moon}</button>
+          <button class="menu-tool pass" id="m-moons" aria-label="אוסף הירחים שלי">${A().ICON.moon}<b>${this.moonsHave(game)}</b></button>
           <button class="menu-tool" id="m-records" aria-label="השיאים שלי">${A().ICON.trophy}</button>
           <button class="menu-tool" id="m-read" aria-label="להקריא">${A().ICON.speaker}</button>
         </div>
@@ -197,6 +197,8 @@
       const name = m.say ? { text: m.name, say: m.say } : { text: m.name + '!' };
       return KQ.Voice.sequence(hint ? [name, { text: hint }] : [name], null, { pause: 250 });
     },
+    // how many moons this save has (shown beside the moon button in the top bar)
+    moonsHave(game) { const a = this.allMoons(); return [...a.planets, ...a.secrets, ...a.letters, ...a.odd, ...a.catchm].filter((m) => game.store.hasMoon(m.id)).length; },
     allMoons() {
       const cfg = CFG();
       return {

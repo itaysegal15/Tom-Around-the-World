@@ -1688,3 +1688,17 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 #shop .si-art svg, #shop .si-art img { max-height: 100%; max-width: 100%; }
 #shop .si-name { font-size: clamp(12px, 3.6dvh, 15px); min-height: 2.1em; }
 .crew .sp-name { display: none !important; }   /* the speaker just plays – no song title over it */
+/* top bar (home + spaceship room, the same): icon on the left and the number on its right – shop coins, passport, moons;
+   the shop button slimmer and without the dark patch behind the number */
+#menu .menu-top > .shop-btn, #menu .menu-tool.pass, #crew .menu-top > .shop-btn, #crew .menu-tool.pass { direction: ltr; }
+#menu .menu-tool.pass, #crew .menu-tool.pass { gap: 5px; padding: 4px 10px 4px 6px; }
+#menu .menu-top > .shop-btn, #crew .menu-top > .shop-btn { gap: 4px; padding: 0 10px 0 6px; }
+#menu .menu-top > .shop-btn .coin-pill, #crew .menu-top > .shop-btn .coin-pill { background: none; padding: 0; height: auto; gap: 4px; color: #6b3a00; font-size: 20px; }
+#menu .menu-top > .shop-btn .coin-pill .ico, #crew .menu-top > .shop-btn .coin-pill .ico { width: 22px; height: 22px; display: grid; }
+#menu .menu-top > .shop-btn .sb-ico, #crew .menu-top > .shop-btn .sb-ico { width: 30px; height: 30px; }
+#menu .menu-top > .shop-btn, #crew .menu-top > .shop-btn { flex-direction: row; }
+#menu .menu-top > .shop-btn .sb-ico, #crew .menu-top > .shop-btn .sb-ico { order: 0; }
+#menu .menu-top > .shop-btn .coin-pill, #crew .menu-top > .shop-btn .coin-pill { order: 1; flex-direction: row; }
+#menu .menu-top > .shop-btn .coin-pill .ico, #crew .menu-top > .shop-btn .coin-pill .ico { order: 0; } #menu .menu-top > .shop-btn .coin-pill b, #crew .menu-top > .shop-btn .coin-pill b { order: 1; }
+#menu .menu-tool.pass, #crew .menu-tool.pass { flex-direction: row; }
+#menu .menu-tool.pass svg, #crew .menu-tool.pass svg { order: 0; } #menu .menu-tool.pass b, #crew .menu-tool.pass b { order: 1; }
