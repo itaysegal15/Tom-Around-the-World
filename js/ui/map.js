@@ -241,6 +241,8 @@
   // ------------------------------------------------------------------ target / labels / anchors
   M.showTarget = function (c) {
     this.target = c; this.solvedFlag = false;
+    this.painted.delete(c.c);        // the new destination shows its own map colour until its flag is brought
+    this.flagImage(c.c);             // load its flag now, so it can be painted the moment it lands
     const small = this.countryPx(c) < 26 || !GD().byCode[c.c];
     this.ring.classList.toggle('tiny', small);
     this.ring.classList.add('on');
@@ -293,7 +295,7 @@
       img.src = 'flags/' + code + '.svg';
     });
   };
-  M.paintFlag = function (c) { this.painted.add(c.c); this.flagImage(c.c); this.dirty = true; return Promise.resolve(); };
+  M.paintFlag = function (c) { this.painted.add(c.c); this.dirty = true; return this.flagImage(c.c).then(() => { this.dirty = true; if (!this.animating) this.render(); }); };
   M.clearPaint = function () { this.painted.clear(); this.dirty = true; };
   M.setFlagMode = function (on) { this.flagMode = on; if (on) KQ.COUNTRIES.forEach((c) => this.flagImage(c.c)); this.dirty = true; };
   M.setVisited = function (codes) { this.visited = new Set(codes); this.dirty = true; };
@@ -380,7 +382,7 @@
       ctx.strokeStyle = `rgba(255,210,63,${0.45 + 0.45 * pulse})`; ctx.lineWidth = lw * (6 + 6 * pulse); ctx.stroke();
       ctx.strokeStyle = '#fff'; ctx.lineWidth = lw * 2.6; ctx.stroke();
     } else if (!this.solvedFlag) {
-      ctx.fillStyle = `rgba(255, ${200 + 30 * pulse | 0}, 60, ${0.85 + 0.15 * pulse})`; ctx.fill();
+      // the destination keeps its own colour; only a glowing outline marks it
       ctx.lineJoin = 'round';
       ctx.strokeStyle = `rgba(255,157,0,${0.35 + 0.35 * pulse})`; ctx.lineWidth = lw * (7 + 7 * pulse); ctx.stroke();
       ctx.strokeStyle = '#fff'; ctx.lineWidth = lw * 2.4; ctx.stroke();

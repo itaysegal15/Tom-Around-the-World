@@ -115,12 +115,13 @@
     if (kind.on === 'emblem') {
       const E = an.emblem, u = E.u, c = pt((u.x + u.r) / 2, (u.y + u.b) / 2);
       if (kind.t === 'color') { E.els.forEach((el, i) => recolor(el, all[E.ids[i]], kind.dh, 0.14)); }
+      else if (kind.t === 'drop') { all[E.ids[kind.j]].remove(); }   // one of several small pieces (a star) is gone
       else {
         const g = wrapEls(E.ids, true);
         if (kind.t === 'move') { const p = pt(R.left + kind.dx * R.width, R.top + kind.dy * R.height), o = pt(R.left, R.top); g.setAttribute('transform', `translate(${p.x - o.x} ${p.y - o.y})`); }
         else if (kind.t === 'scale') g.setAttribute('transform', `translate(${c.x} ${c.y}) scale(${kind.s}) translate(${-c.x} ${-c.y})`);
         else if (kind.t === 'turn') g.setAttribute('transform', `translate(${c.x} ${c.y}) rotate(${kind.a}) translate(${-c.x} ${-c.y})`);
-        else if (kind.t === 'flip') g.setAttribute('transform', `translate(${c.x} ${c.y}) scale(-1 1) translate(${-c.x} ${-c.y})`);
+        else if (kind.t === 'flip') g.setAttribute('transform', `translate(${c.x} ${c.y}) scale(${kind.v ? '1 -1' : '-1 1'}) translate(${-c.x} ${-c.y})`);
       }
     } else {   // a stripe
       const el = an.stripes[kind.i], i = [...live.querySelectorAll('*')].indexOf(el);
@@ -131,28 +132,32 @@
         const oy = b.top <= R.top + 2 ? b.top : b.bottom >= R.bottom - 2 ? b.bottom : b.top + b.height / 2;
         const c = pt(ox, oy);
         const g = wrapEls([i]);
-        // the stripe grows or shrinks by a fixed amount (about a ninth of the flag), not by a percent of itself
-        const size = wide ? b.height : b.width, full = wide ? R.height : R.width, s = Math.max(0.35, Math.min(2.6, 1 + kind.dir * (full * 0.11) / size));
+        // the stripe gets wider by the same small amount on every flag (a twentieth of the flag), however wide it is
+        const size = wide ? b.height : b.width, full = wide ? R.height : R.width, s = 1 + (full * 0.05) / size;
         g.setAttribute('transform', `translate(${c.x} ${c.y}) scale(${wide ? 1 : s} ${wide ? s : 1}) translate(${-c.x} ${-c.y})`);
       }
     }
     return copy;
   }
+  /* The only kinds of difference (small, never shouting):
+     - a single picture (a sun, a crest): turned over, left-right or up-down – never bigger or smaller
+     - a picture made of several small pieces (stars): one small piece is missing – never the big one
+     - only stripes: one stripe a little wider, always by the same small amount */
   function kinds(an) {
     const K = [];
-    if (an.emblem && an.emblem.whole) {
-      // clear but small: moves of about a tenth of the flag, a third bigger / smaller, a real tilt
-      [[0.1, 0], [-0.1, 0], [0, 0.1], [0, -0.1], [0.08, 0.08], [-0.08, -0.08]].forEach(([dx, dy]) => K.push({ on: 'emblem', t: 'move', dx, dy }));
-      [0.68, 0.75, 1.3, 1.4].forEach((s) => K.push({ on: 'emblem', t: 'scale', s }));
-      [-45, -30, 30, 45].forEach((a) => K.push({ on: 'emblem', t: 'turn', a }));
-      K.push({ on: 'emblem', t: 'flip' });
+    const E = an.emblem;
+    if (E) {
+      const areas = E.els.map((el) => { const r = el.getBoundingClientRect(); return r.width * r.height; }), big = Math.max(...areas);
+      // pieces that have a twin of about the same size (a row of stars), and are not the main picture
+      const small = areas.map((a, j) => ({ a, j })).filter((x) => E.els.length >= 3 && x.a > 0 && x.a < big * 0.6
+        && areas.some((b, k) => k !== x.j && Math.abs(b - x.a) <= x.a * 0.25)).filter(() => E.els.length <= 60);   // a crest of many parts is one picture – never
+      if (small.length >= 2) small.forEach((x) => K.push({ on: 'emblem', t: 'drop', j: x.j }));
+      else if (E.whole && (E.u.r - E.u.x) * (E.u.b - E.u.y) < an.R.width * an.R.height * 0.35) {   // a single picture, not a big part of the flag
+        K.push({ on: 'emblem', t: 'flip', v: 0 }); K.push({ on: 'emblem', t: 'flip', v: 1 });
+      }
     }
-    if (an.emblem) [40, -40, 70, -70].forEach((dh) => K.push({ on: 'emblem', t: 'color', dh }));   // the emblem's colour
-    // stripes: a little thinner or wider; their colour only on flags without an emblem, and only a shade
-    an.stripes.forEach((st, i) => {
-      (an.hasBg ? [-1, 1] : [1]).forEach((dir) => K.push({ on: 'stripe', i, t: 'thin', dir }));   // thinner only where the background shows under it
-      if (!an.emblem) [10, -10].forEach((dh) => K.push({ on: 'stripe', i, t: 'color', dh }));
-    });
+    // stripes: always possible (tried after the picture, e.g. when a round picture looks the same turned over)
+    an.stripes.forEach((st, i) => K.push({ on: 'stripe', i, t: 'thin', dir: 1 }));
     return K;
   }
 
@@ -165,22 +170,53 @@
     if (!pool.length) { run.used.clear(); pool = all; }
     const c = pick(pool); run.used.add(c.c); return c;
   }
+  /* Fallback on the picture itself: find a border between two plain stripes (rows or columns of one colour)
+     and move it by a twentieth of the flag – the first stripe gets that much wider. Only where the second
+     stripe is plain for that whole width, so nothing else in the flag is touched. */
+  function widenBand(img) {
+    const W = 320, H = 240, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, W, H);
+    const d = x.getImageData(0, 0, W, H), p = d.data, M = 6;   // M: keep away from the soft edge between two stripes
+    const at = (i, j) => (j * W + i) * 4;
+    const same = (a, b) => Math.abs(p[a] - p[b]) + Math.abs(p[a + 1] - p[b + 1]) + Math.abs(p[a + 2] - p[b + 2]) < 24;
+    const plain = (vert, n) => { const L = vert ? H : W, a = vert ? at(n, 0) : at(0, n); for (let m = 0; m < L; m += 2) if (!same(a, vert ? at(n, m) : at(m, n))) return false; return true; };
+    const px = (vert, n) => (vert ? at(n, 0) : at(0, n));
+    const opts = [];
+    [false, true].forEach((vert) => {
+      const L = vert ? W : H, k = Math.round(L * 0.05);
+      for (let n = M; n < L - k - M - 1; n++) {
+        if (!plain(vert, n - M + 1) || plain(vert, n + 1) && same(px(vert, n - M + 1), px(vert, n + 1))) continue;
+        // n..n+M: the soft edge; after it, the next stripe must be plain and one colour for k more lines
+        let ok = plain(vert, n + M) && !same(px(vert, n - M + 1), px(vert, n + M));
+        for (let t = M; t <= M + k && ok; t++) ok = plain(vert, n + t) && same(px(vert, n + M), px(vert, n + t));
+        if (ok) { opts.push({ vert, src: n - M + 1, from: n - M + 2, to: n + k }); n += M + k; }
+      }
+    });
+    if (!opts.length) return null;
+    const o = pick(opts), L2 = o.vert ? H : W;
+    for (let n = o.from; n <= o.to; n++) for (let m = 0; m < L2; m++) {
+      const a = o.vert ? at(o.src, m) : at(m, o.src), b = o.vert ? at(n, m) : at(m, n);
+      p[b] = p[a]; p[b + 1] = p[a + 1]; p[b + 2] = p[a + 2];
+    }
+    x.putImageData(d, 0, 0); return c.toDataURL('image/png');
+  }
   // harder as Tom goes further: the difference gets smaller (but always really there)
   async function makeFor(c, st) {
     const an = await analyse(c.c); if (!an) return null;
     try {
       const base = await loadImg(toUrl(an.live)); if (!base) return null;
-      const bp = pixels(base), lo = Math.max(0.016, 0.04 - st * 0.002), hi = lo * 3;   // never too small to see
+      const bp = pixels(base), lo = 0.0015, hi = 0.2;   // visible, but small (the kinds themselves keep it small)
       const mix = (a) => a.sort(() => Math.random() - 0.5), K = kinds(an);
       const opts = [...mix(K.filter((k) => k.on === 'emblem')), ...mix(K.filter((k) => k.on !== 'emblem'))].slice(0, 12), got = [];
       for (const kd of opts) {
         const url = toUrl(variant(an, kd)), img = await loadImg(url); if (!img) continue;
-        const d = diff(bp, pixels(img)); if (d >= 0.012) got.push({ url, d, kd });
+        const d = diff(bp, pixels(img)); if (d >= lo) got.push({ url, d, kd });   // (a symmetric picture turned over is no difference – skipped)
         if (got.some((x) => x.d >= lo && x.d <= hi)) break;
       }
+      if (!got.length) { const w = widenBand(base); if (w) got.push({ url: w, d: lo, kd: { on: 'band' } }); }   // stripes drawn together with the rest
       if (!got.length) return null;
       const ok = got.filter((x) => x.d >= lo && x.d <= hi), ch = ok.length ? pick(ok) : got.sort((a, b) => Math.abs(a.d - lo) - Math.abs(b.d - lo))[0];
-      return { c, url: ch.url, d: ch.d, kd: ch.kd };
+      return { c, url: ch.url, d: ch.d, kd: ch.kd, base: toUrl(an.live) };   // base: the same flag drawn edge to edge, like the odd one
     } catch (e) { return null; } finally { an.host.remove(); }
   }
   async function makeRound() {
@@ -250,7 +286,7 @@
       const box = grid.getBoundingClientRect();
       const L = layout(box.width, box.height), odd = Math.floor(Math.random() * L.n);
       grid.style.setProperty('--cols', L.cols); grid.style.setProperty('--w', L.w + 'px'); grid.style.setProperty('--g', L.g + 'px');
-      grid.innerHTML = Array.from({ length: L.n }, (_, i) => `<button class="od-flag" data-i="${i}" style="--d:${(Math.random() * 0.35).toFixed(2)}s"><span class="od-in"><img src="flags/${q.c.c}.svg" alt="" draggable="false"></span></button>`).join('');
+      grid.innerHTML = Array.from({ length: L.n }, (_, i) => `<button class="od-flag" data-i="${i}" style="--d:${(Math.random() * 0.35).toFixed(2)}s"><span class="od-in"><img src="${q.base || `flags/${q.c.c}.svg`}" alt="" draggable="false"></span></button>`).join('');
       const flags = [...grid.querySelectorAll('.od-flag')];
       flags[odd].querySelector('img').src = q.url;   // the one that is a little different
       q.oddEl = flags[odd]; r.q = q;
@@ -403,6 +439,7 @@
       $('od-home').onclick = () => { KQ.Audio.play('click'); this.close(); };
     },
     _run() { return run; },
+    _an(code) { return analyse(code).then((an) => { if (!an) return null; const K = kinds(an); const r = { emblem: an.emblem && { n: an.emblem.els.length, whole: an.emblem.whole, u: an.emblem.u }, stripes: an.stripes.length, K: K.map((k) => k.t + (k.j ?? k.i ?? '')) }; an.host.remove(); return r; }); },
     _make(code, st = 0) { return makeFor(KQ.COUNTRIES.find((c) => c.c === code), st); },
   };
   window.KQ = window.KQ || {};

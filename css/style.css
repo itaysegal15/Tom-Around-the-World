@@ -1707,3 +1707,6 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 .sec-say svg { width: 62%; height: 62%; }
 .sec-say:active { translate: 0 2px; box-shadow: 0 1px 0 #1b5fa8; }
 .sh-dev { flex: none; height: 34px; padding: 0 12px; border-radius: 999px; background: #ff5fa2; color: #fff; font-weight: 800; box-shadow: 0 3px 0 #a3144f; }
+/* odd flag: every flag – the odd one too – fills exactly the same frame, edge to edge (no side margins, same width) */
+.od-in { position: absolute; inset: 0; display: block; overflow: hidden; }
+.od-in img { width: 100%; height: 100%; object-fit: fill; display: block; }

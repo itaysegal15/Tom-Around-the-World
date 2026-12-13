@@ -253,7 +253,7 @@
         KQ.FX.fireworks(innerWidth * 0.5, innerHeight * 0.35); KQ.FX.confetti(cx, cy, 60);
         KQ.Coins.earn(KQ.SHOP.earn.correct, cx, cy);
         this.cheer(); this.fans();
-        const m = rand(msgs.success); this.msg(m.text, 'good');
+        const m = game.fresh('success', msgs.success); this.msg(m.text, 'good');
         await KQ.Voice.say(m);
         await sleep(400);
         if (run === r && r.score % 15 === 0) await this.reachPlanet(r.score / 15);   // every 15 flags: on to the next planet
@@ -264,7 +264,7 @@
         flags.forEach((f) => f.dataset.c === r.target.c ? f.classList.add('right') : f !== got && f.classList.add('gone'));
         KQ.Audio.play('wrong'); setTimeout(() => KQ.Audio.play('heart'), 180);
         $('fc-player').animate([{ translate: '0 0' }, { translate: '-12px 0' }, { translate: '10px 0' }, { translate: '0 0' }], { duration: 400 });
-        const m = rand(msgs.failure); this.msg(m.text, 'bad');
+        const m = game.fresh('failure', msgs.failure); this.msg(m.text, 'bad');
         await KQ.Voice.say(m);
         await sleep(500);
         if (r.hearts <= 0) return this.over();
