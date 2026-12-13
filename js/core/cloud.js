@@ -18,8 +18,15 @@
       KQ.Store.onSave = () => this.later();
       addEventListener('visibilitychange', () => { if (document.hidden && wantUp) this.upload(true); });
     },
-    // (inside the Android app Google's sign-in window doesn't open: there the app signs in itself – coming soon)
-    on() { return !!(window.KOBI_CONFIG.cloud || {}).clientId && !/TomApp/.test(navigator.userAgent); },
+    // inside the Android app Google's sign-in window can't open: the app signs in itself (window.TomAndroid)
+    native() { return !!window.TomAndroid; },
+    on() { return !!(window.KOBI_CONFIG.cloud || {}).clientId && (this.native() || !/TomApp/.test(navigator.userAgent)); },
+    // the app's answer: a token, or null (not signed in / said no)
+    _native(t) {
+      const res = this._nres; this._nres = null;
+      if (t) { token = t; tokenUntil = Date.now() + 50 * 60000; LS.set('kq-cloud', '1'); }
+      if (res) res(!!t);
+    },
     linked() { return LS.get('kq-cloud') === '1'; },
     lastSync() { return +(LS.get('kq-cloud-at') || 0); },
 
@@ -32,6 +39,11 @@
     connect(silent) {
       if (!this.on()) return Promise.resolve(false);
       if (token && Date.now() < tokenUntil - 60000) return Promise.resolve(true);
+      if (this.native()) return new Promise((res) => {
+        if (this._nres) this._nres(false);
+        this._nres = res; setTimeout(() => { if (this._nres === res) { this._nres = null; res(false); } }, 120000);
+        try { window.TomAndroid.signIn(!silent || !this.linked()); } catch (e) { this._nres = null; res(false); }
+      });
       return this.loadGis().then(() => new Promise((res) => {
         client = google.accounts.oauth2.initTokenClient({
           client_id: window.KOBI_CONFIG.cloud.clientId, scope: SCOPE,

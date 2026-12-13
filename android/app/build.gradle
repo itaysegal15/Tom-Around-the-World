@@ -6,9 +6,19 @@ android {
         applicationId 'com.itaysegal.tomworld'
         minSdk 24
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode (System.getenv('BUILD_NUMBER') ?: '1') as Integer   // grows every build, so updates install over the app
+        versionName '1.' + (System.getenv('BUILD_NUMBER') ?: '0')
     }
-    buildTypes { debug { minifyEnabled false } }
+    // the app's own fixed key (GitHub secret ANDROID_KEYSTORE): every build is signed the same way,
+    // so an update installs over the app, and Google sign-in knows it (its SHA-1 is in Google Cloud)
+    def ks = file('tom.jks')
+    signingConfigs {
+        if (ks.exists()) { tom { storeFile ks; storePassword 'tomworld'; keyAlias 'tom'; keyPassword 'tomworld' } }
+    }
+    buildTypes { debug { minifyEnabled false; if (ks.exists()) signingConfig signingConfigs.tom } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    // Google sign-in for the backup in the parent's Google Drive (only the game's hidden app folder)
+    implementation 'com.google.android.gms:play-services-auth:21.2.0'
 }

@@ -11,7 +11,14 @@ import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
+import com.google.android.gms.auth.api.identity.AuthorizationRequest;
+import com.google.android.gms.auth.api.identity.AuthorizationResult;
+import com.google.android.gms.auth.api.identity.Identity;
+import com.google.android.gms.common.api.Scope;
+import org.json.JSONObject;
+import java.util.Collections;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -20,6 +27,43 @@ import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
     private static final String URL = "https://itaysegal15.github.io/Tom-Around-the-World/";
     private WebView web;
+    private static final int SIGN_IN = 7;
+    private static final String DRIVE_APPDATA = "https://www.googleapis.com/auth/drive.appdata";
+
+    /** The game asks for a Google token for the backup (window.TomAndroid.signIn); the answer goes to KQ.Cloud._native. */
+    public class Bridge {
+        @JavascriptInterface public void signIn(final boolean interactive) { runOnUiThread(() -> authorize(interactive)); }
+    }
+
+    private void authorize(boolean interactive) {
+        AuthorizationRequest req = AuthorizationRequest.builder()
+            .setRequestedScopes(Collections.singletonList(new Scope(DRIVE_APPDATA))).build();
+        Identity.getAuthorizationClient(this).authorize(req)
+            .addOnSuccessListener(res -> {
+                if (res.hasResolution()) {
+                    if (!interactive || res.getPendingIntent() == null) { answer(null); return; }
+                    try { startIntentSenderForResult(res.getPendingIntent().getIntentSender(), SIGN_IN, null, 0, 0, 0); }
+                    catch (Exception e) { answer(null); }
+                } else answer(res.getAccessToken());
+            })
+            .addOnFailureListener(e -> answer(null));
+    }
+
+    @Override
+    protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code != SIGN_IN) return;
+        try {
+            AuthorizationResult r = Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(data);
+            answer(r.getAccessToken());
+        } catch (Exception e) { answer(null); }
+    }
+
+    private void answer(String token) {
+        if (web == null) return;
+        String t = token == null ? "null" : JSONObject.quote(token);
+        web.evaluateJavascript("window.KQ && KQ.Cloud && KQ.Cloud._native && KQ.Cloud._native(" + t + ")", null);
+    }
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -39,7 +83,8 @@ public class MainActivity extends Activity {
         s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " TomApp/1");
+        s.setUserAgentString(s.getUserAgentString() + " TomApp/2");
+        web.addJavascriptInterface(new Bridge(), "TomAndroid");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
