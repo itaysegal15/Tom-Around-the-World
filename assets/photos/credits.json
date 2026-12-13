@@ -234,5 +234,29 @@
  "notredame": {
   "page": "https://en.wikipedia.org/wiki/Notre-Dame_de_Paris",
   "file": "https://commons.wikimedia.org/wiki/File:Notre-Dame_de_Paris,_4_October_2017.jpg"
+ },
+ "amazon": {
+  "page": "https://en.wikipedia.org/wiki/Amazon_rainforest",
+  "file": "https://commons.wikimedia.org/wiki/File:Amazon17_(5641020319).jpg"
+ },
+ "iguazu": {
+  "page": "https://en.wikipedia.org/wiki/Iguazu_Falls",
+  "file": "https://commons.wikimedia.org/wiki/File:Aerial_Foz_de_Igua\u00e7u_26_Nov_2005.jpg"
+ },
+ "halong": {
+  "page": "https://en.wikipedia.org/wiki/H%E1%BA%A1_Long_Bay",
+  "file": "https://commons.wikimedia.org/wiki/File:Ha_Long_Bay_in_2019.jpg"
+ },
+ "komodo": {
+  "page": "https://en.wikipedia.org/wiki/Komodo_National_Park",
+  "file": "https://commons.wikimedia.org/wiki/File:Komodo_dragon_at_Komodo_National_Park.jpg"
+ },
+ "jeju": {
+  "page": "https://en.wikipedia.org/wiki/Hallasan",
+  "file": "https://commons.wikimedia.org/wiki/File:Hallasan_Above.jpg"
+ },
+ "puerto": {
+  "page": "https://en.wikipedia.org/wiki/Puerto_Princesa_Subterranean_River_National_Park",
+  "file": "https://commons.wikimedia.org/wiki/File:Puerto-Princesa_Subterranean_River_National_Park-112012.jpg"
  }
 }
