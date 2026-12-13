@@ -217,7 +217,7 @@
         { title: 'תפוס את הדגל', main: 'catchm', ids: ['s-first-catch', 's-cstreak10', 's-cstreak30', 's-cstreak50', 's-record-catch', 's-catch-asia', 's-catch-africa', 's-catch-europe', 's-catch-america', 's-chars3', 's-charsall', 's-loyal'] },
         { title: 'מסע האותיות בחלל', main: 'letters', ids: ['s-first-letters', 's-lstreak10', 's-lstreak20', 's-lstreak30', 's-record-letters', 's-letters-asia', 's-letters-africa', 's-letters-europe', 's-letters-america'] },
         { title: 'מצא את היוצא דופן', main: 'odd', ids: ['s-first-odd', 's-ostreak10', 's-ostreak30', 's-ostreak50', 's-record-odd', 's-odd-asia', 's-odd-africa', 's-odd-europe', 's-odd-america'] },
-        { title: 'טיול חופשי', ids: ['s-fanimals10', 's-fanimals20', 's-fanimals30', 's-fvisit10', 's-fvisit20', 's-fvisit30'] },
+        { title: 'טיול חופשי', ids: ['s-fanimals10', 's-fanimals20', 's-fanimals30', 's-fvisit10', 's-fvisit20', 's-fvisit30', 's-food10', 's-food30', 's-food50', 's-foodall'] },
         { title: 'דמויות שמצאתי', ids: ['s-gefen', 's-kirby', 's-dixie', 's-roko', 's-friends', 's-mario', 's-astro', 's-sonic', 's-chase', 's-rizzy', 's-lemming', 's-sponge', 's-spyro', 's-crash', 's-guests', 's-shooting', 's-ufo', 's-mystery'] },
         { title: 'אספנות', ids: ['s-coins500', 's-coins2000', 's-coins5000', 's-stickers5', 's-stickers10', 's-stickers50', 's-stickers100', 's-statues5', 's-statues10', 's-statues', 's-wonders', 's-nature', 's-roomcolors', 's-shipcolors', 's-pass50', 's-pass100', 's-continents', 's-allafrica', 's-alleurope', 's-allasia', 's-allamerica', 's-alloceania', 's-world'] },
         { title: 'סודות ומשחקים בחללית', ids: ['s-saturn', 's-basket', 's-dj', 's-scope', 's-oceans', 's-fetch'] },

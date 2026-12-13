@@ -19,6 +19,9 @@ T.update({'dome': 'Dome of the Rock', 'deadsea': 'Dead Sea', 'masada': 'Masada',
      'londoneye': 'London Eye', 'notredame': 'Notre-Dame de Paris'})
 T.update({'amazon': 'Amazon rainforest', 'iguazu': 'Iguazu Falls', 'halong': 'Hạ Long Bay', 'komodo': 'Komodo National Park', 'jeju': 'Hallasan',
      'puerto': 'Puerto Princesa Subterranean River National Park'})
+# animals and foods of the free trip (made by gen/foods.py): an-<id>, fd-<id>
+_pt = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'photo-titles.json')
+if os.path.exists(_pt): T.update(json.load(open(_pt)))
 UA = {'User-Agent': 'TomAroundTheWorld/1.0 (kids game; github.com/itaysegal15)'}
 os.makedirs('assets/photos', exist_ok=True)
 def get(url):

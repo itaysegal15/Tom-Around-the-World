@@ -1710,3 +1710,16 @@ body.catch-on #collection, body.catch-on #solar { z-index: 68; }
 /* odd flag: every flag – the odd one too – fills exactly the same frame, edge to edge (no side margins, same width) */
 .od-in { position: absolute; inset: 0; display: block; overflow: hidden; }
 .od-in img { width: 100%; height: 100%; object-fit: fill; display: block; }
+/* animal / food card: a real photo on top */
+.lm-bubble .lmb-photo { display: block; width: 100%; height: clamp(80px, 30dvh, 150px); object-fit: cover; border-radius: 12px; margin: 10px 0 6px; background: #eef2ff; }
+.landmark.food .an-emoji { filter: drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff); }
+/* passport: three parts – countries, animals, foods */
+.pp-tabs { display: flex; gap: 8px; justify-content: center; margin: 6px 0 4px; }
+.pp-tab { padding: 4px 14px; border-radius: 999px; background: rgba(255,255,255,.12); color: #fff; font: 400 clamp(15px, 4.8dvh, 20px) var(--display); }
+.pp-tab b { color: var(--gold); } .pp-tab small { opacity: .7; font-size: .7em; }
+.pp-tab.on { background: var(--gold); color: #3a2600; box-shadow: 0 3px 0 #a8701a; } .pp-tab.on b { color: #3a2600; }
+.pp-grid.items .stamp.item { border-radius: 16px; aspect-ratio: auto; border-style: solid; padding: 4px; }
+.stamp.item .it-pic { width: 100%; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: #eef2ff; }
+.stamp.item .it-pic img { width: 100%; height: 100%; object-fit: cover; }
+.stamp.item .it-pic b { font-size: 34px; }
+.pp-hint { font: 400 18px var(--display); color: #fff; text-align: center; padding: 20px; grid-column: 1 / -1; }

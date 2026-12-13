@@ -13,7 +13,7 @@
     const s = d.stats;
     if (s.coins == null) s.coins = d.coins || 0;          // coins collected so far (spending doesn't lower it)
     ['catchTotal', 'baskets', 'fetch'].forEach((k) => { if (s[k] == null) s[k] = 0; });
-    ['catchChars', 'songs', 'scope', 'oceans', 'days', 'freeAnimals', 'freeCountries'].forEach((k) => { if (!s[k]) s[k] = {}; });
+    ['catchChars', 'songs', 'scope', 'oceans', 'days', 'freeAnimals', 'freeCountries', 'freeFoods'].forEach((k) => { if (!s[k]) s[k] = {}; });
     return s;
   };
   const n = (o) => Object.keys(o).length;
@@ -35,6 +35,8 @@
     ['s-world', () => game.countries && passport().length >= game.countries.length],   // the passport is full (any game)
     ['s-fanimals10', (s) => n(s.freeAnimals) >= 10], ['s-fanimals20', (s) => n(s.freeAnimals) >= 20], ['s-fanimals30', (s) => n(s.freeAnimals) >= 30],
     ['s-fvisit10', (s) => n(s.freeCountries) >= 10], ['s-fvisit20', (s) => n(s.freeCountries) >= 20], ['s-fvisit30', (s) => n(s.freeCountries) >= 30],
+    ['s-food10', (s) => n(s.freeFoods) >= 10], ['s-food30', (s) => n(s.freeFoods) >= 30], ['s-food50', (s) => n(s.freeFoods) >= 50],
+    ['s-foodall', (s) => n(s.freeFoods) >= Object.keys(KQ.FOODS || {}).length],
     ['s-guests', () => KQ.Guests && KQ.Guests.list.every((g) => !g.moon || game.store.hasMoon(g.moon))],
   ];
   // every country of this continent is in the passport

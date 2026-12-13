@@ -248,19 +248,43 @@
       const d = game.store.data, set = new Set(Object.keys(d.found || {}));
       return game.countries.filter((c) => set.has(c.c)).sort((a, b) => a.he.localeCompare(b.he, 'he'));
     },
-    openPassport(game, panelId = 'crew-panel', cardId = 'crew-card') {
-      KQ.Audio.play('click'); KQ.Voice.say('הדרכון של תום!');
-      const list = this.discovered(game), I = KQ.Art.ICON;
-      const conts = new Set(list.map((c) => c.r));
+    // what Tom met in the free trip: animals (kept by name) and foods (by id)
+    metAnimals(game) {
+      const names = Object.keys((game.store.data.stats || {}).freeAnimals || {}), seen = new Set();
+      return Object.entries(KQ.ANIMALS || {}).filter(([id, a]) => names.includes(a.name) && !seen.has(a.name) && seen.add(a.name)).map(([id, a]) => Object.assign({ type: 'animal', id }, a));
+    },
+    metFoods(game) {
+      const ids = (game.store.data.stats || {}).freeFoods || {};
+      return Object.entries(KQ.FOODS || {}).filter(([id]) => ids[id]).map(([id, f]) => Object.assign({ type: 'food', id }, f));
+    },
+    // Tom's passport, in three parts: countries (from the games), animals and foods (from the free trip)
+    openPassport(game, panelId = 'crew-panel', cardId = 'crew-card', tab = 'countries') {
+      KQ.Audio.play('click'); document.querySelectorAll('.lm-bubble').forEach((b) => b.remove()); if (tab === 'countries') KQ.Voice.say('הדרכון של תום!');
+      const list = this.discovered(game), I = KQ.Art.ICON, animals = this.metAnimals(game), foods = this.metFoods(game);
+      const allAnimals = new Set(Object.values(KQ.ANIMALS || {}).map((a) => a.name)).size, allFoods = Object.keys(KQ.FOODS || {}).length;
+      const tabs = [['countries', 'מדינות', list.length, game.countries.length], ['animals', 'חיות', animals.length, allAnimals], ['foods', 'מאכלים', foods.length, allFoods]];
+      const item = (x, i) => `<button class="stamp item" data-t="${x.type}" data-id="${x.id}" style="--r:${((i * 37) % 17) - 8}deg"><span class="it-pic"><img src="assets/photos/${x.type === 'food' ? 'fd' : 'an'}-${x.id}.jpg" alt="" onerror="this.replaceWith(Object.assign(document.createElement('b'),{textContent:'${x.emoji}'}))"></span><span>${x.name}</span></button>`;
+      const body = tab === 'countries'
+        ? (list.length ? list.map((c, i) => `<button class="stamp" data-c="${c.c}" style="--r:${((i * 37) % 17) - 8}deg"><img src="flags/${c.c}.svg" alt=""><span>${c.he}</span></button>`).join('') : `<div class="pp-empty">${I.globe}</div>`)
+        : ((tab === 'animals' ? animals : foods).map(item).join('') || `<div class="pp-empty pp-hint">${tab === 'animals' ? 'בטיול החופשי לוחצים על חיה – והיא נכנסת לכאן!' : 'בטיול החופשי לוחצים על מאכל – והוא נכנס לכאן!'}</div>`);
       const p = $(panelId);
       p.innerHTML = `<button class="fc-close" id="cp-close" aria-label="סגירה">${I.close}</button>
-        <div class="pp-head"><span class="ico">${I.passport}</span><h3>הדרכון של ${window.KOBI_CONFIG.player.nickname}</h3><span class="pp-count"><b>${list.length}</b> מדינות מתוך ${game.countries.length}</span></div>
-        <div class="pp-grid">${list.length ? list.map((c, i) => `<button class="stamp" data-c="${c.c}" style="--r:${((i * 37) % 17) - 8}deg"><img src="flags/${c.c}.svg" alt=""><span>${c.he}</span></button>`).join('') : `<div class="pp-empty">${I.globe}</div>`}</div>`;
-      p.hidden = false; p.classList.remove('in'); void p.offsetWidth; p.classList.add('in');
-      $('cp-close').onclick = () => { KQ.Audio.play('click'); p.hidden = true; $(cardId).hidden = true; KQ.Voice.stop(); };
-      p.querySelectorAll('.stamp').forEach((b) => b.onclick = () => {
+        <div class="pp-head"><span class="ico">${I.passport}</span><h3>הדרכון של ${window.KOBI_CONFIG.player.nickname}</h3></div>
+        <div class="pp-tabs">${tabs.map(([id, name, n, all]) => `<button class="pp-tab ${id === tab ? 'on' : ''}" data-tab="${id}">${name} <b>${n}</b><small>/${all}</small></button>`).join('')}</div>
+        <div class="pp-grid ${tab !== 'countries' ? 'items' : ''}">${body}</div>`;
+      p.hidden = false; if (!p.classList.contains('in')) { p.classList.remove('in'); void p.offsetWidth; p.classList.add('in'); }
+      $('cp-close').onclick = () => { KQ.Audio.play('click'); p.hidden = true; $(cardId).hidden = true; KQ.Voice.stop(); document.querySelectorAll('.lm-bubble').forEach((b) => b.remove()); };
+      p.querySelectorAll('.pp-tab').forEach((b) => b.onclick = () => {
+        document.querySelectorAll('.lm-bubble').forEach((x) => x.remove()); KQ.Voice.stop();
+        this.openPassport(game, panelId, cardId, b.dataset.tab); KQ.Voice.say(b.textContent.replace(/[\d/]+/g, '').trim() + '!');
+      });
+      p.querySelectorAll('.stamp:not(.item)').forEach((b) => b.onclick = () => {
         KQ.Audio.play('pop');
         KQ.Free.renderCard($(cardId), game.byCode[b.dataset.c], { onClose: () => { $(cardId).hidden = true; } });
+      });
+      p.querySelectorAll('.stamp.item').forEach((b) => b.onclick = () => {
+        const src = b.dataset.t === 'food' ? KQ.FOODS[b.dataset.id] : KQ.ANIMALS[b.dataset.id];
+        KQ.Free.landmarkFact(Object.assign({ type: b.dataset.t, id: b.dataset.id }, src), b);
       });
     },
 

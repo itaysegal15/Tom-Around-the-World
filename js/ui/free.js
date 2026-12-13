@@ -193,15 +193,25 @@
     },
 
     // ------------------------------------------------------------------ landmarks
-    // the country's typical animals (1–3) stand on it; tap one to hear about it
+    /* the country's typical animals and foods stand on it; tap one to hear about it.
+       At most 4 (2 on a small country), at least one of each kind when the country has both,
+       and the rest from the kind it has more of. */
+    items(c) {
+      const an = ((KQ.COUNTRY_ANIMALS || {})[c.c] || []).map((x) => { const e = typeof x === 'string' ? { id: x } : x, base = KQ.ANIMALS[e.id];
+        return base && Object.assign({ type: 'animal', id: e.id }, base, e.fact ? { fact: e.fact } : {}); }).filter(Boolean);
+      const fd = ((KQ.COUNTRY_FOODS || {})[c.c] || []).map((id) => KQ.FOODS[id] && Object.assign({ type: 'food', id }, KQ.FOODS[id])).filter(Boolean);
+      const max = map.countryPx && map.countryPx(c) < 40 ? 2 : 4;
+      const out = [];
+      if (an.length) out.push(an.shift()); if (fd.length) out.push(fd.shift());
+      while (out.length < max && (an.length || fd.length)) out.push((an.length >= fd.length ? an : fd).shift());
+      return out.slice(0, max);
+    },
     showLandmarks(c) {
-      const ids = (KQ.COUNTRY_ANIMALS || {})[c.c] || [], gi = (KQ.GEOINFO || {})[c.c]; if (!gi) return;
-      const n = ids.length, gap = Math.min(78, innerWidth * 0.1);
-      ids.forEach((x, i) => {
-        const e = typeof x === 'string' ? { id: x } : x, base = KQ.ANIMALS[e.id]; if (!base) return;
-        const a = Object.assign({}, base, e.fact ? { fact: e.fact } : {});   // this country's own story, when it has one
+      const gi = (KQ.GEOINFO || {})[c.c]; if (!gi) return;
+      const list = this.items(c), n = list.length, gap = Math.min(78, innerWidth * 0.1);
+      list.forEach((a, i) => {
         const el = document.createElement('button');
-        el.className = 'landmark animal';
+        el.className = 'landmark animal' + (a.type === 'food' ? ' food' : '');
         el.innerHTML = `<span class="an-emoji">${a.emoji}</span>`;
         el.setAttribute('aria-label', a.name);
         $('overlay').appendChild(el);
@@ -218,13 +228,14 @@
     },
     landmarks() { return landmarkEls.map((l) => l.el); },
     landmarkFact(l, el) {
-      KQ.Ach.mark('freeAnimals', l.name);   // different animals met in the free trip (all trips) -> 10 / 20 / 30
+      if (l.type === 'food') KQ.Ach.mark('freeFoods', l.id); else KQ.Ach.mark('freeAnimals', l.name);   // met in the free trip (all trips) -> moons, passport
       KQ.Audio.play('sparkle');
       document.querySelectorAll('.lm-bubble').forEach((b) => b.remove());
       const r = el.getBoundingClientRect();
       const b = document.createElement('div');
       b.className = 'lm-bubble';
       b.innerHTML = `<button class="lmb-x" aria-label="סגירה">${KQ.Art.ICON.close}</button><button class="lmb-say" aria-label="להקריא שוב">${KQ.Art.ICON.speaker}</button>
+        ${l.id ? `<img class="lmb-photo" src="assets/photos/${l.type === 'food' ? 'fd' : 'an'}-${l.id}.jpg" alt="" onerror="this.remove()">` : ''}
         <b>${esc(l.name)}</b>${l.kind ? `<i>${esc(l.kind)}</i>` : ''}<span>${esc(l.fact)}</span>`;
       $('app').appendChild(b);
       // always fully on the screen and below the top toolbar: above the animal if it fits, else below it
