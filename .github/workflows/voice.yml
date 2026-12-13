@@ -30,7 +30,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install edge-tts
-      - run: which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - run: which ffmpeg || (sudo rm -f /etc/apt/sources.list.d/microsoft*; sudo apt-get update || true; sudo apt-get install -y ffmpeg)
       - run: python tools/make-voice.py
         timeout-minutes: 330
         env:
