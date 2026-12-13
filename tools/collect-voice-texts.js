@@ -28,7 +28,7 @@ KQ.SOLAR.forEach((b) => { add(b.name + '!'); b.facts.forEach((f) => add(f, null,
 // shop, spaceship room and surprise guests
 add('החנות של ' + C.player.nickname + '!');
 const names = new Map(countries.map((c) => [c.c, (C.nameOverrides || {})[c.c] || c.he]));
-KQ.SHOP.statues.forEach((s) => { add(s.name + '!'); add('נמצא ב' + names.get(s.country) + '.', null, 'info'); add(s.fact, null, 'info'); add('קנית ' + s.name + '!'); });
+[...KQ.SHOP.statues, ...(KQ.SHOP.nature || [])].forEach((s) => { add(s.name + '!'); add('נמצא ב' + names.get(s.country) + (s.city ? ', ' + s.city : '') + '.', null, 'info'); add(s.fact, null, 'info'); add('קנית ' + s.name + '!'); });
 KQ.SHOP.colors.forEach((c) => { add(c.name + '!'); add('קנית ' + c.name + '!'); });
 KQ.SHOP.wonders.forEach((s) => { add(s.name + '!'); add('נמצא ב' + names.get(s.country) + '.', null, 'info'); add(s.fact, null, 'info'); add('קנית ' + s.name + '!'); });
 KQ.SHOP.shipColors.forEach((c) => { add(c.name + '!'); add('קנית ' + c.name + '!'); });

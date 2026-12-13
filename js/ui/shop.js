@@ -103,14 +103,14 @@
             : it.art()}</div>
           <div class="it-info">
             <h2>${esc(it.name)}</h2>
-            ${c ? `<div class="it-country"><img src="flags/${c.c}.svg" alt=""><span>נמצא ב${esc(c.he)}</span></div>` : ''}
+            ${c ? `<div class="it-country"><img src="flags/${c.c}.svg" alt=""><span>נמצא ב${esc(c.he)}${it.city ? ', ' + esc(it.city) : ''}</span></div>` : ''}
             ${it.fact ? `<p class="it-fact">${esc(it.fact)}</p>` : ''}
             <div class="it-actions">${action}<button class="speak-btn" id="it-say" aria-label="הקראה">${A.ICON.speaker}</button></div>
           </div></div>`;
       KQ.Screens.show('item');
       const say = () => {
         const parts = [{ text: it.name + '!' }];
-        if (c) parts.push({ text: 'נמצא ב' + c.he + '.' });
+        if (c) parts.push({ text: 'נמצא ב' + c.he + (it.city ? ', ' + it.city : '') + '.' });
         if (it.fact) parts.push({ text: it.fact });
         $('it-say').classList.add('talking');
         KQ.Voice.sequence(parts, null, { pause: 300 }).then(() => $('it-say') && $('it-say').classList.remove('talking'));
