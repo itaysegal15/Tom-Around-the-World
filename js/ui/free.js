@@ -52,7 +52,9 @@
       // the regular top bar (pause, music, sound, coins, moons) + Tom's passport; the trip's own buttons on the right
       $('hud').hidden = false; $('bar').hidden = true; $('free').hidden = false;
       document.body.classList.add('free-on');
-      const pass = $('f-pass'); if (pass && pass.parentNode !== $('hud')) $('hud').insertBefore(pass, $('moons-pill'));
+      // the passport in the bar like "my moons": its picture and how many countries are in it
+      $('pass-ico').innerHTML = KQ.Art.ICON.passport; $('pass-n').textContent = KQ.Crew.discovered(game).length;
+      $('pass-pill').hidden = false; $('pass-pill').onclick = () => { KQ.Audio.play('click'); this.openPassport(); };
       game.applySettings(); game.refreshHud();
       $('dev').hidden = true;
       map.active = true; map.interactive = true; map.highlight = 'outline';
@@ -72,14 +74,14 @@
     exit() {
       this.closeCard(); this.closePanel(); this.clearLandmarks();
       $('free').hidden = true; document.body.classList.remove('free-on');
-      const pass = $('f-pass'); if (pass && pass.parentNode === $('hud')) $('free').querySelector('.tools').appendChild(pass);
+      $('pass-pill').hidden = true;
       map.onTap = null; map.highlight = 'fill'; map.setVisited([]); map.setFlagMode(false);
     },
     syncButtons() {
       const s = game.store.data.settings;
       $('f-paint').querySelectorAll('button').forEach((b) => b.classList.toggle('on', (b.dataset.v === 'flags') === !!s.flagMap));
       $('f-view').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === (s.mapMode || 'globe')));
-      $('f-pass-n').textContent = Object.keys(game.store.data.found || {}).length;
+      $('f-pass-n').textContent = Object.keys(game.store.data.found || {}).length; if ($('pass-n')) $('pass-n').textContent = KQ.Crew.discovered(game).length;
     },
     setPaint(flags) {
       KQ.Audio.play('pop');

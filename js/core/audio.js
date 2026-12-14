@@ -5,7 +5,7 @@
   const state = { sfx: true, music: true, track: null, timer: null, step: 0, nextTime: 0 };
 
   function ensure() {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return ctx; }
+    if (ctx) { if (ctx.state === 'suspended' && !document.hidden) ctx.resume(); return ctx; }   // never wakes up in the background
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     ctx = new AC();

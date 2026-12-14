@@ -41,11 +41,12 @@
           <div class="room-ball" id="ball"></div>
         </div>
         <div class="menu-top crew-top">
-          <button class="hud-btn corner-btn crew-back" id="crew-back" aria-label="חזרה">${A.ICON.back}</button>
+          <button class="hud-btn corner-btn" id="crew-settings" aria-label="הגדרות">${A.ICON.gear}</button>
           <button class="shop-btn" id="crew-shop" aria-label="חנות"><span class="sb-ico">${KQ.Art.ICON.shop}</span>${KQ.Coins.pill()}</button>
           <button class="menu-tool pass" id="crew-pass" aria-label="הדרכון שלי">${A.ICON.passport}<b>${this.discovered(game).length}</b></button>
           <button class="menu-tool pass" id="crew-moons" aria-label="אוסף הירחים שלי">${A.ICON.moon}<b>${KQ.Screens.moonsHave(game)}</b></button>
           <button class="menu-tool" id="crew-records" aria-label="השיאים שלי">${A.ICON.trophy}</button>
+          <button class="menu-tool go-back" id="crew-back" aria-label="חזרה">${A.ICON.back}</button>
         </div>
         <div class="fpanel crew-panel" id="crew-panel" hidden></div>
         <aside class="fcard crew-card" id="crew-card" hidden></aside>`;
@@ -56,9 +57,16 @@
         KQ.Audio.play('pop'); b.classList.remove('wob'); void b.offsetWidth; b.classList.add('wob');
         KQ.Shop.openItem(KQ.Shop.find(b.dataset.id), { from: 'room' });
       });
-      $('crew-shop').onclick = () => KQ.Shop.open(game, () => this.open(game, true));
-      $('crew-pass').onclick = () => this.openPassport(game);
-      const above = () => document.body.classList.add('from-crew');   // the collection / records show above the room
+      $('crew-shop').onclick = () => { this.calm && this.calm(); KQ.Shop.open(game, () => this.open(game, true)); };
+      // opening something over the room: what was open in the room closes (a moon's words, an animal's
+      // window) and the speaker's party stops (its lights made the new screen stutter and flicker)
+      const calm = () => {
+        document.querySelectorAll('.moon-bubble, body > .lm-bubble, .scope-view').forEach((b) => b.remove());
+        const sp = document.querySelector('#crew #speaker'); if (sp && sp.classList.contains('on') && KQ.CrewToys.toggleMusic) KQ.CrewToys.toggleMusic();
+      };
+      this.calm = calm;
+      $('crew-pass').onclick = () => { calm(); this.openPassport(game); };
+      const above = () => { calm(); document.body.classList.add('from-crew'); };   // the collection / records show above the room
       $('crew-moons').onclick = () => { KQ.Audio.play('click'); above(); KQ.Screens.openCollection(game); };
       $('crew-records').onclick = () => { KQ.Audio.play('click'); above(); KQ.Screens.openRecords(game); };
       const besideShop = () => {
@@ -75,6 +83,8 @@
       requestAnimationFrame(besideShop); clearTimeout(this.passT); this.passT = setTimeout(besideShop, 400);
       this.besideShop = besideShop; if (!this.passResize) { this.passResize = true; addEventListener('resize', () => { if ($('crew-pass') && this.besideShop) this.besideShop(); }); }
       $('crew-back').onclick = () => { KQ.Audio.play('click'); this.close(); };
+      // the same top bar as the home screen: settings in the corner, "back" (green) where "read aloud" is there
+      $('crew-settings').onclick = () => { KQ.Audio.play('click'); calm(); document.body.classList.add('from-crew'); KQ.Screens.openSettings(game, () => document.body.classList.remove('from-crew')); };
       this.wheel(el.querySelector('.shelf-moons'), '.shelf-moon', 6, (b) => {
         const m = secrets.find((x) => x.id === b.dataset.id);
         b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin');

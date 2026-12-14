@@ -65,14 +65,25 @@
         if (c.id === 'tom') return `<img class="fc-face tom" src="assets/chars/tom-head.webp" alt="" draggable="false">`;
         // the whole character, not blown up (a close-up of these small pictures looked blocky)
         // in a happy / winning pose (cheer), each sized to look right in its square
-        const fr = c.g.cheer || c.g.stand || c.g.walk;
+        const fr = c.g.chooseFrame ? [c.g.chooseFrame] : c.g.cheer || c.g.stand || c.g.walk;
         const Z = { chase: [0.8, '50% 100%'], rizzy: [1.4, '50% 8%'] }[c.id] || [1, '50% 100%'];
         const tf = `scale(${Z[0] * (c.g.faceLeft ? -1 : 1)}, ${Z[0]})`;
-        return `<img class="fc-face g-img whole ${c.g.pixel ? 'pixel' : ''}" src="${P(fr[0])}" alt="" draggable="false" style="transform:${tf};transform-origin:${Z[1]}">`;
+        return `<img class="fc-face g-img whole ${c.g.pixel && !c.g.chooseFrame ? 'pixel' : ''}" src="${P(fr[0])}" alt="" draggable="false" style="transform:${tf};transform-origin:${Z[1]}">`;
       }
       if (c.id === 'tom') return TOM;
-      const frames = c.g[pose] || c.g.stand;
-      return `<img class="g-img ${c.g.pixel ? 'pixel' : ''}" src="${P(frames[0])}" alt="" draggable="false" style="${c.g.faceLeft ? 'transform:scaleX(-1)' : ''}">`;
+      const frames = this.frames(c, pose);
+      return `<img class="g-img ${c.g.pixel && !(pose === 'stand' && c.g.catchStand) ? 'pixel' : ''}" src="${P(frames[0])}" alt="" draggable="false" style="transform:${this.turn(c, pose)}">`;
+    },
+    // the track's own pictures: a standing pose / walk of its own where the general one didn't fit
+    frames(c, pose) {
+      if (pose === 'stand') return c.g.catchStand || c.g.stand;
+      if (pose === 'walk') return c.g.catchWalk || c.g.walk;
+      return c.g[pose] || c.g.stand;
+    },
+    // which way it looks: always to the right, where the flags come from
+    turn(c, pose) { return (c.g.faceLeft || (pose === 'stand' && c.g.standFlip)) ? 'scaleX(-1)' : 'none'; },
+    // how big each one is on the track, next to the others
+    size(c) { return ({ mario: 1 / 1.3, astro: 1 / 1.2, sonic: 1 / 1.2, crash: 1 / 1.1, chase: 1.5, rizzy: 1.12, lemming: 0.5 })[c.id] || 1;
     },
 
     // ---------------------------------------------------------------- choose a character
@@ -159,7 +170,7 @@
         <div class="fc-stands"><div class="fc-crowd" id="fc-crowd">${this.crowd()}</div><div class="fc-ask" id="fc-ask"></div></div>
         <div class="fc-field" id="fc-field"><div class="fc-lanes"><i></i><i></i><i></i></div>
           <div class="fc-stop" id="fc-stop"></div>
-          <div class="fc-player${c.g && c.g.small ? ' small' : ''}" id="fc-player"><div class="fc-look">${this.look(c, 'stand')}</div></div></div>
+          <div class="fc-player${c.g && c.g.small ? ' small' : ''}" id="fc-player"><div class="fc-look" style="scale:${this.size(c)}">${this.look(c, 'stand')}</div></div></div>
         <div class="fc-msg" id="fc-msg"></div>`;
       if (!resume) KQ.Ach.mark('catchChars', c.id, 1);   // games played with each character
       run = { c, score: resume ? resume.score : 0, hearts: resume ? resume.hearts : lives, used: new Set(resume ? resume.used : []), moons: (resume && resume.moons) || [], y: 0.5, moving: 0, raf: 0, dead: false };
@@ -184,13 +195,15 @@
       let i = 0;
       run.walkIv = setInterval(() => {
         if (!run || run.cheer) return;
-        const walking = performance.now() - run.moving < 350;   // no flicker on and off between finger moves
+        const walking = performance.now() - run.moving < 175;   // a short moment of walking after the finger stops
         p.classList.toggle('walking', walking);
         if (c.id === 'tom') return;
         const img = p.querySelector('img'); if (!img) return;
-        const frames = walking ? c.g.walk : c.g.stand;
+        const pose = walking ? 'walk' : 'stand', frames = this.frames(c, pose);
         i = (i + 1) % frames.length;
         img.src = P(frames[i % frames.length]);
+        img.style.transform = this.turn(c, pose);
+        img.classList.toggle('pixel', !!c.g.pixel && !(pose === 'stand' && c.g.catchStand));
       }, 120);
     },
     async round() {
@@ -311,14 +324,14 @@
     cheer() {
       const r = run, p = $('fc-player'); r.cheer = true;
       p.classList.add('cheer');
-      if (r.c.id !== 'tom') { const img = p.querySelector('img'); let i = 0; const fr = r.c.g.cheer; const iv = setInterval(() => { img.src = P(fr[i++ % fr.length]); }, 200); setTimeout(() => clearInterval(iv), 1400); }
+      if (r.c.id !== 'tom') { const img = p.querySelector('img'); let i = 0; const fr = r.c.g.cheer; img.style.transform = this.turn(r.c, 'cheer'); const iv = setInterval(() => { img.src = P(fr[i++ % fr.length]); }, 200); setTimeout(() => clearInterval(iv), 1400); }
       setTimeout(() => { if (run === r) { r.cheer = false; p.classList.remove('cheer'); } }, 1500);
     },
     pause() {
       const r = run; if (!r || r.paused) return;
       r.paused = true; KQ.Audio.play('click'); KQ.Voice.pause();   // the voice stops where it is
       const box = document.createElement('div'); box.className = 'fc-over fc-paused';
-      box.innerHTML = `<div class="modal-card"><h2>הפסקה</h2><div class="modal-actions"><button class="btn" id="fc-resume">${KQ.Art.ICON.play}<span>להמשיך</span></button><button class="btn small purple" id="fc-out">${KQ.Art.ICON.home}<span>יציאה</span></button></div></div>`;
+      box.innerHTML = `<div class="modal-card pause-card"><h2>הפסקה</h2><div class="pause-col"><button class="btn play" id="fc-resume">${KQ.Art.ICON.play}<span>ממשיכים!</span></button><button class="btn red" id="fc-out">${KQ.Art.ICON.home}<span>למסך הבית</span></button></div></div>`;
       el.appendChild(box);
       $('fc-resume').onclick = () => { KQ.Audio.play('click'); box.remove(); r.paused = false; KQ.Voice.resume(); };
       $('fc-out').onclick = () => { box.remove(); this.keep(); this.close(); };

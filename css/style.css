@@ -1299,7 +1299,7 @@ body.letters-on #collection, body.letters-on #solar { z-index: 68; }
 .crew .crew-tool { position: fixed; z-index: 6; display: grid; place-items: center; padding: 5px; border-radius: 12px; background: rgba(255,255,255,.12); border: 3px solid #ffd23f; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
 .crew .crew-tool svg { width: 100%; height: 100%; }
 .crew .crew-tool:active { transform: translateY(3px); }
-body.from-crew #collection, body.from-crew #records { z-index: 75; }
+body.from-crew #collection, body.from-crew #records, body.from-crew #settings { z-index: 75; }
 .progress .from.lt-from { background: none; box-shadow: none; width: 26px; height: 26px; display: grid; place-items: center; } .progress .from.lt-from svg { width: 100%; height: 100%; }
 /* ---- find the odd flag ---- */
 .screen.odd { z-index: 66; background: radial-gradient(ellipse at 30% 30%, #1f2f6e 0%, #0d123a 45%, #04030f 100%); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -1792,8 +1792,9 @@ body.free-on #f-home { display: none; }
 body.free-on #free .free-top { top: calc(var(--sat) + 6px); }
 body.free-on #free .free-top .tools { flex-wrap: nowrap; gap: 6px; max-width: none; }
 body.free-on #free .free-top .tool { flex: none; }
-body.free-on #free .free-top .tool { width: 42px; height: 42px; border-radius: 14px; }
-body.free-on #free .free-top .seg button { width: 40px; min-height: 36px; }
+body.free-on #free .free-top .tool { width: calc(var(--hud-h) - 10px); height: calc(var(--hud-h) - 10px); border-radius: 14px; box-shadow: 0 3px 0 rgba(0,0,20,.4); }
+body.free-on #free .free-top .seg { height: calc(var(--hud-h) - 10px); box-sizing: border-box; display: flex; align-items: center; }
+body.free-on #free .free-top .seg button { width: calc(var(--hud-h) - 12px); height: calc(var(--hud-h) - 16px); min-height: 0; }
 body.free-on #free .free-top .tool svg, body.free-on #free .free-top .seg svg { width: 26px; height: 26px; }
 #hud #f-pass { width: 42px; height: 42px; border-radius: 14px; }
 /* reading the home screen's games aloud: the one being read glows a little */
@@ -1805,3 +1806,25 @@ body.free-on #free .free-top .tool svg, body.free-on #free .free-top .seg svg { 
 /* choosing a character: the whole character, fitted in its square; tiles small enough that both rows show whole */
 .fc-char .fc-look img.fc-face.g-img.whole { position: absolute; left: 4%; top: 4%; width: 92%; height: 92%; object-fit: contain; object-position: 50% 100%; }
 .fc-char { width: min(12vw, calc((100dvh - var(--sat) - var(--sab) - 185px) / 2 / 1.2)); }
+
+/* the pause window: go on (green) above, home (red) below */
+.pause-card .pause-col { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 8px; }
+.pause-card .pause-col .btn { min-width: 220px; justify-content: center; }
+.btn.red { background: linear-gradient(#ff6b6b, #e0303f); box-shadow: 0 6px 0 #9c1b27; color: #fff; }
+.map-choice[hidden] { display: none !important; }
+
+/* the spaceship's "back" button: green, at the end of the top bar */
+.menu-tool.go-back { background: linear-gradient(#7dffb0, #1fc46e); border-color: rgba(255,255,255,.5); }
+.menu-tool.go-back svg { width: 55%; }
+
+body.free-on #f-pass { display: none; }
+.pass-pill .ico svg { width: 100%; height: 100%; }
+#pass-pill[hidden] { display: none; }
+#hud #btn-sfx, #hud #btn-music { display: none !important; }   /* sound and music are switched in the settings */
+
+/* catch: the success hop is small and calm; each character's size on the track (set on .fc-look) grows from the feet */
+.fc-player .fc-look { transform-origin: 50% 100%; }
+.fc-player.cheer { animation: fcCheer .3s ease-in-out 4 alternate; }
+@keyframes fcCheer { to { translate: 0 calc(-50% - 7px); scale: 1.05; } }
+.fc-player.small .fc-look img.g-img { height: 55%; }
+#crew .menu-tool.go-back, #crew #crew-back { background: linear-gradient(#7dffb0, #1fc46e) !important; border-color: rgba(255,255,255,.55) !important; color: #fff; }

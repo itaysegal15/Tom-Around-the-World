@@ -11,6 +11,22 @@
   const unlock = () => { KQ.Audio.unlock(); KQ.Audio.music(game.run ? 'game' : 'menu'); document.removeEventListener('pointerdown', unlock); };
   document.addEventListener('pointerdown', unlock);
   // generic click sound for any button without its own
+  // in the background nothing is heard: clips that are playing (or that a late timer starts) go on
+  // silently, so nothing waiting for them to end gets stuck; the voice itself pauses (Voice.pause) as before
+  const media = new Set();
+  const play0 = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () {
+    media.add(this); this.addEventListener('ended', () => media.delete(this), { once: true });
+    if (document.hidden) { this.muted = true; this._bgMute = true; }
+    return play0.call(this);
+  };
+  document.addEventListener('visibilitychange', () => {
+    media.forEach((a) => {
+      if (document.hidden) { if (!a.paused && !a.muted) { a.muted = true; a._bgMute = true; } }
+      else if (a._bgMute) { a.muted = false; a._bgMute = false; }
+      if (a.ended || (!document.hidden && a.paused)) media.delete(a);
+    });
+  });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { KQ.Audio.pauseAll(); KQ.Voice.pause(); if (game.state === 'asking' || game.state === 'flying' || game.state === 'busy') game.pause(); }
     else { KQ.Audio.resumeAll(); if (game.state !== 'paused') KQ.Voice.resume(); }   // (a paused game goes on talking when it goes on)

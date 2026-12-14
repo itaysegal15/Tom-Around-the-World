@@ -64,8 +64,16 @@
     $('btn-music').innerHTML = I.note;
     $('btn-speak').addEventListener('click', () => this.readNames());
     $('btn-pause').addEventListener('click', () => this.pause());
+    // settings from the top bar (sound and music switches are there now): the game holds still meanwhile
+    $('btn-settings').innerHTML = I.gear;
+    $('btn-settings').addEventListener('click', () => this.openSettingsHere());
     $('btn-sfx').addEventListener('click', () => this.toggle('sfx'));
     $('btn-music').addEventListener('click', () => this.toggle('music'));
+  };
+  G.openSettingsHere = function () {
+    const playing = (this.run || this.mode === 'catch') && ['asking', 'busy', 'flying'].includes(this.state);
+    if (playing) { KQ.Voice.pause(); this.prevState = this.state; this.state = 'paused'; }
+    KQ.Screens.openSettings(this, () => { if (playing && this.state === 'paused') this.resume(); });
   };
   G.toggle = function (k) {
     const s = this.store.data.settings;
@@ -417,9 +425,24 @@
       ], { duration: 800 + i * 70, easing: 'ease-in', delay: i * 50 }).onfinish = () => st.remove();
     }
     // back to where the real ship waits
-    const back = (real.querySelector('.ship-svg') || real).getBoundingClientRect();
-    await sleep(250);   // a short hover over the country, then a smooth (a bit quicker) flight back
-    await fly(tx, ty - rr.height * 0.45, back.left + back.width / 2, back.top + back.height / 2, 850, 28);
+    await sleep(250);   // a short hover over the country, then a quick but calm flight back
+    // it speeds up gently and slows down into place, aiming every frame at where the real ship is now
+    // (so it never jumps at the end if the map moved a little meanwhile)
+    await new Promise((res) => {
+      const x0 = tx, y0 = ty - rr.height * 0.45, t0 = performance.now(), ms = 800;
+      fl.getAnimations().forEach((a) => { try { a.commitStyles(); } catch (e) {} a.cancel(); });
+      const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+      const step = (now) => {
+        if (this.run !== r) return res();
+        const k = Math.min(1, (now - t0) / ms), e = ease(k);
+        const b = (real.querySelector('.ship-svg') || real).getBoundingClientRect();
+        const x1 = b.left + b.width / 2, y1 = b.top + b.height / 2;
+        const lift = 28 * Math.sin(Math.PI * e);
+        fl.style.left = x0 + (x1 - x0) * e + 'px'; fl.style.top = y0 + (y1 - y0) * e - lift + 'px';
+        if (k < 1) requestAnimationFrame(step); else res();
+      };
+      requestAnimationFrame(step);
+    });
     done();
     await Promise.race([say2, sleep(4000)]);
   };

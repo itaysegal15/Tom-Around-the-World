@@ -311,12 +311,13 @@
       KQ.Voice.say('השיאים שלי!');
     },
 
-    openSettings(game) {
+    openSettings(game, onClose) {
       const s = game.store.data.settings;
+      const inGame = !!game.run;   // (the globe/atlas choice is not changed in the middle of a game)
       const el = $('settings');
       const row = (key, label) => `<div class="toggle-row"><span>${label}</span><button class="switch ${s[key] ? 'on' : ''}" data-k="${key}" aria-label="${label}"></button></div>`;
       el.innerHTML = `<div class="modal-card settings-card set2"><div class="set-head"><h2>הגדרות</h2><button class="set-x" id="s-close" aria-label="סגור">${A().ICON.close}</button></div>
-        <div class="map-choice"><span>תצוגת המפה</span><div class="seg big" id="s-map">
+        <div class="map-choice" ${inGame ? 'hidden' : ''}><span>תצוגת המפה</span><div class="seg big" id="s-map">
           <button data-v="globe" class="${(s.mapMode || 'globe') === 'globe' ? 'on' : ''}">${A().ICON.globe}<b>גלובוס</b></button>
           <button data-v="atlas" class="${s.mapMode === 'atlas' ? 'on' : ''}">${A().ICON.map}<b>אטלס שטוח</b></button></div></div>
         <div class="toggles">${row('sfx', 'צלילים וקול')}${row('music', 'מוזיקה')}
@@ -342,7 +343,7 @@
         game.setMapMode(b.dataset.v);
         if (game.mode === 'free') KQ.Free.syncButtons();
       }));
-      $('s-close').onclick = () => { KQ.Audio.play('click'); this.hide('settings'); };
+      $('s-close').onclick = () => { KQ.Audio.play('click'); this.hide('settings'); onClose && onClose(); };
       $('s-backup').onclick = () => { KQ.Audio.play('click'); this.password().then((ok) => ok && this.openBackup(game)); };
       $('s-slots').onclick = () => { KQ.Audio.play('click'); this.hide('settings'); this.hide('pause'); if (game.run || game.mode !== 'menu') game.toMenu(); KQ.Intro.open({ slots: true }); };
       $('s-about').onclick = () => { KQ.Audio.play('click'); this.openAbout(game); };
@@ -453,11 +454,11 @@
 
     openPause(game) {
       const el = $('pause');
+      // two buttons, one above the other: go on (green), home (red). (Settings are in the top bar.)
       el.innerHTML = `<div class="modal-card pause-card"><h2>הפסקה</h2>
-        <div class="modal-actions"><button class="btn play" id="p-go">${A().ICON.play}<span>ממשיכים!</span></button></div>
-        <div class="modal-actions"><button class="btn small blue" id="p-set">${A().ICON.gear}<span>הגדרות</span></button><button class="btn small purple" id="p-menu">${A().ICON.home}<span>לתפריט</span></button></div></div>`;
+        <div class="pause-col"><button class="btn play" id="p-go">${A().ICON.play}<span>ממשיכים!</span></button>
+        <button class="btn red" id="p-menu">${A().ICON.home}<span>למסך הבית</span></button></div></div>`;
       $('p-go').onclick = () => { KQ.Audio.play('click'); this.hide('pause'); game.resume(); };
-      $('p-set').onclick = () => { KQ.Audio.play('click'); this.openSettings(game); };
       $('p-menu').onclick = () => { KQ.Audio.play('click'); this.hide('pause'); game.toMenu(); };
       this.show('pause');
     },
@@ -519,11 +520,11 @@
           hurry = !!skipped;
           const hint = this.hintOf(moon), nameItem = moon.say ? { text: moon.name, say: moon.say } : { text: moon.name + '!' };
           said = (async () => {   // (waits for whatever is being said – e.g. "a new record!" – to end)
-            await Promise.race([KQ.Voice.say(nameItem), new Promise((r) => setTimeout(r, 4000))]);
+            await Promise.race([KQ.Voice.say(nameItem, { prio: true }), new Promise((r) => setTimeout(r, 4000))]);
             if (hurry || !hint || finished) return;
             await new Promise((r) => setTimeout(r, 250));
             if (hurry || finished) return;
-            await Promise.race([KQ.Voice.say({ text: hint }), new Promise((r) => setTimeout(r, 4500))]);
+            await Promise.race([KQ.Voice.say({ text: hint }, { prio: true }), new Promise((r) => setTimeout(r, 4500))]);
           })();
           // (also a minimum time from the length of what is read, in case something else cuts the voice short)
           const readMs = Math.min(7000, 1400 + ((moon.name || '') + (skipped ? '' : hint || '')).length * 75);

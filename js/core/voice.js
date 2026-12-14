@@ -29,8 +29,10 @@
   const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
   async function waitUnpaused() { while (paused) await sleepMs(120); }
   // before a new line: cut the old one only right after a tap; otherwise wait for it to end (at most 15 s)
+  // a line that matters more (a new moon) is waiting: whoever reads a list lets it in between sentences
+  let prioWait = 0, prioTalking = 0;
   async function turn(cut) {
-    if (cut || performance.now() - tapped < 600) { stop(); return token; }
+    if ((cut || performance.now() - tapped < 600) && !prioTalking) { stop(); return token; }
     const t = token, t0 = performance.now();
     while ((talking > 0 || paused) && performance.now() - t0 < 15000) {
       await sleepMs(80);
@@ -160,11 +162,15 @@
         stopOverlay(); const p = overlayOne(item, ovTok); p.started = p; return p;
       }
       let st; const started = new Promise((r) => (st = r));
+      if (opts.prio) prioWait++;
+      let waiting = !!opts.prio; const unwait = () => { if (waiting) { waiting = false; prioWait--; } };
       const p = turn(opts.cut).then(async (t) => {
-        if (t < 0) { st(); return; }
+        if (t < 0) { unwait(); st(); return; }
         await waitUnpaused();
-        if (t !== token) { st(); return; }
-        return speakOne(item, t, st);
+        if (t !== token) { unwait(); st(); return; }
+        if (opts.prio) prioTalking++;
+        unwait();
+        try { return await speakOne(item, t, st); } finally { if (opts.prio) prioTalking--; }
       });
       p.started = started;   // resolves when the voice is actually heard (a caption can appear just then)
       return p;
@@ -225,6 +231,9 @@
         await speakOne(items[i], t);
         if (i < items.length - 1) await new Promise((r) => setTimeout(r, opts.pause != null ? Math.min(opts.pause, 250) : 60));
         await waitUnpaused();
+        // never two voices at once: a line that came in between (a new moon first of all) is said whole first
+        const w0 = performance.now();
+        while ((prioWait > 0 || talking > 0) && t === token && performance.now() - w0 < 15000) await sleepMs(80);
       }
       if (t === token) onEach && onEach(-1);
     },

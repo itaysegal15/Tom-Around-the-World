@@ -186,7 +186,7 @@
           if (!alive()) return;
           const sp = $('.space-planet', root); sp.style.transition = 'none';
           root.classList.add('arrive'); void sp.offsetWidth;   // stands at its first size at once (the swap moves its picture)
-          swap(nextSwap(), Pel, $('.sp-in', root), W, H).then(() => { sp.style.transition = ''; if (alive()) { A.play('fanfare'); A.play('sparkle'); } });   // the new planet is here: a happy tune
+          swap(nextSwap(), Pel, $('.sp-in', root), W, H).then(() => { sp.style.transition = ''; });   // the new planet is here (no extra little tune: the other sounds of the swap stay)
         });
         at(SW + 300 * L, () => targetSpeed = 3);
         at(SW + 1500 * L, () => { targetSpeed = 0.5; root.classList.add('planet-big'); });
