@@ -83,7 +83,7 @@
     // which way it looks: always to the right, where the flags come from
     turn(c, pose) { return (c.g.faceLeft || (pose === 'stand' && c.g.standFlip)) ? 'scaleX(-1)' : 'none'; },
     // how big each one is on the track, next to the others
-    size(c) { return ({ mario: 1 / 1.3, astro: 1 / 1.2, sonic: 1 / 1.2, crash: 1 / 1.1, chase: 1.5, rizzy: 1.12, lemming: 0.5 })[c.id] || 1;
+    size(c) { return ({ mario: 1 / 1.3, astro: 1 / 1.2, sonic: 1 / 1.2, crash: 1 / 1.1, chase: 1 / 1.5, rizzy: 1.12, lemming: 0.5 })[c.id] || 1;
     },
 
     // ---------------------------------------------------------------- choose a character
