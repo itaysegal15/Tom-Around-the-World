@@ -279,7 +279,14 @@
       const outside = (e) => { if (p.hidden) return document.removeEventListener('click', outside, true); if (!e.target.closest || e.target.closest('#' + panelId + ', .lm-bubble, .fcard, #' + cardId + ', .modal, #confirm')) return; closeIt(); };
       document.removeEventListener('click', this._ppOutside || (() => {}), true); this._ppOutside = outside;
       setTimeout(() => document.addEventListener('click', outside, true), 0);
+      // the X closes on the touch itself (some phones never turned that touch into a "click" here),
+      // and the click that follows is swallowed so it can't open what was underneath
       $('cp-close').onclick = closeIt;
+      $('cp-close').addEventListener('pointerdown', (e) => {
+        e.preventDefault(); e.stopPropagation(); closeIt();
+        const eat = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
+        document.addEventListener('click', eat, true); setTimeout(() => document.removeEventListener('click', eat, true), 450);
+      });
       p.querySelectorAll('.pp-tab').forEach((b) => b.onclick = () => {
         document.querySelectorAll('.lm-bubble').forEach((x) => x.remove()); KQ.Voice.stop();
         this.openPassport(game, panelId, cardId, b.dataset.tab, opts); KQ.Voice.say(b.textContent.replace(/[\d/]+/g, '').trim() + '!');

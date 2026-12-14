@@ -1801,3 +1801,7 @@ body.free-on #free .free-top .tool svg, body.free-on #free .free-top .seg svg { 
 
 /* the passport's X: a bigger area to tap */
 #cp-close::after { content: ''; position: absolute; inset: -12px; }
+
+/* choosing a character: the whole character, fitted in its square; tiles small enough that both rows show whole */
+.fc-char .fc-look img.fc-face.g-img.body { position: absolute; left: 4%; top: 4%; width: 92%; height: 92%; object-fit: contain; object-position: 50% 100%; }
+.fc-char { width: min(12vw, calc((100dvh - var(--sat) - var(--sab) - 185px) / 2 / 1.2)); }

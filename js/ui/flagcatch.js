@@ -63,9 +63,9 @@
     look(c, pose) {
       if (pose === 'face') { // a square close-up of the face, for choosing
         if (c.id === 'tom') return `<img class="fc-face tom" src="assets/chars/tom-head.webp" alt="" draggable="false">`;
-        const fr = c.g.faceFrame ? [c.g.faceFrame] : c.g.stand || c.g.walk, [cx, cy, h, asp] = c.g.face || [0.5, 0.3, 0.6, 1];
-        const H = 100 / h, W = H * asp; // face box (cx, cy = centre, h = height share of the picture) fills the square
-        return `<img class="fc-face g-img ${c.g.pixel ? 'pixel' : ''}" src="${P(fr[0])}" alt="" draggable="false" style="height:${H}%;width:${W}%;left:${50 - cx * W}%;top:${50 - cy * H}%;${c.g.faceLeft ? 'transform:scaleX(-1)' : ''}">`;
+        // the whole character, not blown up (a close-up of these small pictures looked blocky)
+        const fr = c.g.stand || c.g.walk;
+        return `<img class="fc-face g-img body ${c.g.pixel ? 'pixel' : ''}" src="${P(fr[0])}" alt="" draggable="false" style="${c.g.faceLeft ? 'transform:scaleX(-1)' : ''}">`;
       }
       if (c.id === 'tom') return TOM;
       const frames = c.g[pose] || c.g.stand;
