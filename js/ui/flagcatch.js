@@ -64,8 +64,11 @@
       if (pose === 'face') { // a square close-up of the face, for choosing
         if (c.id === 'tom') return `<img class="fc-face tom" src="assets/chars/tom-head.webp" alt="" draggable="false">`;
         // the whole character, not blown up (a close-up of these small pictures looked blocky)
-        const fr = c.g.stand || c.g.walk;
-        return `<img class="fc-face g-img body ${c.g.pixel ? 'pixel' : ''}" src="${P(fr[0])}" alt="" draggable="false" style="${c.g.faceLeft ? 'transform:scaleX(-1)' : ''}">`;
+        // in a happy / winning pose (cheer), each sized to look right in its square
+        const fr = c.g.cheer || c.g.stand || c.g.walk;
+        const Z = { chase: [0.8, '50% 100%'], rizzy: [1.4, '50% 8%'] }[c.id] || [1, '50% 100%'];
+        const tf = `scale(${Z[0] * (c.g.faceLeft ? -1 : 1)}, ${Z[0]})`;
+        return `<img class="fc-face g-img whole ${c.g.pixel ? 'pixel' : ''}" src="${P(fr[0])}" alt="" draggable="false" style="transform:${tf};transform-origin:${Z[1]}">`;
       }
       if (c.id === 'tom') return TOM;
       const frames = c.g[pose] || c.g.stand;
