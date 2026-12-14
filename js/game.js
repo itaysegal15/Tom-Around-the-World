@@ -543,6 +543,8 @@
 
   // tapping the moon counter during a run opens the moon collection (the run waits meanwhile)
   G.openMoons = function () {
+    // paused with nothing open over the game (a window closed some other way): go on first, never stuck
+    if (this.state === 'paused' && !document.querySelector('#pause.on, #settings.on, #confirm.on')) this.resume();
     if (!this.run || this.state === 'over' || this.state === 'paused') return;
     KQ.Audio.play('click'); KQ.Voice.pause();   // the game holds still (the voice too) until it is back
     this.prevState = this.state; this.state = 'paused';
@@ -551,6 +553,8 @@
 
   // tapping the planet bar opens the solar-system route map (the run waits meanwhile)
   G.openSolar = function () {
+    // paused with nothing open over the game (a window closed some other way): go on first, never stuck
+    if (this.state === 'paused' && !document.querySelector('#pause.on, #settings.on, #confirm.on')) this.resume();
     if (!this.run || this.state === 'over' || this.state === 'paused') return;
     KQ.Audio.play('click'); KQ.Voice.pause();   // (what the space-journey screen says goes on its own channel)
     this.prevState = this.state; this.state = 'paused';
@@ -561,6 +565,8 @@
     if (this.mode === 'free' && this.state !== 'paused') {   // the free trip: the same pause window (go on / settings / home)
       KQ.Audio.play('click'); KQ.Voice.pause(); this.prevState = this.state; this.state = 'paused'; KQ.Screens.openPause(this); return;
     }
+    // paused with nothing open over the game (a window closed some other way): go on first, never stuck
+    if (this.state === 'paused' && !document.querySelector('#pause.on, #settings.on, #confirm.on')) this.resume();
     if (!this.run || this.state === 'over' || this.state === 'paused') return;
     KQ.Audio.play('click');
     KQ.Voice.pause();   // stops where it is; goes on from there on resume
@@ -583,7 +589,7 @@
   // globe <-> flat atlas, keeps the current question / country
   G.setMapMode = function (mode) {
     this.store.data.settings.mapMode = mode; this.store.save();
-    const focus = this.mode === 'free' ? KQ.Free.current() : this.run && this.run.target;
+    const focus = this.mode === 'free' ? KQ.Free.current() : this.mode === 'quiz' && this.run && this.run.target;
     this.map.setMode(mode);
     if (focus) { this.map.jump(this.map.viewFor(focus)); this.map.parkShip(focus); }
   };

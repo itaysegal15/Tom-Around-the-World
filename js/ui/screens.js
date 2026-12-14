@@ -43,7 +43,11 @@
       if (/^(pause|solar|collection|records|settings|shop|crew)$/.test(id)) KQ.FX.clear();   // no confetti left over the new screen
       $(id).classList.add('on'); if (id === 'menu') requestAnimationFrame(() => this.placeTitle());
     },
-    hide(id) { $(id).classList.remove('on'); },
+    hide(id) {
+      $(id).classList.remove('on');
+      // settings closed by any way (X, About's X, a backup…): what was waiting for it goes on (a paused game)
+      if (id === 'settings' && this.settingsDone) { const f = this.settingsDone; this.settingsDone = null; f(); }
+    },
 
     // read the home screen aloud: each game's name while its button lights up
     async readMenu() {
@@ -312,6 +316,7 @@
     },
 
     openSettings(game, onClose) {
+      if (onClose) this.settingsDone = onClose;   // (kept when settings opens again from About)
       const s = game.store.data.settings;
       const inGame = !!game.run;   // (the globe/atlas choice is not changed in the middle of a game)
       const el = $('settings');
@@ -343,7 +348,7 @@
         game.setMapMode(b.dataset.v);
         if (game.mode === 'free') KQ.Free.syncButtons();
       }));
-      $('s-close').onclick = () => { KQ.Audio.play('click'); this.hide('settings'); onClose && onClose(); };
+      $('s-close').onclick = () => { KQ.Audio.play('click'); this.hide('settings'); };
       $('s-backup').onclick = () => { KQ.Audio.play('click'); this.password().then((ok) => ok && this.openBackup(game)); };
       $('s-slots').onclick = () => { KQ.Audio.play('click'); this.hide('settings'); this.hide('pause'); if (game.run || game.mode !== 'menu') game.toMenu(); KQ.Intro.open({ slots: true }); };
       $('s-about').onclick = () => { KQ.Audio.play('click'); this.openAbout(game); };
