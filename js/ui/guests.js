@@ -14,7 +14,7 @@
   // or a chase pair (pair = the one running away, chaser = the one running after it)
   const GUESTS = [
     { id: 'mario', name: 'מריו', moon: 's-mario', h: 58, pixel: true, act: 'mario', speed: 190, jump: ['mario-jump0'], face: [0.5, 0.3, 0.62, 0.970], faceFrame: 'mario-cheer0', stand: ['mario-stand0'], walk: seq('mario-walk', 4), fly: ['mario-fly0'], cheer: ['mario-cheer0', 'mario-stand0'] },
-    { id: 'astro', name: 'אסטרו בוט', moon: 's-astro', h: 48, pixel: true, act: 'astro', face: [0.5, 0.33, 0.7, 0.733], stand: ['astro-stand0'], catchStand: ['astro-stand1'], chooseFrame: 'astro-stand1', walk: seq('astro-walk', 6), fly: ['astro-ship0'], cheer: ['astro-cheer0', 'astro-stand0'], hurt: seq('astro-hurt', 6) },
+    { id: 'astro', name: 'אסטרו בוט', moon: 's-astro', h: 48, pixel: true, act: 'astro', face: [0.5, 0.33, 0.7, 0.733], stand: ['astro-stand0'], catchStand: ['astro-cheer0'], walk: seq('astro-walk', 6), fly: ['astro-ship0'], cheer: ['astro-cheer0', 'astro-stand0'], hurt: seq('astro-hurt', 6) },
     { id: 'sonic', name: 'סוניק', moon: 's-sonic', h: 58, pixel: true, act: 'dash', face: [0.55, 0.3, 0.6, 0.825], stand: ['sonic-stand0'], walk: seq('sonic-run', 8), fly: seq('sonic-fly', 4), cheer: ['sonic-cheer0'], fast: true },
     { id: 'chase', name: 'צ׳ייס', moon: 's-chase', h: 50, pixel: true, act: 'walk', speed: 180, face: [0.62, 0.3, 0.62, 0.926], stand: ['chase-stand0'], walk: seq('chase-walk', 3), fly: ['chase-fly0'], cheer: ['chase-cheer0', 'chase-stand0'] },
     { id: 'sponge', name: 'בובספוג', moon: 's-sponge', h: 60, pixel: true, act: 'walk', speed: 170, face: [0.5, 0.32, 0.6, 0.627], stand: ['sponge-stand0'], walk: seq('sponge-walk', 10), fly: ['sponge-fly0'], cheer: ['sponge-cheer0', 'sponge-stand0'] },

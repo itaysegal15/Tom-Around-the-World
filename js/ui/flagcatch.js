@@ -72,7 +72,7 @@
       }
       if (c.id === 'tom') return TOM;
       const frames = this.frames(c, pose);
-      return `<img class="g-img ${c.g.pixel && !(pose === 'stand' && c.g.catchStand) ? 'pixel' : ''}" src="${P(frames[0])}" alt="" draggable="false" style="transform:${this.turn(c, pose)}">`;
+      return `<img class="g-img ${c.g.pixel ? 'pixel' : ''}" src="${P(frames[0])}" alt="" draggable="false" style="transform:${this.turn(c, pose)}">`;
     },
     // the track's own pictures: a standing pose / walk of its own where the general one didn't fit
     frames(c, pose) {
@@ -83,7 +83,7 @@
     // which way it looks: always to the right, where the flags come from
     turn(c, pose) { return (c.g.faceLeft || (pose === 'stand' && c.g.standFlip)) ? 'scaleX(-1)' : 'none'; },
     // how big each one is on the track, next to the others
-    size(c) { return ({ mario: 1 / 1.3, astro: 1 / 1.2, sonic: 1 / 1.2, crash: 1 / 1.1, chase: 1 / 1.5, rizzy: 1.12, lemming: 0.5 })[c.id] || 1;
+    size(c) { return ({ mario: 1 / 1.3, astro: 1 / 1.2, sonic: 1 / 1.2, crash: 1 / 1.1, chase: 1 / 1.5, rizzy: 1.12, lemming: 0.75 })[c.id] || 1;
     },
 
     // ---------------------------------------------------------------- choose a character
@@ -203,7 +203,6 @@
         i = (i + 1) % frames.length;
         img.src = P(frames[i % frames.length]);
         img.style.transform = this.turn(c, pose);
-        img.classList.toggle('pixel', !!c.g.pixel && !(pose === 'stand' && c.g.catchStand));
       }, 120);
     },
     async round() {

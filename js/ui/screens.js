@@ -317,7 +317,7 @@
       const el = $('settings');
       const row = (key, label) => `<div class="toggle-row"><span>${label}</span><button class="switch ${s[key] ? 'on' : ''}" data-k="${key}" aria-label="${label}"></button></div>`;
       el.innerHTML = `<div class="modal-card settings-card set2"><div class="set-head"><h2>הגדרות</h2><button class="set-x" id="s-close" aria-label="סגור">${A().ICON.close}</button></div>
-        <div class="map-choice" ${inGame ? 'hidden' : ''}><span>תצוגת המפה</span><div class="seg big" id="s-map">
+        <div class="map-choice"><span>תצוגת המפה</span><div class="seg big" id="s-map">
           <button data-v="globe" class="${(s.mapMode || 'globe') === 'globe' ? 'on' : ''}">${A().ICON.globe}<b>גלובוס</b></button>
           <button data-v="atlas" class="${s.mapMode === 'atlas' ? 'on' : ''}">${A().ICON.map}<b>אטלס שטוח</b></button></div></div>
         <div class="toggles">${row('sfx', 'צלילים וקול')}${row('music', 'מוזיקה')}
