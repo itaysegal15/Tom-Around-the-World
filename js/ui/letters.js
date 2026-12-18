@@ -11,7 +11,7 @@
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const CFG = () => window.KOBI_CONFIG;
-  const PER_PLANET = 5, COINS = 2;
+  const PER_PLANET = 5, COINS = 1;
 
   // ------------------------------------------------------------------ Hebrew letters
   const LETTERS = 'אבגדהוזחטיכלמנסעפצקרשת'.split('');
@@ -212,7 +212,16 @@
       if (!god) { r.hearts--; r.justLost = true; game.refreshHud(); r.justLost = false; }
       const m = game.fresh('failure', CFG().messages.failure);
       const said = KQ.Voice.sayLater(450, m, { cut: true });   // after the buzzer
-      if (r.hearts <= 0) { r.busy = true; said.then(() => this.later(() => this.gameOver(), 300)); }
+      if (r.hearts <= 0) {   // the last heart: which letter it was (as in מסביב לעולם), and only then the end
+        r.busy = true;
+        said.then(async () => {
+          if (run !== r) return;
+          const right = [...$('lt-bubbles').querySelectorAll('.lt-bubble')].find((x) => x.dataset.ch === q.right);
+          if (right) right.classList.add('reveal');
+          await Promise.race([KQ.Voice.say({ text: 'זו הייתה האות ' + q.right, say: 'זוֹ הָיְתָה הָאוֹת ' + NAMES[q.right] }), sleep(5000)]);
+          this.later(() => this.gameOver(), 700);
+        });
+      }
     },
 
     async correct(b) {
@@ -248,7 +257,7 @@
       const wr = $('lt-word').getBoundingClientRect();
       KQ.FX.burst(wr.left + wr.width / 2, wr.top + wr.height / 2, '#39d98a', 34);
       KQ.FX.confetti(wr.left + wr.width / 2, wr.top, 30, 0.8);
-      r.score++; this.drawHud(); r.streak = (r.streak || 0) + 1;
+      r.score++; this.drawHud(); r.streak = (r.streak || 0) + 1; game.statWin('letters', q.c && q.c.c, r.streak);
       KQ.Ach.region(r, q.c, 'letters', 5);
       if (r.streak === 10) KQ.Ach.give('s-lstreak10'); if (r.streak === 20) KQ.Ach.give('s-lstreak20'); if (r.streak === 30) KQ.Ach.give('s-lstreak30');
       KQ.Coins.earn(COINS, hr.left + hr.width / 2, hr.top);

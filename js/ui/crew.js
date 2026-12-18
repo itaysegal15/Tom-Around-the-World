@@ -40,13 +40,13 @@
           <div class="crew-pets"></div>
           <div class="room-ball" id="ball"></div>
         </div>
+        <button class="go-back-wide" id="crew-back" aria-label="חזרה">${A.ICON.back}<b>חזרה</b></button>
         <div class="menu-top crew-top">
           <button class="hud-btn corner-btn" id="crew-settings" aria-label="הגדרות">${A.ICON.gear}</button>
           <button class="shop-btn" id="crew-shop" aria-label="חנות"><span class="sb-ico">${KQ.Art.ICON.shop}</span>${KQ.Coins.pill()}</button>
           <button class="menu-tool pass" id="crew-pass" aria-label="הדרכון שלי">${A.ICON.passport}<b>${this.discovered(game).length}</b></button>
           <button class="menu-tool pass" id="crew-moons" aria-label="אוסף הירחים שלי">${A.ICON.moon}<b>${KQ.Screens.moonsHave(game)}</b></button>
           <button class="menu-tool" id="crew-records" aria-label="השיאים שלי">${A.ICON.trophy}</button>
-          <button class="menu-tool go-back" id="crew-back" aria-label="חזרה">${A.ICON.back}</button>
         </div>
         <div class="fpanel crew-panel" id="crew-panel" hidden></div>
         <aside class="fcard crew-card" id="crew-card" hidden></aside>`;

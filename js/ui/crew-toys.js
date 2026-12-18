@@ -69,10 +69,25 @@
     let W = 0, H = 0, dpr = 1, last = performance.now(), drag = null;
     let cw = 0; // layout size (not scaled by animations)
     const size = () => { cw = canvas.clientWidth; dpr = Math.min(2, devicePixelRatio || 1); W = canvas.width = Math.max(10, cw * dpr); H = canvas.height = Math.max(10, canvas.clientHeight * dpr); };
-    const turn = (dx, dy) => { g.q = mul(V([dx, -dy, 0]), g.q); };  // screen-space turn (degrees)
+    // free: turns any way the finger goes; axis: only around the line from pole to pole (north stays up),
+    // tilting up and down a little
+    g.lam = -30; g.phi = -25; g.axis = false;
+    const turn = (dx, dy) => {
+      if (g.axis) { g.lam = ((g.lam + dx + 540) % 360) - 180; g.phi = clamp(g.phi - dy, -75, 75); }
+      else g.q = mul(V([dx, -dy, 0]), g.q);
+    };
+    const START = [-30, -25, 0];
+    let home = null;
+    g.center = () => { const a = g.axis ? [g.lam, g.phi, 0] : toAngles(g.q); home = { a, t0: performance.now() }; g.vx = 0; g.vy = 0; };
+    g.setAxis = (on) => {
+      if (on === g.axis) return;
+      if (on) { const a = toAngles(g.q); g.lam = a[0]; g.phi = clamp(a[1], -75, 75); home = { a, t0: performance.now(), keep: true }; }
+      else g.q = V([g.lam, g.phi, 0]);
+      g.axis = on; g.vy = 0;
+    };
     function draw() {
       const r = Math.min(W, H) * o.r, cx = W * o.cx, cy = H * o.cy;
-      proj.scale(r).translate([cx, cy]).rotate(toAngles(g.q));
+      proj.scale(r).translate([cx, cy]).rotate(g.rot || (g.axis ? [g.lam, g.phi, 0] : toAngles(g.q)));
       ctx.clearRect(0, 0, W, H);
       const sea = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.1, cx, cy, r);
       sea.addColorStop(0, '#5fb8ff'); sea.addColorStop(1, '#0b3f96');
@@ -99,7 +114,13 @@
       if (!g.alive || !canvas.isConnected) { g.alive = false; return; }
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       if (!W || canvas.clientWidth !== cw) size();
-      if (!drag) {
+      g.rot = null;
+      if (home) {   // back to the start (the centre button) or upright (into axis mode): a smooth turn
+        const k = Math.min(1, (now - home.t0) / 700), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        const to = home.keep ? [g.lam, g.phi, 0] : START, d = (a, b) => ((((b - a) + 540) % 360) - 180);
+        g.rot = home.a.map((a, i) => a + d(a, to[i]) * e);
+        if (k >= 1) { if (!home.keep) { g.lam = START[0]; g.phi = START[1]; g.q = V(START); } home = null; g.rot = null; }
+      } else if (!drag) {
         // momentum, slowly giving way to the gentle idle turn
         g.vx += (g.idle - g.vx) * Math.min(1, dt * 0.8); g.vy *= Math.pow(0.25, dt);
         turn(g.vx * dt, g.vy * dt);
@@ -231,7 +252,14 @@
       KQ.Audio.play('whoosh');
       const ov = document.createElement('div'); ov.className = 'scope-view';
       ov.innerHTML = `<div class="scope-ring"><canvas class="scope-canvas"></canvas></div><div class="scope-label" id="scope-label">גע ביבשת או באוקיינוס!</div>
-        <button class="fc-close scope-close" aria-label="סגירה">${KQ.Art.ICON.close}</button>`;
+        <button class="fc-close scope-close" aria-label="סגירה">${KQ.Art.ICON.close}</button>
+        <div class="scope-tools">
+          <button class="scope-tool" id="scope-center" aria-label="חזרה להתחלה"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="14" fill="none" stroke="#fff" stroke-width="4"/><circle cx="24" cy="24" r="5" fill="#ffd23f"/><path d="M24 2v9M24 37v9M2 24h9M37 24h9" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button>
+          <div class="scope-seg" id="scope-mode">
+            <button data-m="free" class="on" aria-label="סיבוב חופשי"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" fill="#3fa9ff" stroke="#fff" stroke-width="3"/><path d="M8 14 3 9M40 14l5-5M8 34l-5 5M40 34l5 5" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button>
+            <button data-m="axis" aria-label="סיבוב סביב הציר"><svg viewBox="0 0 48 48"><path d="M24 2v44" stroke="#fff" stroke-width="3" stroke-dasharray="4 3"/><circle cx="24" cy="24" r="14" fill="#3fa9ff" stroke="#fff" stroke-width="3"/><path d="M6 28c4 6 32 6 36 0" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/><path d="M42 28l-6-1 3 5" fill="#ffd23f"/></svg></button>
+          </div>
+        </div>`;
       this.room.parentNode.appendChild(ov);
       let g = null;
       g = Globe(ov.querySelector('.scope-canvas'), { cx: 0.5, cy: 0.5, r: 0.47, idle: 6, oceans: true, onTap: (reg, x, y, ocean) => {
@@ -247,6 +275,11 @@
         KQ.Voice.say(REGION_NAME[reg] + '!'); KQ.Ach.mark('scope', reg);
       } });
       ov.querySelector('.scope-close').onclick = () => { KQ.Audio.play('click'); g.alive = false; ov.remove(); };
+      ov.querySelector('#scope-center').onclick = () => { KQ.Audio.play('whoosh'); g.center(); };
+      ov.querySelectorAll('#scope-mode button').forEach((b) => b.onclick = () => {
+        KQ.Audio.play('click'); ov.querySelectorAll('#scope-mode button').forEach((x) => x.classList.toggle('on', x === b));
+        g.setAxis(b.dataset.m === 'axis');
+      });
       KQ.Voice.say('הטלסקופ!');
     },
 

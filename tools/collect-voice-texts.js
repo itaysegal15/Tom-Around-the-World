@@ -40,6 +40,7 @@ add('תפוס את הדגל!');
 ['מסע האותיות בחלל!', 'סיימת את מסע האותיות! כל הכבוד!'].forEach((t) => add(t));
 const NAMES = { 'א': 'אָלֶף', 'ב': 'בֵּית', 'ג': 'גִּימֶל', 'ד': 'דָּלֶת', 'ה': 'הֵא', 'ו': 'וָו', 'ז': 'זַיִן', 'ח': 'חֵית', 'ט': 'טֵית', 'י': 'יוֹד', 'כ': 'כָּף', 'ל': 'לָמֶד', 'מ': 'מֵם', 'נ': 'נוּן', 'ס': 'סָמֶךְ', 'ע': 'עַיִן', 'פ': 'פֵּא', 'צ': 'צָדִי', 'ק': 'קוֹף', 'ר': 'רֵישׁ', 'ש': 'שִׁין', 'ת': 'תָּו', 'ך': 'כָף סוֹפִית', 'ם': 'מֵם סוֹפִית', 'ן': 'נוּן סוֹפִית', 'ף': 'פֵא סוֹפִית', 'ץ': 'צָדִי סוֹפִית' };
 Object.entries(NAMES).forEach(([ch, n]) => add('האות ' + ch + '!', 'הָאוֹת ' + n + '!'));
+Object.entries(NAMES).forEach(([ch, n]) => add('זו הייתה האות ' + ch, 'זוֹ הָיְתָה הָאוֹת ' + n));   // letters: the last heart lost
 const MN = KQ.MoonNames;
 C.milestones.forEach((m) => { const ch = MN.letter(m), t = `ירח ה־${ch}׳ של ${MN.short(m)}`, s = `יָרֵחַ ${'אער'.includes(ch) ? 'הָ' : 'הַ'}${NAMES[ch]} שֶׁל ${MN.short(m)}`; add(t, s); add(t + '!', s + '!'); });
 C.milestones.forEach((m) => { add(MN.odd(m)); add(MN.race(m)); add(MN.odd(m) + '!'); add(MN.race(m) + '!'); ['quiz', 'letters', 'odd', 'catch'].forEach((g) => add(MN.hint(g, m))); add(m.moon.name + '!'); }); // moon names and how they are won

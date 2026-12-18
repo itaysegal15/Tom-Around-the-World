@@ -48,7 +48,8 @@
         const key = keyOf(p, F[p][0]);
         for (let tries = 0; tries < 3; tries++) {
           try {
-            const res = await fetch(key, { cache: 'no-cache' });
+            // straight from the network (the service worker lets "pre=1" pass), saved once under its usual key
+            const res = await fetch(key + '&pre=1');
             if (res.ok && res.status === 200) { await m.put(key, res); return true; }
           } catch (e) { /* network hiccup: try again */ }
           await new Promise((r) => setTimeout(r, 600 * (tries + 1)));
@@ -65,7 +66,8 @@
           done += F[p][1]; show();
         }
       };
-      await Promise.all(Array.from({ length: 6 }, worker));
+      // most files are small voice clips: many at a time, so the waiting between them doesn't add up
+      await Promise.all(Array.from({ length: 20 }, worker));
       done = total; show();
       await new Promise((r) => setTimeout(r, 250));
     },

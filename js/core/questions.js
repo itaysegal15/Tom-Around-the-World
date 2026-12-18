@@ -35,7 +35,7 @@
   // Pairs that are (near-)identical at phone size. Never shown together.
   const FORBIDDEN = [
     'td-ro', 'id-mc', 'nl-lu', 'at-lv', 'ad-md', 'ad-ro', 'ad-td', 'md-ro', 'md-td',
-    'ni-sv', 'bh-qa', 'sn-ml', 'ie-ci', 'jo-ps', 'sd-ps',
+    'ni-sv', 'bh-qa', 'sn-ml', 'ie-ci', 'jo-ps', 'sd-ps', 'va-it', 'sm-it',
   ];
   const forbidden = new Set();
   for (const p of FORBIDDEN) { const [a, b] = p.split('-'); forbidden.add(a + b); forbidden.add(b + a); }

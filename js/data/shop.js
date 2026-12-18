@@ -4,7 +4,7 @@
    he has found). Collecting sets brings secret moons. Facts are short, true and kid-sized. */
 window.KQ = window.KQ || {};
 KQ.SHOP = {
-  earn: { correct: 2, surprise: 1, milestone: 5, moon: 10 },   // moon coins are added in storage.js
+  earn: { correct: 1, surprise: 1, milestone: 5, moon: 10 },   // moon coins are added in storage.js
   prices: { statue: 50, wonder: 80, nature: 80, sticker: 30, color: 30 },
   basketGoal: 10,                                              // baskets for the secret basket moon
 

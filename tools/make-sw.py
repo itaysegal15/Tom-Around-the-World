@@ -64,6 +64,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const p = rel(e.request.url);
   if (p == null) return;   // another site
+  if (/[?&]pre=1/.test(e.request.url)) return;   // the first-start download saves these itself (no second copy here)
   if (self.KQ_FILES[p] && !isCode(p)) {
     const key = keyOf(p);
     e.respondWith(caches.open(MEDIA).then((m) => m.match(key).then((hit) => hit || fetch(key, { cache: 'no-cache' }).then((res) => {

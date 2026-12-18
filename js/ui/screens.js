@@ -111,7 +111,7 @@
       };
       const el = $('menu');
       el.innerHTML = `${stars(90)}
-        <div class="logo one-line"><div class="l1">${esc(cfg.title.main)} ${esc(cfg.title.sub)}</div></div>
+        <div class="logo one-line" id="m-logo"><div class="l1">${esc(cfg.title.main)} ${esc(cfg.title.sub)}</div></div>
         <div class="menu-side">
           <div class="modes">
             ${KQ.Unlock.ORDER.map((o) => modeRow[o.mode]()).join('')}
@@ -182,6 +182,8 @@
       }
       $('m-records').onclick = () => { KQ.Audio.play('click'); this.openRecords(game); };
       $('m-settings').onclick = () => { KQ.Audio.play('click'); this.openSettings(game); };
+      // the title: a tap makes it pop out and bounce back (like Saturn)
+      $('m-logo').onclick = () => { const l = $('m-logo').querySelector('.l1'); l.classList.remove('boing'); void l.offsetWidth; l.classList.add('boing'); KQ.Audio.play('boing'); };
       let taps = 0, tapTimer;
       $('m-saturn').onclick = (e) => {
         const s = e.currentTarget; s.classList.remove('tap'); void s.offsetWidth; s.classList.add('tap');
@@ -288,6 +290,28 @@
       KQ.Voice.say('אוסף הירחים שלי!');
     },
 
+    // one section per game: its record, how far it got, the longest streak, countries met in it, stars in total
+    gameRecords(game) {
+      const d = game.store.data, ME = CFG().milestoneEvery, I = A().ICON;
+      const games = [
+        { mode: 'quiz', name: 'מסביב לעולם', ico: I.rocket, best: d.best || 0, per: ME },
+        { mode: 'catch', name: 'תפוס את הדגל', ico: I.flag, best: d.catchBest || 0, per: 15 },
+        { mode: 'letters', name: 'מסע האותיות בחלל', ico: I.letters, best: d.lettersBest || 0, per: 5 },
+        { mode: 'odd', name: 'מצא את היוצא דופן', ico: I.odd, best: d.oddBest || 0, per: 10 },
+      ].filter((g) => g.mode === 'quiz' || KQ.Unlock.open(g.mode, game));
+      return `<div class="rec-games">${games.map((g) => {
+        const st = game.gstat(g.mode), B = KQ.SOLAR;
+        const far = B[Math.floor(KQ.Solar.shipIndex(g.best * ME / g.per))] || B[0];
+        const box = (art, n, label) => `<div class="rg-stat">${art}<b>${n}</b><span>${label}</span></div>`;
+        return `<section class="rec-game"><h3><span class="rg-ico">${g.ico}</span>${esc(g.name)}</h3><div class="rg-row">
+          ${box(I.trophy, g.best, 'השיא שלי')}
+          ${box(far.id === 'sun' ? A().sun() : A().planet(far.id), esc(far.name), 'הכי רחוק')}
+          ${box(I.bolt || I.star, st.streak, 'רצף הכי ארוך')}
+          ${box(I.passport, Object.keys(st.found).length, 'מדינות שגיליתי')}
+          ${box(I.star, st.total, 'כוכבים בסך הכול')}
+        </div></section>`;
+      }).join('')}</div>`;
+    },
     openRecords(game) {
       const d = game.store.data, list = game.countries;
       const found = list.filter((c) => d.found[c.c]).length;
@@ -297,9 +321,9 @@
       const el = $('records');
       el.innerHTML = `${stars(60)}<div class="panel-head"><button class="back-btn" id="r-back">${A().ICON.back}</button><h2>השיאים שלי</h2></div>
         <div class="panel-body">
+          ${this.gameRecords(game)}
+          <h3 class="rec-h">בכל המשחקים</h3>
           <div class="stats">
-            <div class="stat">${A().ICON.trophy}<div><b>${d.best}</b><span>השיא שלי</span></div></div>
-            <div class="stat">${A().ICON.star}<div><b>${d.bestStreak}</b><span>הרצף הכי ארוך</span></div></div>
             <div class="stat">${A().moon({ color: '#ffd23f', emblem: 'star' })}<div><b><bdi dir="ltr">${moons} / ${planets.length + secrets.length}</bdi></b><span>ירחים</span></div></div>
             <div class="stat wide"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#2f8df0"/><path d="M10 18c6-2 8 4 14 2s6-8 12-6M8 30c8 0 10 6 18 4s8-6 14-4" stroke="#7ed957" stroke-width="6" fill="none" stroke-linecap="round"/></svg>
               <div style="flex:1"><b>${found} <small>מתוך ${list.length}</small></b><span>מדינות שגיליתי</span><div class="meter"><i style="width:${((found / list.length) * 100).toFixed(1)}%"></i></div></div></div>
@@ -489,7 +513,14 @@
     /* A new moon! Like reaching a planet: the moon spirals in from where it was found with
        build-up music, bursts into fireworks in the middle, shows its name, then flies into
        the moon counter. Tap to skip ahead. Resolves when finished. */
+    // one moon at a time: a second one that comes together waits for the first to finish (picture and voice)
     celebrate(moon, x, y) {
+      const go = () => this.celebrateOne(moon, x, y);
+      const p = (this.celQ || Promise.resolve()).then(go, go);
+      this.celQ = p.catch(() => {});
+      return p;
+    },
+    celebrateOne(moon, x, y) {
       return new Promise((resolve) => {
         const A = KQ.Audio, FX = KQ.FX, W = innerWidth, H = innerHeight, cx = W / 2, cy = H * 0.44;
         const sx = x == null ? W * 0.85 : x, sy = y == null ? H * 0.8 : y;

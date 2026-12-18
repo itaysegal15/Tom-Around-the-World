@@ -90,9 +90,21 @@
     open(quiet) {
       KQ.Audio.play('click'); KQ.Voice.stop(); this.leaveHud();
       const A = KQ.Art, list = this.chars();
-      el.innerHTML = `<div class="starfield"></div>
-        <div class="panel-head"><button class="back-btn" id="fc-back" aria-label="חזרה">${A.ICON.back}</button><h2>תפוס את הדגל</h2>${KQ.Coins.pill('big')}</div>
-        <p class="fc-pick">בחר דמות:</p>
+      // a race day on the grass: the home screen's top bar, a wide "back" button, and the characters to choose
+      const flags = Array.from({ length: 18 }, (_, i) => `<i style="--h:${(i * 47) % 360}"></i>`).join('');
+      el.innerHTML = `<div class="fc-pick-bg"><div class="pb-bunting">${flags}</div><div class="pb-stand"></div><div class="pb-track"><i class="pb-finish"></i></div>
+          <i class="pb-cone c1"></i><i class="pb-cone c2"></i><i class="pb-cone c3"></i><span class="pb-flag f1"></span><span class="pb-flag f2"></span></div>
+        <button class="go-back-wide" id="fc-back" aria-label="חזרה">${A.ICON.back}<b>חזרה</b></button>
+        <div class="menu-top">
+          <button class="hud-btn corner-btn" id="fc-settings" aria-label="הגדרות">${A.ICON.gear}</button>
+          <button class="shop-btn" id="fc-shop" aria-label="חנות"><span class="sb-ico">${A.ICON.shop}</span>${KQ.Coins.pill()}</button>
+          <button class="menu-tool pass" id="fc-pass" aria-label="הדרכון שלי">${A.ICON.passport}<b>${KQ.Crew.discovered(game).length}</b></button>
+          <button class="menu-tool pass" id="fc-moons" aria-label="אוסף הירחים שלי">${A.ICON.moon}<b>${KQ.Screens.moonsHave(game)}</b></button>
+          <button class="menu-tool" id="fc-records" aria-label="השיאים שלי">${A.ICON.trophy}</button>
+        </div>
+        <div class="fpanel crew-panel" id="fc-panel" hidden></div>
+        <aside class="fcard crew-card" id="fc-card" hidden></aside>
+        <p class="fc-pick">תפוס את הדגל – בחר דמות:</p>
         ${(() => { // two even rows (an odd number: the top row has one more, the bottom one is centred under it)
           const tile = (c) => { const ok = this.unlocked(c);
             return `<button class="fc-char ${ok ? '' : 'locked'}" data-id="${c.id}"><div class="fc-look">${this.look(c, 'face')}</div>
@@ -102,10 +114,24 @@
         })()}
         <p class="fc-tip">תפוס עוד דמויות במסע כדי לפתוח אותן!</p>`;
       $('fc-back').onclick = () => this.close();
+      const above = () => document.body.classList.add('from-crew');   // the collection / records / settings show above this screen
+      $('fc-settings').onclick = () => { KQ.Audio.play('click'); above(); KQ.Screens.openSettings(game, () => document.body.classList.remove('from-crew')); };
+      $('fc-shop').onclick = () => KQ.Shop.open(game, () => this.open(true));
+      $('fc-pass').onclick = () => KQ.Crew.openPassport(game, 'fc-panel', 'fc-card');
+      $('fc-moons').onclick = () => { KQ.Audio.play('click'); above(); KQ.Screens.openCollection(game); };
+      $('fc-records').onclick = () => { KQ.Audio.play('click'); above(); KQ.Screens.openRecords(game); };
+      let picked = false;
       el.querySelectorAll('.fc-char').forEach((b) => b.onclick = () => {
         const c = list.find((x) => x.id === b.dataset.id);
         if (!this.unlocked(c)) { KQ.Audio.play('wrong'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return; }
-        KQ.Audio.play('pop'); this.start(c);
+        if (picked) return; picked = true;
+        // the chosen one jumps for joy, with sparkles and a "ta-daa", and only then the race begins
+        KQ.Audio.play('tada');
+        el.querySelectorAll('.fc-char').forEach((x) => x !== b && x.classList.add('dim'));
+        b.classList.add('chosen');
+        const r = b.getBoundingClientRect();
+        KQ.FX.burst(r.left + r.width / 2, r.top + r.height / 2, '#ffd23f', 26); KQ.FX.confetti(r.left + r.width / 2, r.top + r.height * 0.3, 50);
+        setTimeout(() => { if (el.classList.contains('on') && !run) this.start(c); }, 1300);
       });
       KQ.Screens.show('catch');
       KQ.Audio.music('menu');
@@ -227,6 +253,7 @@
         return d;
       });
       $('fc-ask').innerHTML = `<b>${esc(target.he)}</b>`;   // (hidden – the narrator says the country)
+      this.sign(target);
       $('fc-ask').classList.remove('in'); void $('fc-ask').offsetWidth; $('fc-ask').classList.add('in');
       KQ.Audio.play('whoosh');
       flags.forEach((d, i) => d.animate([{ opacity: 0, translate: '60px 0' }, { opacity: 1, translate: '0 0' }], { duration: 400, delay: i * 80, fill: 'backwards' }));
@@ -269,7 +296,7 @@
       const pr = $('fc-player').getBoundingClientRect(), cx = pr.left + pr.width / 2, cy = pr.top + pr.height / 2;
       const msgs = CFG().messages;
       if (ok) {
-        r.score++; game.refreshHud(); r.streak = (r.streak || 0) + 1;
+        r.score++; game.refreshHud(); r.streak = (r.streak || 0) + 1; game.statWin('catch', r.target.c, r.streak);
         if (r.streak === 10) KQ.Ach.give('s-cstreak10'); if (r.streak === 30) KQ.Ach.give('s-cstreak30'); if (r.streak === 50) KQ.Ach.give('s-cstreak50');
         KQ.Ach.bump('catchTotal'); KQ.Ach.region(r, r.target, 'catch', 10);
         got.classList.add('caught');
@@ -309,8 +336,26 @@
         <path d="M6 9a6 6 0 0 1 12 0c-2-2-4-2.6-6-2.6S8 7 6 9Z" fill="${pick(hair, i, 11)}"/>
         <circle cx="10" cy="10.5" r=".9" fill="#222"/><circle cx="14" cy="10.5" r=".9" fill="#222"/><path d="M10 13q2 1.6 4 0" stroke="#222" stroke-width=".9" fill="none" stroke-linecap="round"/>
         ${i % 4 === 1 ? `<path d="M19 10V2" stroke="#8a5a2e" stroke-width="1.2"/><path d="M19 2h6v4h-6Z" fill="${pick(shirt, i, 3)}"/>` : ''}</svg></i>`;
-      const n = Math.max(12, Math.floor((innerWidth - 40) / Math.max(24, innerHeight * 0.085)));   // as many whole fans as fit
-      return `<div class="fan-row front">${Array.from({ length: n }, (_, i) => man(i, 0)).join('')}</div>`;
+      // as many whole fans as fit beside the sign in the middle (the sign says which country to catch)
+      const signW = Math.min(230, innerWidth * 0.26);
+      const n = Math.max(8, Math.floor((innerWidth - 40 - signW) / Math.max(24, innerHeight * 0.085))), h = Math.ceil(n / 2);
+      const fans = (a, b) => Array.from({ length: b - a }, (_, k) => man(a + k, 0)).join('');
+      return `<div class="fan-row front">${fans(0, h)}<button class="fc-sign" id="fc-sign" aria-label="להקריא את המדינה"><span class="fs-ico">${KQ.Art.ICON.speaker}</span><b id="fc-sign-t"></b></button>${fans(h, n)}</div>`;
+    },
+    // the race sign in the middle of the crowd: the country to catch (a tap says it again)
+    sign(target) {
+      const b = $('fc-sign'), t = $('fc-sign-t'); if (!b || !t) return;
+      t.textContent = target.he; t.style.fontSize = ''; b.classList.toggle('two', target.he.length > 14);
+      // smaller letters only when the name doesn't fit (two lines for the very long ones)
+      const fit = (tries) => {
+        if (!t.clientWidth || !b.clientHeight) { if (tries < 20) setTimeout(() => fit(tries + 1), 80); return; }   // not laid out yet
+        t.style.fontSize = ''; let fs = parseFloat(getComputedStyle(t).fontSize);
+        const roomH = b.clientHeight - 4;
+        for (let k = 0; k < 20 && (t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > roomH) && fs > 11; k++) { fs *= 0.92; t.style.fontSize = fs + 'px'; }
+      };
+      requestAnimationFrame(() => fit(0));
+      b.classList.remove('in'); void b.offsetWidth; b.classList.add('in');
+      b.onclick = (e) => { e.stopPropagation(); if (!run || run.target !== target) return; KQ.Audio.play('click'); KQ.Voice.say({ text: target.he + '!' }, { cut: true }); };
     },
     // a good catch: the whole crowd jumps, waves and throws confetti
     fans() {

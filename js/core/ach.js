@@ -115,7 +115,7 @@
           if (KQ.Unlock) KQ.Unlock.moonShown(id);               // a first-game moon opens the next game
           game.refreshHud && game.refreshHud();
         }
-      } finally { showing = false; }
+      } finally { showing = false; if (pending.length) this.later(); }   // ones that came meanwhile: next
     },
   };
   window.KQ = window.KQ || {};

@@ -10,7 +10,7 @@
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const CFG = () => window.KOBI_CONFIG;
-  const PER_PLANET = 10, COINS = 2, SECONDS = 15;
+  const PER_PLANET = 10, COINS = 1, SECONDS = 15;
   let game, el, run = null, timers = [];
 
   // ------------------------------------------------------------------ the small difference
@@ -497,7 +497,7 @@
       if (f) { f.classList.add(ok ? 'right' : 'wrong'); f.insertAdjacentHTML('beforeend', `<b class="od-mark">${ok ? '✓' : '✗'}</b>`); }
       if (ok) {
         KQ.Audio.play('tada');   // glitter and "ta-daa", half a second before the name
-        r.score++; r.streak = (r.streak || 0) + 1;
+        r.score++; r.streak = (r.streak || 0) + 1; game.statWin('odd', q.c && q.c.c, r.streak);
         KQ.Ach.region(r, q.c, 'odd', 10);
         if (r.streak === 10) KQ.Ach.give('s-ostreak10'); if (r.streak === 30) KQ.Ach.give('s-ostreak30'); if (r.streak === 50) KQ.Ach.give('s-ostreak50');
         const fr = f.getBoundingClientRect(); KQ.Coins.earn(COINS, fr.left + fr.width / 2, fr.top);

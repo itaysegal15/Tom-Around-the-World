@@ -98,19 +98,38 @@
   G.refreshHud = function () {
     const r = this.run, lives = CFG().lives;
     const hearts = r ? r.hearts : lives;
+    // remember when a heart was lost (by the score then): a new heart comes only a couple of turns later
+    if (r) { if (r.heartsSeen != null && r.hearts < r.heartsSeen) r.lossScore = r.score || 0; r.heartsSeen = r.hearts; }
     $('hearts').innerHTML = Array.from({ length: Math.max(lives, hearts) }, (_, i) => `<span class="${i === hearts && r && r.justLost ? 'lost' : ''}">${i < hearts ? KQ.Art.ICON.heart : KQ.Art.ICON.heartEmpty}</span>`).join('');
     $('score').textContent = r ? r.score : 0;
+    // the record of this game, beside the stars (a trophy and the number)
+    { const d = this.store.data, b = { quiz: d.best, catch: d.catchBest, letters: d.lettersBest, odd: d.oddBest }[this.mode] || 0;
+      $('best').textContent = b;
+      if (!$('best-ico').firstChild) $('best-ico').innerHTML = KQ.Art.ICON.trophy; }
     $('moons').textContent = this.moonCount();
     const EVERY = { letters: 5, odd: 10, catch: 15 }, fromSun = !!EVERY[this.mode];   // these games start at the Sun
     const every = EVERY[this.mode] || CFG().milestoneEvery, score = r ? r.score : 0;
     $('progress-fill').style.width = ((score % every) / every) * 100 + '%';
     const ms = fromSun ? CFG().milestones[Math.min(11, Math.floor(score / every))] : this.milestoneFor(Math.floor(score / every) + 1);
-    { // letters: the bar starts from where Tom is now (the Sun, then each planet he reached)
-      const from = $('progress').querySelector('.from'), lt = fromSun, n = Math.floor(score / every), L = CFG().milestones;
-      from.classList.toggle('lt-from', lt);
-      from.innerHTML = lt ? (n === 0 ? KQ.Art.sun() : KQ.Art.planet(L[Math.min(L.length, n) - 1].planet)) : '';
+    { // every game: the bar starts from where Tom is now – the Sun at the start, then the last planet he reached
+      const from = $('progress').querySelector('.from'), n = Math.floor(score / every), L = CFG().milestones;
+      const last = n === 0 ? null : fromSun ? L[Math.min(L.length, n) - 1] : this.milestoneFor(n);
+      from.classList.add('lt-from');
+      from.innerHTML = last ? KQ.Art.planet(last.planet) : KQ.Art.sun();
     }
     $('next-planet').innerHTML = ms.secret && !this.store.hasMoon(ms.moon.id) ? KQ.Art.moon(ms.moon, { locked: true }) : KQ.Art.planet(ms.planet);
+  };
+  // each game's own records (for "השיאים שלי"): longest streak, countries met in it, stars in total
+  G.gstat = function (mode) {
+    const d = this.store.data; d.gstat = d.gstat || {};
+    if (!d.gstat[mode]) d.gstat[mode] = mode === 'quiz'   // מסביב לעולם: what was counted before goes in
+      ? { streak: d.bestStreak || 0, total: d.totalCorrect || 0, found: Object.assign({}, d.found || {}) }
+      : { streak: 0, total: 0, found: {} };
+    return d.gstat[mode];
+  };
+  G.statWin = function (mode, code, streak) {
+    const g = this.gstat(mode);
+    g.total++; if (code) g.found[code] = 1; g.streak = Math.max(g.streak, streak || 0);
   };
   G.milestoneFor = function (n) { // n = 1-based milestone number; loops after the last one
     const list = CFG().milestones;
@@ -294,6 +313,7 @@
     KQ.FX.confetti(rc.left + rc.width / 2, rc.top + 10, 46);
     KQ.Coins.earn(KQ.SHOP.earn.correct, rc.left + rc.width / 2, rc.top + rc.height / 2);
     r.score++; r.streak++; r.answers++; r.maxStreak = Math.max(r.maxStreak, r.streak); r.justLost = false;
+    this.statWin('quiz', t.c, r.streak);
     if (t.r === 'africa') r.africa++;
     if (t.t === 3) r.tiny++;
     if (HUGE.has(t.c)) r.huge = (r.huge || 0) + 1;

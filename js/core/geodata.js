@@ -15,7 +15,28 @@
   const byCode = {}, colors = {}, mains = {};
   const order = KQ.COUNTRIES.map((c) => c.c);
   features.forEach((f) => { if (f.properties.c) byCode[f.properties.c] = f; });
-  order.forEach((code, i) => { colors[code] = PALETTE[(i * 7) % PALETTE.length]; });
+  /* Each country's colour is fixed (worked out the same way every time) and never the same as a
+     neighbour's: the neighbours from the country data plus any countries whose shapes touch. */
+  (function colour() {
+    const nb = {};
+    const link = (a, b) => { if (a === b) return; (nb[a] = nb[a] || new Set()).add(b); (nb[b] = nb[b] || new Set()).add(a); };
+    KQ.COUNTRIES.forEach((c) => (c.nb || []).forEach((n) => link(c.c, n)));
+    try {   // shared borders in the map data (also catches neighbours missing from the lists)
+      const geoms = KQ.GEO.objects.countries.geometries, owner = {};
+      geoms.forEach((g) => { const code = g.properties && g.properties.c; if (!code) return;
+        JSON.stringify(g.arcs).replace(/-?\d+/g, (m) => { const a = +m < 0 ? ~+m : +m; (owner[a] = owner[a] || new Set()).add(code); return m; }); });
+      Object.values(owner).forEach((set) => { const l = [...set]; for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) link(l[i], l[j]); });
+    } catch (e) {}
+    // most-connected first; each takes its usual colour unless a neighbour already has it
+    const idx = {}; order.forEach((c, i) => (idx[c] = i));
+    const byLinks = order.slice().sort((a, b) => ((nb[b] && nb[b].size) || 0) - ((nb[a] && nb[a].size) || 0) || idx[a] - idx[b]);
+    byLinks.forEach((code) => {
+      const used = new Set([...(nb[code] || [])].map((n) => colors[n]).filter(Boolean));
+      const start = (idx[code] * 7) % PALETTE.length;
+      for (let k = 0; k < PALETTE.length; k++) { const col = PALETTE[(start + k) % PALETTE.length]; if (!used.has(col)) { colors[code] = col; break; } }
+      if (!colors[code]) colors[code] = PALETTE[start];
+    });
+  })();
 
   function mainOf(code) { // the largest single landmass of a country (for flag placement)
     if (mains[code]) return mains[code];
@@ -95,8 +116,15 @@
     const main = mainOf(code); if (!main) return null;
     let [[w, s], [e, n]] = d3.geoBounds(main);
     if (e < w) { if (180 - w >= e + 180) e = 180; else w = -180; }
-    const a = proj([w, n]), b = proj([e, s]);
-    return (m[code] = [[Math.min(a[0], b[0]), Math.min(a[1], b[1])], [Math.max(a[0], b[0]), Math.max(a[1], b[1])]]);
+    // the box's edges sampled along their length (curved meridians in a wall-map projection)
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let i = 0; i <= 8; i++) {
+      const lon = w + (e - w) * i / 8, lat = s + (n - s) * i / 8;
+      for (const p of [proj([lon, n]), proj([lon, s]), proj([w, lat]), proj([e, lat])]) {
+        if (!p) continue; x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]);
+      }
+    }
+    return (m[code] = [[x0, y0], [x1, y1]]);
   }
 
   KQ.GeoData = { features, byCode, colors, mainOf, info, find, landFractions, mainBoundsFlat, PALETTE };

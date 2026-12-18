@@ -7,7 +7,7 @@
 (function () {
   const GD = () => KQ.GeoData;
   const R2D = 180 / Math.PI, D2R = Math.PI / 180;
-  const AW = 2000, AH = 1000; // atlas base size (equirectangular)
+  const AW = 2000, AH = 1000; // atlas base size (Natural Earth projection fitted inside)
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -39,7 +39,8 @@
     this.target = null; this.solvedFlag = false; this.parked = null; this.flying = false;
     this.insets = { top: 44, bottom: 120, left: 0, right: 0 };
     this.shipAngle = 0; this.interactive = false; this.active = true;
-    this.atlasProj = d3.geoEquirectangular().scale(AW / (2 * Math.PI)).translate([AW / 2, AH / 2]);
+    // like a children's wall map: Natural Earth keeps the far north and south from being stretched wide
+    this.atlasProj = d3.geoNaturalEarth1().fitExtent([[4, 4], [AW - 4, AH - 4]], { type: 'Sphere' });
     this.globeProj = d3.geoOrthographic().clipAngle(90).precision(0.6);
     this.graticule = d3.geoGraticule().step([20, 20])();
     this.build();
@@ -112,13 +113,13 @@
     const i = GD().info(c.c) || { lon: 0, lat: 0, rad: 5 };
     const minDim = Math.min(this.vp.w, this.vp.h);
     if (this.mode === 'globe') {
-      const k = clamp((minDim * 0.30) / (this.baseR * Math.max(0.35, i.rad) * D2R), 1.15, 26);
+      const k = clamp((minDim * 0.30) / (this.baseR * Math.max(i.rad < 0.3 ? 0.25 : 0.35, i.rad) * D2R), 1.15, 32);
       return { mode: 'globe', lon: i.lon, lat: clamp(i.lat, -70, 75), k };
     }
     const q = this.atlasProj([i.lon, i.lat]), radU = (i.rad / 360) * AW;
     let w = Math.max(radU * 2 * 2.2, radU * 2 * 2.2 * (this.vp.w / this.vp.h));
     w = clamp(w, 60, AW * 0.8);
-    if (i.rad < 1.2) w = Math.max(w, 130);
+    if (i.rad < 1.2) w = Math.max(w, i.rad < 0.3 ? 70 : 130);   // the tiny ones: closer
     const a = this.a; this.a = { x: q[0], y: q[1], w }; this.clampAtlas(); const r = this.a; this.a = a;
     return { mode: 'atlas', x: r.x, y: r.y, w: r.w };
   };
@@ -180,7 +181,7 @@
       if (shipOn) this.parked = null;
       const fromC = opts.fromCountry, toC = opts.toCountry;
       const start = performance.now();
-      const fromSide = this.parkSide || 1; let off0 = null;
+      const fromSide = this.parkSide || 1; let off0 = null, a06 = null;
       const tick = (now) => {
         if (token !== this.flightToken) { this.animating = false; return resolve(); }
         const t = Math.min(1, (now - start) / dur), e = ease(t);
@@ -205,8 +206,10 @@
           if (toC && t > 0.6) {
             const p = this.parkPos(toC), q = ease((t - 0.6) / 0.4);
             sx = cx + offMid[0] + (p[0] - cx - offMid[0]) * q; sy = cy + offMid[1] + (p[1] - cy - offMid[1]) * q;
-            this.shipAngle += ((((p[2] - this.shipAngle) + 540) % 360) - 180) * q * 0.12;
-          }
+            // turns smoothly into exactly its parked heading by the end (no snap when it lands)
+            if (a06 == null) a06 = this.shipAngle;
+            this.shipAngle = a06 + ((((p[2] - a06) + 540) % 360) - 180) * q;
+          } else if (toC) a06 = null;
           this.setShip(sx, sy, this.shipAngle, t > 0.05 && t < 0.95);
           if (opts.onFrame) opts.onFrame(sx, sy, this.shipAngle, t);
         }
@@ -220,8 +223,10 @@
 
   // ------------------------------------------------------------------ ship
   M.setShip = function (x, y, angle, flying) {
-    const flip = Math.cos(angle * D2R) < 0 ? ' scaleY(-1)' : '';
-    this.ship.style.transform = `translate(${x}px, ${y}px) rotate(${angle}deg)${flip}`;
+    // upside-down when heading left (so it never flies on its back) – turned over gradually, as a roll,
+    // instead of flipping all at once when the heading crosses straight up or down
+    const c = Math.cos(angle * D2R), roll = Math.max(-1, Math.min(1, c * 3.5)), sy = Math.sign(roll || 1) * Math.max(0.12, Math.abs(roll));
+    this.ship.style.transform = `translate(${x}px, ${y}px) rotate(${angle}deg) scale(1, ${sy.toFixed(3)})`;
     this.ship.classList.toggle('flying', !!flying);
     this.shipXY = [x, y];
   };
@@ -407,6 +412,25 @@
     }
   };
 
+  /* Very small countries (Vatican, Andorra, the Maldives, Micronesia…) are hardly a dot on the map:
+     each gets a little round mark in its colour, with a white edge, so it can be seen and found. */
+  let TINY = null;
+  M.drawTiny = function (ctx, project, lw, centre, path) {
+    if (!TINY) TINY = KQ.COUNTRIES.map((c) => [c.c, GD().info(c.c)]).filter(([, i]) => i && i.rad < 0.5);
+    const k = this.mode === 'globe' ? 1 : this.atlasK();
+    for (const [code, i] of TINY) {
+      if (centre && d3.geoDistance(centre, [i.lon, i.lat]) * R2D > 88) continue;
+      // its own shape is big enough on screen by now: no mark needed
+      const f = GD().byCode[code];
+      if (f && path) { const b = path.bounds(f); if (Math.max(b[1][0] - b[0][0], b[1][1] - b[0][1]) * k > 18) continue; }
+      const p = project([i.lon, i.lat]); if (!p) continue;
+      ctx.beginPath(); ctx.arc(p[0], p[1], 7 * lw, 0, 7);
+      ctx.fillStyle = GD().colors[code]; ctx.fill();
+      ctx.lineWidth = 2.6 * lw; ctx.strokeStyle = '#fff'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(p[0], p[1], 8.6 * lw, 0, 7); ctx.lineWidth = 1 * lw; ctx.strokeStyle = 'rgba(10,30,80,.6)'; ctx.stroke();
+    }
+  };
+
   M.drawVisited = function (ctx, project, lw) {
     if (!this.visited.size) return;
     for (const code of this.visited) {
@@ -440,6 +464,7 @@
       if (code) { const i = GD().info(code); if (i && d3.geoDistance(centre, [i.lon, i.lat]) * R2D > 92 + i.rad) continue; }
       this.fillCountry(ctx, path, f, code, 0.9);
     }
+    this.drawTiny(ctx, proj, lw, centre, path);
     this.drawVisited(ctx, proj, lw);
     }
     if (part === 'base') return;
@@ -461,6 +486,7 @@
     ctx.fillStyle = oc; ctx.fillRect(0, 0, AW, AH);
     ctx.beginPath(); path(this.graticule); ctx.strokeStyle = 'rgba(190,225,255,.16)'; ctx.lineWidth = 0.8 * lw; ctx.stroke();
     for (const f of GD().features) this.fillCountry(ctx, path, f, f.properties.c, 0.9 * lw);
+    this.drawTiny(ctx, this.atlasProj, lw, null, path);
     this.drawVisited(ctx, this.atlasProj, lw);
     ctx.lineWidth = 3 * lw; ctx.strokeStyle = 'rgba(170,225,255,.6)'; ctx.strokeRect(0, 0, AW, AH);
     if (part !== 'base') this.drawHighlight(ctx, path, pulse, lw);
@@ -483,7 +509,7 @@
     this.dirty = true;
   };
   M.zoomBy = function (f, sx, sy) {
-    if (this.mode === 'globe') { this.g.k = clamp(this.g.k * f, 0.75, 30); }
+    if (this.mode === 'globe') { this.g.k = clamp(this.g.k * f, 0.75, 40); }
     else {
       const k = this.atlasK(), wx = this.a.x + (sx - this.vp.cx) / k, wy = this.a.y + (sy - this.vp.cy) / k;
       const nw = clamp(this.a.w / f, 45, AW * 1.3), nk = this.vp.w / nw;
@@ -501,7 +527,7 @@
       ll = this.atlasProj.invert([this.a.x + (sx - this.vp.cx) / k, this.a.y + (sy - this.vp.cy) / k]);
     }
     if (!ll || !isFinite(ll[0])) return null;
-    const slack = (18 / (this.mode === 'globe' ? this.R() : this.atlasK() * AW / (2 * Math.PI))) * R2D; // ~18px finger slack
+    const slack = (18 / (this.mode === 'globe' ? this.R() : this.atlasK() * this.atlasProj.scale() * 0.87)) * R2D; // ~18px finger slack
     return GD().find(ll, slack);
   };
   M.bindGestures = function () {

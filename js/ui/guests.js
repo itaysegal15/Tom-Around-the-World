@@ -137,6 +137,13 @@
       const run = game.run;
       return !!(run && game.mode !== 'free' && run.hearts < window.KOBI_CONFIG.lives && run.heartSeg !== Math.floor(run.score / window.KOBI_CONFIG.milestoneEvery));
     },
+    // not right after a lost heart: only after 2 good turns, then 20% and 10% more with every turn
+    heartChance() {
+      const r = game.run; if (!r) return 0;
+      if (r.lossScore == null) return 0.45;
+      const since = (r.score || 0) - r.lossScore;
+      return since < 2 ? 0 : Math.min(0.9, 0.2 + 0.1 * (since - 2));
+    },
     heart() {
       const run = game.run, z = KQ.Pets.zone(), ltr = Math.random() < 0.5;
       const el = document.createElement('div');
@@ -164,7 +171,7 @@
       });
     },
     random() {
-      if (this.heartAvailable() && Math.random() < 0.45) return this.heart();
+      if (this.heartAvailable() && Math.random() < this.heartChance()) return this.heart();
       if (Math.random() < 0.22) return Math.random() < 0.5 ? this.walkMap(pick(EXTRAS.filter((x) => x.walk))) : this.flySky(pick(EXTRAS.filter((x) => x.fly)));
       this.recent = this.recent || [];
       const pool = GUESTS.filter((g) => g.act !== 'chaser' && !this.recent.includes(g.id));
